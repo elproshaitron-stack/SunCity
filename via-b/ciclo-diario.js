@@ -73,7 +73,7 @@ export function dibujarCicloDiario(contenedor, filas, pasosAqua = 'solo_mod11') 
   lectura.textContent = 'Bajo cero: el sector está más fresco que el desierto a esa hora. Sobre cero: más caliente.';
   const hayMod21 = datos.some(d => d.mod21);
   const [boton, marco] = tablaAlternativa({
-    titulo: 'Diferencia sector menos Referencia A por hora de paso, media 2003-2019, en °C',
+    titulo: 'Diferencia sector menos referencia de desierto por hora de paso, media 2003-2019, en °C',
     columnas: [{texto:'Hora'}, {texto:'Satélite'}, {texto:'MOD11 (°C)', num:true}, ...(hayMod21 ? [{texto:'MOD21 (°C)', num:true}] : []), {texto:'Signo de Yale'}],
     filas: datos.map(d => [d.hora, d.satelite, cifra(d.mod11.valor), ...(hayMod21 ? [d.mod21 ? cifra(d.mod21.valor) : '—'] : []), d.yale || '—'])
   });

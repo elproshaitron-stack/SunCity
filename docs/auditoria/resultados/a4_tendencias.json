@@ -1,0 +1,402 @@
+{
+ "sector": {
+  "HMO-C": {
+   "pend": 0.337,
+   "ic_sen": [
+    0.049,
+    0.658
+   ],
+   "p_mk": 0.0194,
+   "r1_residuos": -0.013,
+   "r1_serie": 0.261,
+   "p_hamed_rao_todos": 0.0209,
+   "p_hamed_rao_lag1": 0.0209,
+   "p_yue_wang": 0.0,
+   "p_preblanqueo": 0.1116,
+   "p_tfpw": 0.0477,
+   "r1_sin_tendencia": 0.0,
+   "ic_bloques_b3": [
+    0.089,
+    0.584
+   ],
+   "ic_bloques_b5": [
+    0.132,
+    0.545
+   ],
+   "ols": 0.354,
+   "p_ols": 0.0113,
+   "p_hac": 0.0007,
+   "glsar": 0.329,
+   "p_glsar": 0.0284,
+   "rho_glsar": -0.013,
+   "n_efectivo_ar1": 19.0
+  },
+  "HMO-N": {
+   "pend": 0.316,
+   "ic_sen": [
+    0.104,
+    0.71
+   ],
+   "p_mk": 0.0083,
+   "r1_residuos": 0.202,
+   "r1_serie": 0.373,
+   "p_hamed_rao_todos": 0.0096,
+   "p_hamed_rao_lag1": 0.0096,
+   "p_yue_wang": 0.0,
+   "p_preblanqueo": 0.3247,
+   "p_tfpw": 0.1124,
+   "r1_sin_tendencia": 0.202,
+   "ic_bloques_b3": [
+    0.099,
+    0.535
+   ],
+   "ic_bloques_b5": [
+    0.169,
+    0.5
+   ],
+   "ols": 0.367,
+   "p_ols": 0.0231,
+   "p_hac": 0.0027,
+   "glsar": 0.286,
+   "p_glsar": 0.166,
+   "rho_glsar": 0.214,
+   "n_efectivo_ar1": 12.6
+  },
+  "HMO-NE": {
+   "pend": 0.397,
+   "ic_sen": [
+    0.093,
+    0.619
+   ],
+   "p_mk": 0.0194,
+   "r1_residuos": 0.328,
+   "r1_serie": 0.495,
+   "p_hamed_rao_todos": 0.0001,
+   "p_hamed_rao_lag1": 0.0209,
+   "p_yue_wang": 0.0,
+   "p_preblanqueo": 0.2889,
+   "p_tfpw": 0.1311,
+   "r1_sin_tendencia": 0.328,
+   "ic_bloques_b3": [
+    0.113,
+    0.684
+   ],
+   "ic_bloques_b5": [
+    0.146,
+    0.639
+   ],
+   "ols": 0.352,
+   "p_ols": 0.0134,
+   "p_hac": 0.006,
+   "glsar": 0.341,
+   "p_glsar": 0.1123,
+   "rho_glsar": 0.336,
+   "n_efectivo_ar1": 9.6
+  },
+  "HMO-SE": {
+   "pend": 0.231,
+   "ic_sen": [
+    -0.06,
+    0.432
+   ],
+   "p_mk": 0.0933,
+   "r1_residuos": -0.002,
+   "r1_serie": 0.006,
+   "p_hamed_rao_todos": 0.0931,
+   "p_hamed_rao_lag1": 0.0931,
+   "p_yue_wang": 0.0016,
+   "p_preblanqueo": 0.1727,
+   "p_tfpw": 0.1751,
+   "r1_sin_tendencia": 0.0,
+   "ic_bloques_b3": [
+    0.034,
+    0.432
+   ],
+   "ic_bloques_b5": [
+    0.046,
+    0.446
+   ],
+   "ols": 0.143,
+   "p_ols": 0.2555,
+   "p_hac": 0.1381,
+   "glsar": 0.12,
+   "p_glsar": 0.3664,
+   "rho_glsar": -0.046,
+   "n_efectivo_ar1": 19.0
+  },
+  "HMO-S": {
+   "pend": 0.367,
+   "ic_sen": [
+    0.001,
+    0.609
+   ],
+   "p_mk": 0.0412,
+   "r1_residuos": 0.121,
+   "r1_serie": 0.235,
+   "p_hamed_rao_todos": 0.0424,
+   "p_hamed_rao_lag1": 0.0424,
+   "p_yue_wang": 0.0003,
+   "p_preblanqueo": 0.1978,
+   "p_tfpw": 0.1751,
+   "r1_sin_tendencia": 0.121,
+   "ic_bloques_b3": [
+    0.082,
+    0.643
+   ],
+   "ic_bloques_b5": [
+    0.087,
+    0.652
+   ],
+   "ols": 0.279,
+   "p_ols": 0.05,
+   "p_hac": 0.0137,
+   "glsar": 0.253,
+   "p_glsar": 0.1371,
+   "rho_glsar": 0.093,
+   "n_efectivo_ar1": 14.9
+  },
+  "HMO-SO": {
+   "pend": 0.677,
+   "ic_sen": [
+    0.497,
+    0.895
+   ],
+   "p_mk": 0.0,
+   "r1_residuos": 0.053,
+   "r1_serie": 0.752,
+   "p_hamed_rao_todos": 0.0,
+   "p_hamed_rao_lag1": 0.0,
+   "p_yue_wang": 0.0,
+   "p_preblanqueo": 0.0153,
+   "p_tfpw": 0.0,
+   "r1_sin_tendencia": 0.053,
+   "ic_bloques_b3": [
+    0.507,
+    0.862
+   ],
+   "ic_bloques_b5": [
+    0.535,
+    0.872
+   ],
+   "ols": 0.643,
+   "p_ols": 0.0,
+   "p_hac": 0.0,
+   "glsar": 0.652,
+   "p_glsar": 0.0,
+   "rho_glsar": 0.046,
+   "n_efectivo_ar1": 17.1
+  },
+  "HMO-O": {
+   "pend": 0.6,
+   "ic_sen": [
+    0.423,
+    0.877
+   ],
+   "p_mk": 0.0,
+   "r1_residuos": -0.273,
+   "r1_serie": 0.621,
+   "p_hamed_rao_todos": 0.0,
+   "p_hamed_rao_lag1": 0.0,
+   "p_yue_wang": 0.0,
+   "p_preblanqueo": 0.023,
+   "p_tfpw": 0.0,
+   "r1_sin_tendencia": 0.0,
+   "ic_bloques_b3": [
+    0.475,
+    0.773
+   ],
+   "ic_bloques_b5": [
+    0.512,
+    0.766
+   ],
+   "ols": 0.608,
+   "p_ols": 0.0,
+   "p_hac": 0.0,
+   "glsar": 0.602,
+   "p_glsar": 0.0,
+   "rho_glsar": -0.288,
+   "n_efectivo_ar1": 19.0
+  },
+  "HMO-NO": {
+   "pend": 0.521,
+   "ic_sen": [
+    0.244,
+    0.778
+   ],
+   "p_mk": 0.0002,
+   "r1_residuos": 0.027,
+   "r1_serie": 0.561,
+   "p_hamed_rao_todos": 0.0004,
+   "p_hamed_rao_lag1": 0.0004,
+   "p_yue_wang": 0.0,
+   "p_preblanqueo": 0.1297,
+   "p_tfpw": 0.0017,
+   "r1_sin_tendencia": 0.027,
+   "ic_bloques_b3": [
+    0.308,
+    0.707
+   ],
+   "ic_bloques_b5": [
+    0.343,
+    0.707
+   ],
+   "ols": 0.509,
+   "p_ols": 0.0001,
+   "p_hac": 0.0,
+   "glsar": 0.461,
+   "p_glsar": 0.0007,
+   "rho_glsar": 0.025,
+   "n_efectivo_ar1": 18.0
+  }
+ },
+ "multiples": {
+  "fdr_bh": {
+   "HMO-C": 0.0279,
+   "HMO-N": 0.0193,
+   "HMO-NE": 0.0279,
+   "HMO-SE": 0.0933,
+   "HMO-S": 0.0485,
+   "HMO-SO": 0.0001,
+   "HMO-O": 0.0001,
+   "HMO-NO": 0.001
+  },
+  "fdr_by": {
+   "HMO-C": 0.0759,
+   "HMO-N": 0.0523,
+   "HMO-NE": 0.0759,
+   "HMO-SE": 0.2536,
+   "HMO-S": 0.1318,
+   "HMO-SO": 0.0003,
+   "HMO-O": 0.0004,
+   "HMO-NO": 0.0026
+  },
+  "holm": {
+   "HMO-C": 0.0776,
+   "HMO-N": 0.0481,
+   "HMO-NE": 0.0776,
+   "HMO-SE": 0.0933,
+   "HMO-S": 0.0849,
+   "HMO-SO": 0.0001,
+   "HMO-O": 0.0003,
+   "HMO-NO": 0.0022
+  },
+  "bonferroni": {
+   "HMO-C": 0.1675,
+   "HMO-N": 0.077,
+   "HMO-NE": 0.1551,
+   "HMO-SE": 0.7464,
+   "HMO-S": 0.3395,
+   "HMO-SO": 0.0001,
+   "HMO-O": 0.0003,
+   "HMO-NO": 0.0029
+  },
+  "bh_con_p_robusto": {
+   "HMO-C": 0.2594,
+   "HMO-N": 0.3247,
+   "HMO-NE": 0.3247,
+   "HMO-SE": 0.2637,
+   "HMO-S": 0.2637,
+   "HMO-SO": 0.092,
+   "HMO-O": 0.092,
+   "HMO-NO": 0.2594
+  },
+  "by_con_p_robusto": {
+   "HMO-C": 0.705,
+   "HMO-N": 0.8825,
+   "HMO-NE": 0.8825,
+   "HMO-SE": 0.7168,
+   "HMO-S": 0.7168,
+   "HMO-SO": 0.25,
+   "HMO-O": 0.25,
+   "HMO-NO": 0.705
+  }
+ },
+ "dependencia": {
+  "p_permutacion_max_tau_ajustado": {
+   "HMO-C": 0.0392,
+   "HMO-N": 0.0166,
+   "HMO-NE": 0.0392,
+   "HMO-SE": 0.137,
+   "HMO-S": 0.0702,
+   "HMO-SO": 0.0002,
+   "HMO-O": 0.0002,
+   "HMO-NO": 0.0006
+  },
+  "p_rotacion_max_tau": {
+   "HMO-C": 0.0846,
+   "HMO-N": 0.0846,
+   "HMO-NE": 0.0846,
+   "HMO-SE": 0.2887,
+   "HMO-S": 0.1484,
+   "HMO-SO": 0.0002,
+   "HMO-O": 0.0002,
+   "HMO-NO": 0.0002
+  },
+  "ciudad_media_delta": {
+   "pend": 0.4275,
+   "lo": 0.2095,
+   "hi": 0.642,
+   "p": 0.0008,
+   "n": 19
+  },
+  "ciudad_tfpw_p": 0.0137,
+  "contraste_sector_menos_ciudad": {
+   "HMO-C": {
+    "pend": -0.0536,
+    "lo": -0.1875,
+    "hi": 0.0687,
+    "p": 0.368,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": -0.0333,
+    "lo": -0.2308,
+    "hi": 0.1599,
+    "p": 0.6787,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": -0.0657,
+    "lo": -0.1879,
+    "hi": 0.0826,
+    "p": 0.5805,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": -0.2583,
+    "lo": -0.3881,
+    "hi": -0.1605,
+    "p": 0.0001,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": -0.1217,
+    "lo": -0.2357,
+    "hi": -0.0021,
+    "p": 0.0412,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.2337,
+    "lo": 0.1426,
+    "hi": 0.3377,
+    "p": 0.0004,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.1983,
+    "lo": 0.0188,
+    "hi": 0.3702,
+    "p": 0.0412,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.1174,
+    "lo": -0.0049,
+    "hi": 0.2536,
+    "p": 0.0801,
+    "n": 19
+   }
+  }
+ }
+}

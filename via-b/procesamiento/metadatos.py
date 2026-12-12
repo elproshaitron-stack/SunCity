@@ -25,6 +25,7 @@ COLECCIONES_EE = {
     "MOD21_Terra": "MODIS/061/MOD21A1D y MOD21A1N", "MOD21_Aqua": "MODIS/061/MYD21A1D y MYD21A1N",
 }
 CAPAS_GIBS = {"MOD11_Terra": "MOD11A2", "MOD11_Aqua": "MYD11A2"}
+PRODUCTOS_PC = {"MOD11_Terra": "MOD11A2 v061", "MOD11_Aqua": "MYD11A2 v061", "MOD21_Terra": "MOD21A2 v061", "MOD21_Aqua": "MYD21A2 v061"}
 
 
 def fecha_archivo(ruta):
@@ -67,7 +68,16 @@ def de_reales(*, export, geojson, validez, poligonos, anios, temporada, primario
     origen_ruta = Path(export) / "origen.json"
     origen = json.loads(origen_ruta.read_text(encoding="utf-8")) if origen_ruta.exists() else None
     familias = sorted({"_".join(p.split("_")[:2]) for p in validez})
-    if origen:
+    calidad = {}
+    if origen and origen.get("catalogo"):  # D25: productos originales de Planetary Computer con filtro QC
+        fuente = origen["fuente"]
+        productos = [{"producto": PRODUCTOS_PC.get(f, f), "uso": f} for f in familias]
+        descarga, descarga_origen = origen.get("generado"), "export/origen.json"
+        via = "Microsoft Planetary Computer (COG de NASA LP DAAC), leído con exportar_pc.py (D25)"
+        limites = origen.get("limites", [])
+        calidad = {"filtro_qc": origen.get("filtro_qc"), "qc_por_producto": origen.get("qc_por_producto"),
+                   "temporadas_incompletas": origen.get("temporadas_incompletas")}
+    elif origen:
         fuente = origen.get("fuente", "NASA GIBS")
         productos = [{"producto": CAPAS_GIBS.get(f, f), "uso": f} for f in familias]
         descarga, descarga_origen = origen.get("generado"), "export/origen.json"
@@ -100,6 +110,7 @@ def de_reales(*, export, geojson, validez, poligonos, anios, temporada, primario
         "fuente": fuente,
         "via": via,
         "productos": productos,
+        **({"calidad": calidad} if calidad else {}),
         "version": {"coleccion_modis": "6.1 (061)", "procesamiento": "via-b/procesamiento/procesar.py"},
         "poligonos": {"archivo": _relativa(geojson),
                       "esquematicos": "prueba" in Path(geojson).parts,
