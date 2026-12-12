@@ -48,10 +48,12 @@ def probar_potencia():
 def main():
     probar_potencia()
     correr(AQUI / "probar_poligonos.py")
+    correr(AQUI / "sectorizacion" / "probar_sectorizacion.py")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         correr(AQUI / "simular_export.py", tmp / "export", "--huecos")
-        correr(AQUI / "procesar.py", "--export", tmp / "export", "--salida", tmp / "salida")
+        correr(AQUI / "procesar.py", "--export", tmp / "export", "--salida", tmp / "salida",
+               "--geojson", AQUI.parent / "datos" / "prueba" / "sectores.geojson")
         s = tmp / "salida"
         for nombre in ("serie.csv", "resultados.csv", "ciclo_diario.csv", "nivel.csv", "sectores.geojson", "yale.csv", "aire.csv",
                        "resumen.json", "nombres.json", "metadatos.json"):

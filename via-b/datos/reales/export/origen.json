@@ -10,11 +10,12 @@
   2001,
   2025
  ],
- "geojson": "via-b/datos/prueba/sectores.geojson",
+ "ponderacion": "área geodésica de la intersección celda ∩ polígono (D23); pix_* en celdas equivalentes",
+ "geojson": "via-b/datos/sectorizacion/hermosillo/sectores_completo.geojson",
  "mosaicos_leidos": 1150,
  "mosaicos_pedidos": 1152,
  "coincidencia_paleta": 1.0,
- "generado": "2026-11-15",
+ "generado": "2026-12-11",
  "limites": [
   "sin MOD21",
   "sin filtro de bits QC (D03 solo por cobertura y observaciones)",

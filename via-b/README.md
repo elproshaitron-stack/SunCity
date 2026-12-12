@@ -1,6 +1,6 @@
 # Vía B · Explorador de Hermosillo
 
-Datos reales de MODIS sobre polígonos esquemáticos (ver "Qué es real y qué es de prueba").
+Datos reales de MODIS sobre sectores analíticos construidos con AGEB urbanas de INEGI (ver "Qué es real y qué es de prueba").
 HTML, CSS y módulos ES sin build.
 
 ## Qué es real y qué es de prueba
@@ -12,10 +12,12 @@ HTML, CSS y módulos ES sin build.
 | Capa de temperatura del mapa, lectura bajo el cursor y sección 00 | Real: MODIS Terra MOD11A2 desde NASA GIBS |
 | Serie 2001-2025, pendiente, intervalo, p, FDR, semáforo y curva de variantes | Real: MOD11 Terra y Aqua de NASA GIBS (D18), procesado con `procesamiento/procesar.py` |
 | Ciclo diario y nivel | Real, solo MOD11 |
-| Polígonos de los seis sectores y de las dos referencias | **Esquemáticos**: cuadros de 3.1 × 3.1 km (D15 abierta). Los resultados cambiarán con los definitivos |
+| Polígonos de los ocho sectores | Sectores analíticos de SunCity (D22): 585 AGEB urbanas de INEGI agrupadas por rumbo, con el Río Sonora como barrera. No son divisiones oficiales. Método en [docs/SECTORIZACION.md](../docs/SECTORIZACION.md) |
+| Paso de celdas de MODIS a sectores | Media ponderada por el área de cada celda dentro del sector (D23) |
+| Polígonos de las dos referencias de desierto | **Esquemáticos**: cuadros de unos 3.5 × 3.3 km (D15 abierta para las referencias) |
 | MOD21, población, NDVI, cotejo de Yale y zoom de ECOSTRESS | Sin dato: GIBS no los publica. Llegan con el export de Earth Engine y AppEEARS |
 
-Para regenerar: `python via-b/procesamiento/exportar_gibs.py` y luego `python via-b/procesamiento/procesar.py`.
+Para regenerar: `python via-b/procesamiento/sectorizacion/sectorizar.py`, `python via-b/procesamiento/exportar_gibs.py` y luego `python via-b/procesamiento/procesar.py`.
 
 Desde la raíz del repositorio:
 

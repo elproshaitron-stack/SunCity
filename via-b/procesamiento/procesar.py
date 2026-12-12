@@ -76,7 +76,7 @@ def a_celsius(k):
 def cargar_lst(ruta, avisos):
     """Devuelve lst[(poligono, producto, anio)] = °C, o NaN si no cumple cobertura (D03),
     y la validez por producto con el motivo de cada descarte."""
-    lst = {}
+    lst, cobertura_de = {}, {}
     conteo = defaultdict(lambda: {"validos": 0, "descartados": 0, "motivos": defaultdict(int),
                                   "anios_descartados": defaultdict(list)})
     for r in leer_csv(ruta):
@@ -85,6 +85,7 @@ def cargar_lst(ruta, avisos):
         c = a_celsius(num(r["lst_k"]))
         validos, total, obs = num(r["pix_validos"]), num(r["pix_total"]), num(r["obs_media"])
         cobertura = validos / total if total and total > 0 else 0.0
+        cobertura_de[clave] = cobertura
         if math.isnan(c):
             motivo = "sin_dato"
         elif cobertura < P.COBERTURA_MIN:
@@ -109,7 +110,7 @@ def cargar_lst(ruta, avisos):
                    "motivos": dict(sorted(v["motivos"].items())),
                    "anios_descartados": {str(a): sorted(ps) for a, ps in sorted(v["anios_descartados"].items())}}
                for p, v in conteo.items()}
-    return lst, validez
+    return lst, validez, cobertura_de
 
 
 def delta(lst, sector, ref, producto, anios):
@@ -130,7 +131,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--export", type=Path, default=VIA_B / "datos" / "reales" / "export")
     ap.add_argument("--salida", type=Path, default=VIA_B / "datos" / "reales")
-    ap.add_argument("--geojson", type=Path, default=VIA_B / "datos" / "prueba" / "sectores.geojson")
+    ap.add_argument("--geojson", type=Path,
+                    default=VIA_B / "datos" / "sectorizacion" / "hermosillo" / "sectores_mapa.geojson")
     ap.add_argument("--power", type=Path, default=RAIZ / "via-a" / "datos" / "hermosillo.json")
     a = ap.parse_args()
     a.salida.mkdir(parents=True, exist_ok=True)
@@ -138,7 +140,7 @@ def main():
 
     geo = json.loads(a.geojson.read_text(encoding="utf-8"))
     sectores = [f["properties"]["id"] for f in geo["features"] if f["properties"]["tipo"] == "sector"]
-    lst, validez = cargar_lst(a.export / "suncity_lst.csv", avisos)
+    lst, validez, cobertura_de = cargar_lst(a.export / "suncity_lst.csv", avisos)
     todos = list(range(P.ANIO_INICIO, P.ANIO_FIN + 1))
 
     # ---- serie.csv: primaria con 2001-2025 (la interfaz punteará 2020-2025) ----
@@ -216,10 +218,20 @@ def main():
         pr = f["properties"]
         e = extra.get(pr["id"], {})
         pob, nd, area = num(e.get("poblacion_2020")), num(e.get("ndvi_temporada")), num(e.get("area_km2"))
-        pr["poblacion"] = int(round(pob)) if math.isfinite(pob) else None
-        pr["poblacion_fuente"] = "GPW v4.11, 2020"
+        if math.isfinite(pob):
+            pr["poblacion"], pr["poblacion_fuente"] = int(round(pob)), "GPW v4.11, 2020"
+        else:  # sin GPW (export de GIBS): la del Censo 2020 por AGEB, si la trae el GeoJSON de la sectorización
+            pr["poblacion"] = pr.get("poblacion_2020")
+            pr["poblacion_fuente"] = pr.get("poblacion_fuente") if pr["poblacion"] is not None else None
         pr["ndvi_temporada"] = round(nd, 3) if math.isfinite(nd) else None
         pr["area_km2"] = round(area, 2) if math.isfinite(area) else None
+        # Cobertura del producto primario en los años del cálculo primario (fracción del área con dato, D03 y D23)
+        cobs = [cobertura_de.get((pr["id"], prim["producto"], an)) for an in anios_prim]
+        cobs = [c for c in cobs if c is not None]
+        pr["cobertura_media_primario"] = round(float(np.mean(cobs)), 3) if cobs else None
+        pr["anios_validos_primario"] = int(sum(1 for an in anios_prim
+                                               if math.isfinite(lst.get((pr["id"], prim["producto"], an), math.nan))))
+        pr["anios_primario"] = [a0, a1]
         if pr["tipo"] == "sector":
             niveles = {}
             for alg, prod in (("MOD11", "MOD11_Terra_noche"), ("MOD21", "MOD21_Terra_noche")):
@@ -288,6 +300,14 @@ def main():
         r["mde"] = (pendiente_minima(validos_p, r["ruido_c"], alfa_estricto, P.POTENCIA["objetivo"],
                                      P.POTENCIA["simulaciones"], P.POTENCIA["semilla"])
                     if math.isfinite(r["ruido_c"]) else math.nan)
+
+    # La pendiente mínima detectable también va en el GeoJSON, para el expediente de cada sector
+    mde_de = {r["sector"]: r["mde"] for r in prim_res}
+    for f in geo["features"]:
+        if f["properties"]["id"] in mde_de:
+            v = mde_de[f["properties"]["id"]]
+            f["properties"]["pendiente_min_detectable_c_decada"] = None if math.isnan(v) else round(v, 3)
+    (a.salida / "sectores.geojson").write_text(json.dumps(geo, ensure_ascii=False), encoding="utf-8")
 
     resumen = {
         "generado": datetime.now().isoformat(timespec="seconds"),

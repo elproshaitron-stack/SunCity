@@ -12,6 +12,31 @@ flowchart LR
     R -->|RUTA_DATOS en config.js| I[Interfaz Vía B]
 ```
 
+## Sectores: pipeline de sectorización (D22, D23)
+
+Los sectores de `datos/reales/` salen de `sectorizacion/`, independiente de la interfaz y reutilizable en
+otra ciudad con un archivo de `sectorizacion/ciudades/`. Método, fuentes y limitaciones en
+[docs/SECTORIZACION.md](../../docs/SECTORIZACION.md).
+
+```bash
+python via-b/procesamiento/sectorizacion/adquirir.py       # 1. fuentes de INEGI y OpenStreetMap, con procedencia (opcional)
+python via-b/procesamiento/sectorizacion/sectorizar.py     # 2-5, 8, 9. validación, UTM, filtrado, sectores, topología, exportación
+python via-b/procesamiento/exportar_gibs.py                # 6. celdas de MODIS ponderadas por área (sectorizacion/celdas.py)
+python via-b/procesamiento/procesar.py                     # 7. tendencias, FDR, semáforo
+python via-b/procesamiento/sectorizacion/probar_sectorizacion.py
+```
+
+| Archivo | Qué hace |
+|---|---|
+| `sectorizacion/ciudades/hermosillo.json` | Claves de INEGI, centro, proyección, río, vialidades y umbrales de la ciudad |
+| `sectorizacion/adquirir.py` | Baja las AGEB urbanas y el municipio (INEGI `wscatgeo`) y las barreras y colonias (Overpass); escribe `procedencia.json` |
+| `sectorizacion/sectorizar.py` | Construye y valida la partición; escribe `datos/sectorizacion/<ciudad>/` |
+| `sectorizacion/celdas.py` | Rejilla de GIBS e intersección celda ∩ polígono con área geodésica |
+| `sectorizacion/probar_sectorizacion.py` | Pruebas unitarias, geoespaciales, de integración con el export y de reproducibilidad. La corre `probar_procesamiento.py` |
+
+Las geometrías completas (`sectores_completo.geojson`) se usan en el cálculo; las simplificadas
+(`sectores_mapa.geojson`, 12 m con `coverage_simplify`) solo en el mapa.
+
 ## Antes de todo: revisar los polígonos
 
 Cuando lleguen los polígonos reales (D15), lo primero es:
@@ -65,7 +90,7 @@ sin MOD21, sin filtro de bits de calidad, resolución de 0.6 K, sin población, 
 | `generar_script_ee.py` | Inserta polígonos y parámetros en la plantilla y escribe `exportar_ee.js` |
 | `exportar_ee.js` | Listo para pegar en el Code Editor (generado; no editar a mano) |
 | `procesar.py` | Export de Earth Engine → archivos de la interfaz |
-| `exportar_gibs.py` | Export desde NASA GIBS, sin cuenta (D18). Mismo formato que el de Earth Engine, solo MOD11 |
+| `exportar_gibs.py` | Export desde NASA GIBS, sin cuenta (D18). Mismo formato que el de Earth Engine, solo MOD11; celdas ponderadas por área (D23) |
 | `simular_export.py` | Export **simulado** con las columnas exactas, para probar sin cuenta de Earth Engine |
 | `revisar_poligonos.py` | Revisión del GeoJSON antes de procesar (C11) |
 | `potencia.py` | Pendiente mínima detectable con el ruido de cada serie (C14, `05-MODELOS.md` 5.6) |
@@ -114,5 +139,5 @@ Un sector con menos años válidos que el mínimo queda con celdas vacías en `r
 
 ## Lo que falta
 
-- Los polígonos: los de `datos/prueba/` son esquemáticos (Mario). Si se cambian, volver a generar el script.
+- Las referencias de desierto: siguen los cuadros esquemáticos de `datos/prueba/` (D15). Si se cambian, volver a correr `sectorizar.py` y regenerar el script.
 - El zoom de ECOSTRESS (Modelo I) va por AppEEARS (D10) y no está en este flujo.

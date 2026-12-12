@@ -1,0 +1,21 @@
+{
+ "ciudad": "Hermosillo",
+ "clave": "hermosillo",
+ "prefijo_id": "HMO",
+ "inegi": {"entidad": "26", "municipio": "030", "localidad": "0001"},
+ "epsg_proyectado": 32612,
+ "centro": {"lon": -110.9559, "lat": 29.0729,
+            "fuente": "Centro de la ciudad que ya usa el proyecto para nombrar sectores (via-b/datos/reales/nombres.json), junto a la Plaza Zaragoza"},
+ "radio_centro_km": 2.5,
+ "caja_osm": [28.95, -111.12, 29.22, -110.86],
+ "rio": {"nombres": ["Río Sonora", "Rio Sonora"],
+         "nota": "Cauce del Río Sonora: separa la ciudad de norte a sur justo al sur del centro"},
+ "vialidades_estructurantes": ["motorway", "trunk", "primary"],
+ "tolerancia_vialidad_m": 40,
+ "tolerancia_rumbo_grados": 12,
+ "regiones_permitidas": {"norte_del_rio": ["NO", "N", "NE", "E", "O"], "sur_del_rio": ["SO", "S", "SE"]},
+ "area_min_km2": 9.0,
+ "celdas_min": 9,
+ "simplificacion_m": 12,
+ "referencias": "via-b/datos/prueba/sectores.geojson"
+}

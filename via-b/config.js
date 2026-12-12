@@ -4,11 +4,13 @@
 export const RUTA_DATOS = 'datos/reales/';
 // B11: el aviso de datos de prueba sale solo cuando la ruta apunta a datos/prueba/
 export const datosDePrueba = /(^|\/)datos\/prueba\/?$/.test(RUTA_DATOS);
-// D15 abierta: los polígonos de los sectores y las referencias siguen siendo los esquemáticos de prueba.
-// Mientras sea true, la página avisa que las temperaturas son reales pero los polígonos no.
-export const poligonosEsquematicos = true;
+// D22: los sectores de datos/reales/ son sectores analíticos construidos con AGEB urbanas de INEGI
+// (via-b/procesamiento/sectorizacion). Las referencias de desierto siguen esquemáticas (D15) y la página lo dice.
+// En true, la página avisa que las temperaturas son reales pero los polígonos no.
+export const poligonosEsquematicos = false;
 // D04 cerrada: rango MOD11-MOD21 en los cuatro pasos. Con datos de NASA GIBS (D18) no hay MOD21 y el
 // ciclo diario muestra solo MOD11; las pruebas de aceptación lo marcan como faltante.
 export const pasosAqua = 'rango';
-// Sector cuyo expediente muestra el zoom de ECOSTRESS (D10, AppEEARS; aún sin datos reales).
+// Sector cuyo expediente muestra el zoom de ECOSTRESS (D10, AppEEARS; aún sin datos reales). Es S01 de
+// datos/prueba/; con los sectores analíticos (D22) falta elegir el prioritario cuando haya datos de AppEEARS.
 export const sectorPrioritario = 'S01';

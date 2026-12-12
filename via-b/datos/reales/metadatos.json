@@ -20,13 +20,13 @@
   "procesamiento": "via-b/procesamiento/procesar.py"
  },
  "poligonos": {
-  "archivo": "via-b/datos/prueba/sectores.geojson",
-  "esquematicos": true,
-  "nota": "Polígonos esquemáticos mientras D15 siga abierta"
+  "archivo": "via-b/datos/sectorizacion/hermosillo/sectores_mapa.geojson",
+  "esquematicos": false,
+  "nota": ""
  },
  "fechas": {
-  "generado": "2026-11-15T12:56:13-07:00",
-  "descarga": "2026-11-15",
+  "generado": "2026-12-11T18:24:41-07:00",
+  "descarga": "2026-12-11",
   "descarga_origen": "export/origen.json",
   "periodo_desde": "2001-06-01",
   "periodo_hasta": "2025-08-31",
@@ -46,10 +46,10 @@
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 184,
-     "descartados": 16,
+     "validos": 230,
+     "descartados": 20,
      "motivos_de_descarte": {
-      "sin_dato": 16
+      "sin_dato": 20
      }
     }
    },
@@ -64,10 +64,10 @@
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 184,
-     "descartados": 16,
+     "validos": 230,
+     "descartados": 20,
      "motivos_de_descarte": {
-      "sin_dato": 16
+      "sin_dato": 20
      }
     }
    },
@@ -79,7 +79,7 @@
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 200,
+     "validos": 250,
      "descartados": 0,
      "motivos_de_descarte": {}
     }
@@ -92,7 +92,7 @@
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 200,
+     "validos": 250,
      "descartados": 0,
      "motivos_de_descarte": {}
     }
@@ -105,12 +105,14 @@
    "MOD21_Terra_noche"
   ],
   "anios_validos_por_sector_primario": {
-   "S01": 19,
-   "S02": 19,
-   "S03": 19,
-   "S04": 19,
-   "S05": 19,
-   "S06": 19
+   "HMO-C": 19,
+   "HMO-N": 19,
+   "HMO-NE": 19,
+   "HMO-SE": 19,
+   "HMO-S": 19,
+   "HMO-SO": 19,
+   "HMO-O": 19,
+   "HMO-NO": 19
   },
   "minimo_anios": 15
  },

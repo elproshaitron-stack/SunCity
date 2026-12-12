@@ -1,0 +1,49 @@
+{
+ "ciudad": "Hermosillo",
+ "fuentes": {
+  "inegi_agebu.geojson": {
+   "url": "https://gaia.inegi.org.mx/wscatgeo/v2/geo/agebu/26/030/0001",
+   "descargado": "2026-12-12T01:22:24+00:00",
+   "sha256": "f3f9b7c026900396e368a3b01ef1dce165064634fb10c546514b30be190d9c7e",
+   "licencia": "Términos de libre uso de la información del INEGI (https://www.inegi.org.mx/inegi/terminos.html)",
+   "version": "INEGI. Marco Geoestadístico, diciembre de 2025",
+   "estadistica": "INEGI. Censo de Población y Vivienda, 2020",
+   "productor": "Instituto Nacional de Estadística y Geografía (INEGI)",
+   "servicio": "Servicio Web del Catálogo Único de Claves Geoestadísticas (wscatgeo v2)"
+  },
+  "inegi_municipio.geojson": {
+   "url": "https://gaia.inegi.org.mx/wscatgeo/v2/geo/mgem/26/030",
+   "descargado": "2026-12-12T01:22:24+00:00",
+   "sha256": "1c4b821f7fc9830a8b6b8036d2e7c926ca3652d4090bb631dd54e0089f9cbc15",
+   "licencia": "Términos de libre uso de la información del INEGI (https://www.inegi.org.mx/inegi/terminos.html)",
+   "version": "INEGI. Marco Geoestadístico, diciembre de 2025",
+   "estadistica": "INEGI. Censo de Población y Vivienda, 2020",
+   "productor": "Instituto Nacional de Estadística y Geografía (INEGI)",
+   "servicio": "Servicio Web del Catálogo Único de Claves Geoestadísticas (wscatgeo v2)"
+  },
+  "osm_barreras.geojson": {
+   "url": "https://overpass-api.de/api/interpreter",
+   "consulta_overpass": "[out:json][timeout:180];(way[\"highway\"~\"^(motorway|trunk|primary)$\"](28.95,-111.12,29.22,-110.86);way[\"waterway\"=\"river\"](28.95,-111.12,29.22,-110.86);node[\"place\"~\"^(suburb|neighbourhood|quarter)$\"](28.95,-111.12,29.22,-110.86);way[\"place\"~\"^(suburb|neighbourhood|quarter)$\"](28.95,-111.12,29.22,-110.86);way[\"landuse\"=\"residential\"][\"name\"](28.95,-111.12,29.22,-110.86););out geom tags;",
+   "descargado": "2026-12-12T01:22:24+00:00",
+   "sha256": "8427eb7ab66f644407ad752fa4343ecc628650585ea59fe680df0141d02f1ee4",
+   "version": "Base de OpenStreetMap al 2026-12-12T01:21:09Z",
+   "licencia": "Open Database License 1.0, © colaboradores de OpenStreetMap (https://www.openstreetmap.org/copyright)",
+   "productor": "OpenStreetMap (fuente complementaria, no oficial)"
+  },
+  "osm_lugares.geojson": {
+   "url": "https://overpass-api.de/api/interpreter",
+   "consulta_overpass": "[out:json][timeout:180];(way[\"highway\"~\"^(motorway|trunk|primary)$\"](28.95,-111.12,29.22,-110.86);way[\"waterway\"=\"river\"](28.95,-111.12,29.22,-110.86);node[\"place\"~\"^(suburb|neighbourhood|quarter)$\"](28.95,-111.12,29.22,-110.86);way[\"place\"~\"^(suburb|neighbourhood|quarter)$\"](28.95,-111.12,29.22,-110.86);way[\"landuse\"=\"residential\"][\"name\"](28.95,-111.12,29.22,-110.86););out geom tags;",
+   "descargado": "2026-12-12T01:22:24+00:00",
+   "sha256": "218e3ab9abbe418616c49c8c98297b9052873bd747e27913e21a0f3b477a4d47",
+   "version": "Base de OpenStreetMap al 2026-12-12T01:21:09Z",
+   "licencia": "Open Database License 1.0, © colaboradores de OpenStreetMap (https://www.openstreetmap.org/copyright)",
+   "productor": "OpenStreetMap (fuente complementaria, no oficial)"
+  }
+ },
+ "no_disponible": {
+  "IMPLAN Hermosillo": "No se encontró una descarga vectorial pública de sectores o distritos de planeación (revisado el 11 dic 2026). Los programas de desarrollo urbano se publican en PDF en el Boletín Oficial de Sonora; sus límites no se digitalizan a mano para no inventar geometrías.",
+  "INEGI DCAH (colonias)": "La Delimitación de Colonias y otros Asentamientos Humanos no tiene un servicio por localidad equivalente al de las AGEB; las colonias se listan como referencia con los nombres de OpenStreetMap.",
+  "Centro de población": "El polígono del centro de población del programa de desarrollo urbano no está en un formato vectorial abierto; el análisis usa la mancha urbana de INEGI (AGEB urbanas de la localidad 0001)."
+ },
+ "ruta_relativa": "via-b/datos/fuentes/hermosillo"
+}

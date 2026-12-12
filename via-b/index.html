@@ -64,16 +64,24 @@
             </div>
             <div class="escala-lst" aria-hidden="true"><span id="lst-min"></span><i id="lst-gradiente"></i><span id="lst-max"></span></div>
             <p id="lst-lectura" class="lectura-lst" aria-live="polite">Pasa el cursor o toca el mapa para leer la temperatura de cada punto.</p>
-            <p id="lst-nota" class="pie-mapa">Medición real de MODIS Terra (MOD11A2): compuesto de 8 días, paso de las 22:30, píxeles de 1 km, servido por NASA GIBS. Los polígonos de los sectores siguen siendo de prueba. Desde 2020 la órbita de Terra deriva y la hora de paso cambia: compara con cuidado contra 2001-2019.</p>
+            <fieldset class="capas">
+              <legend class="sc-campo__etiqueta">Capas</legend>
+              <label class="interruptor"><input id="sectores-ver" type="checkbox" checked> Sectores</label>
+              <label class="interruptor"><input id="etiquetas-ver" type="checkbox" checked> Etiquetas</label>
+              <label class="interruptor"><input id="referencias-ver" type="checkbox" checked> Desiertos de referencia</label>
+              <div class="sc-campo campo-rango"><label class="sc-campo__etiqueta" for="lst-opacidad">Opacidad de la temperatura <output id="lst-opacidad-valor" for="lst-opacidad">80 %</output></label><input id="lst-opacidad" type="range" min="0" max="100" step="5" value="80"></div>
+              <div class="sc-campo campo-rango"><label class="sc-campo__etiqueta" for="sectores-opacidad">Opacidad de la trama de estado <output id="sectores-opacidad-valor" for="sectores-opacidad">45 %</output></label><input id="sectores-opacidad" type="range" min="0" max="100" step="5" value="45"></div>
+            </fieldset>
+            <p id="lst-nota" class="pie-mapa">Medición real de MODIS Terra (MOD11A2): compuesto de 8 días, paso de las 22:30, celdas de unos 1.07 km tal como las publica NASA GIBS, sin suavizar. Desde 2020 la órbita de Terra deriva y la hora de paso cambia: compara con cuidado contra 2001-2019.</p>
           </div>
           <ul class="sc-leyenda leyenda-semaforo" aria-label="Semáforo de cada sector: p ajustado por FDR e intervalo del 95 %">
             <li><span class="sc-muestra muestra-sector muestra-sector--sube"></span>Rayas rojas: aumento significativo</li>
             <li><span class="sc-muestra muestra-sector muestra-sector--baja"></span>Puntos azules: descenso significativo</li>
-            <li><span class="sc-muestra muestra-sector muestra-sector--neutro"></span>Borde gris sin trama: evidencia insuficiente</li>
-            <li><span class="sc-muestra muestra-sector muestra-sector--sin-calculo"></span>Borde punteado: sin cálculo</li>
+            <li><span class="sc-muestra muestra-sector muestra-sector--neutro"></span>Borde gris sin trama: tendencia no significativa</li>
+            <li><span class="sc-muestra muestra-sector muestra-sector--sin-calculo"></span>Borde punteado: información insuficiente o sin datos</li>
             <li><span class="sc-muestra sc-muestra--discontinuo" style="--sc-color: var(--texto)"></span>Desierto de referencia</li>
           </ul>
-          <p id="mapa-descripcion" class="pie-mapa">Color y trama: p FDR menor que 0.05 e intervalo del 95 % del lado de la pendiente. Polígonos esquemáticos.</p>
+          <p id="mapa-descripcion" class="pie-mapa">Color y trama: p FDR menor que 0.05 e intervalo del 95 % del lado de la pendiente. Los sectores son analíticos de SunCity, no divisiones oficiales: agrupan AGEB urbanas completas de INEGI (Marco Geoestadístico) por rumbo desde el centro, con el Río Sonora como barrera y bordes ajustados a vialidades principales de OpenStreetMap. Las referencias de desierto siguen siendo cuadros esquemáticos.</p>
         </section>
 
         <section id="sectores" class="tabla-sectores" aria-labelledby="titulo-tabla">
@@ -87,13 +95,14 @@
                 <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Cambio por década</button></th>
                 <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Intervalo del 95 %</button></th>
                 <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">p ajustado</button></th>
+                <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Superficie</button></th>
                 <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Población</button></th>
                 <th scope="col"><button class="sc-tabla__orden" type="button">Estado</button></th>
               </tr></thead>
               <tbody id="cuerpo-tabla">
-                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="6"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
-                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="6"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
-                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="6"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
+                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="7"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
+                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="7"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
+                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="7"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -124,6 +133,7 @@
           </section>
           <nav class="indice" aria-label="Secciones del expediente">
             <ul>
+              <li><a href="#exp-ficha">Ficha</a></li>
               <li><a href="#exp-modis">Periodo en MODIS</a></li>
               <li><a href="#exp-ciclo">Ciclo diario</a></li>
               <li><a href="#exp-serie">Serie anual</a></li>
@@ -132,6 +142,7 @@
               <li><a href="#exp-zoom">ECOSTRESS</a></li>
             </ul>
           </nav>
+          <section id="exp-ficha" aria-labelledby="t-ficha"><h3 id="t-ficha">Ficha del sector</h3><div id="ficha-sector"></div></section>
           <section id="exp-modis" aria-labelledby="t-modis"><h3 id="t-modis">00 · Este periodo en MODIS</h3><p id="modis-periodo">Temperatura de la superficie de noche medida por el satélite, dentro del polígono.</p><div id="modis-lectura"></div></section>
           <section id="exp-ciclo" aria-labelledby="t-ciclo"><h3 id="t-ciclo">01 · Ciclo diario</h3><p>Media 2003–2019 · Diferencia sector menos Referencia A · °C</p><div id="ciclo-diario"></div></section>
           <section id="exp-serie" aria-labelledby="t-serie"><h3 id="t-serie">02 · Serie de diferencias nocturna 2001–2019</h3><p>Sector menos desierto · 2020–2025 punteado, fuera del cálculo primario.</p><div id="serie-anual"></div></section>
