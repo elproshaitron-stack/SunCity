@@ -419,12 +419,17 @@ function montar(datos) {
       const valor = m => m.media === null ? 'Sin dato (nubes)' : `${fmtC(m.media)} · ${fmtPct(m.cobertura)} del área con dato (${m.n} de ${m.total} celdas)`;
       fila('Este sector', valor(sector));
       referencias.forEach((r, k) => fila(r.properties.nombre, valor(refs[k])));
-      const refA = refs[0];
-      const p = crear('p', null, sector.media !== null && refA && refA.media !== null
-        ? `Diferencia con ${referencias[0].properties.nombre}: ${fmtDif(sector.media - refA.media)} en este periodo. Es un solo compuesto de 8 días, no una tendencia.`
+      // D27: la referencia es la media de los bloques del ensamble, solo si todos tienen dato; sin ensamble (datos de prueba), la primera
+      const enEnsamble = referencias.map((r, k) => [r, refs[k]]).filter(([r]) => r.properties.ensamble !== undefined ? r.properties.ensamble : r === referencias[0]);
+      const completos = enEnsamble.length && enEnsamble.every(([, m]) => m.media !== null);
+      const refMedia = completos ? enEnsamble.reduce((s, [, m]) => s + m.media, 0) / enEnsamble.length : null;
+      const nombreRef = enEnsamble.length > 1 ? `la media de los ${enEnsamble.length} desiertos de referencia` : enEnsamble.length ? enEnsamble[0][0].properties.nombre : '';
+      const p = crear('p', null, sector.media !== null && refMedia !== null
+        ? `Diferencia con ${nombreRef}: ${fmtDif(sector.media - refMedia)} en este periodo. Es un solo compuesto de 8 días, no una tendencia.`
         : 'No hay dato suficiente en este periodo para comparar el sector con su desierto. Prueba otro periodo.');
       const partes = [dl, p];
       if (datosDePrueba || poligonosEsquematicos) partes.push(crear('p', 'nota', 'Las temperaturas son reales; el polígono del sector todavía es esquemático (D15).'));
+      else if (referencias.some(r => r.properties.clase === 'referencia_desierto_objetiva')) partes.push(crear('p', 'nota', 'Lectura del mapa de NASA GIBS. Las referencias son bloques de desierto elegidos con criterios fijos (D27, pendiente de aprobación).'));
       else if (referencias.length) partes.push(crear('p', 'nota', 'Las referencias de desierto siguen siendo cuadros esquemáticos (D15).'));
       destino.removeAttribute('aria-busy');
       destino.replaceChildren(...partes);
@@ -662,6 +667,10 @@ function montar(datos) {
     fila('Incertidumbre', r && Number.isFinite(r.pendiente_c_decada)
       ? `IC 95 %: ${cifra(r.ic95_inf)} a ${cifra(r.ic95_sup)} °C por década. Pendiente mínima detectable: ${Number.isFinite(p.pendiente_min_detectable_c_decada) ? `${cifra(p.pendiente_min_detectable_c_decada)} °C por década` : 'no calculada'}`
       : 'No calculable sin tendencia');
+    const ir = p.incertidumbre_referencia;
+    if (ir && ir.miembros) fila('Incertidumbre de la referencia', ir.miembros > 1
+      ? `Contra cada uno de los ${ir.miembros} desiertos de referencia la pendiente va de ${cifra(ir.pendiente_min)} a ${cifra(ir.pendiente_max)} °C por década.${Array.isArray(ir.ic95_bootstrap) ? ` Sumando esa variación a la de la serie, el intervalo del 95 % es de ${cifra(ir.ic95_bootstrap[0])} a ${cifra(ir.ic95_bootstrap[1])} °C por década (informativo; el color usa el IC de arriba, D16).` : ''}`
+      : 'Hay un solo desierto de referencia: su incertidumbre no se puede estimar.');
     fila('Unidades incluidas', Number.isFinite(p.n_agebs) ? `${p.n_agebs} AGEB urbanas de INEGI completas${p.partes > 1 ? `, en ${p.partes} partes separadas` : ''}` : 'Sin datos');
     const colonias = Array.isArray(p.colonias_osm) ? p.colonias_osm : [];
     fila('Colonias de referencia', colonias.length ? `${colonias.join(', ')} (nombres de OpenStreetMap, lista incompleta)` : 'OpenStreetMap no tiene nombres de colonia dentro de este sector');

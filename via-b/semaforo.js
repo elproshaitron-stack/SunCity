@@ -8,7 +8,7 @@ export function semaforo(resultado) {
 
 // Estado que ve la persona: el semáforo más dos casos sin tendencia que no se confunden:
 //   insuficiente: hay años válidos, pero menos que el mínimo (D08);
-//   sin-datos: ningún año válido (por ejemplo MOD21, que GIBS no publica) o el sector no trae resultado.
+//   sin-datos: ningún año válido (por ejemplo, una variante cuyo producto no llegó) o el sector no trae resultado.
 // Cada estado tiene insignia, trama en el mapa y texto; el color nunca va solo.
 export const ESTADOS = {
   sube: {insignia:'sc-insignia--sube', texto:'Aumenta', largo:'Aumento significativo'},

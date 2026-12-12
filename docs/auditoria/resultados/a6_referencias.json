@@ -1,0 +1,286 @@
+{
+ "referencias_actuales": {
+  "RA": {
+   "celdas": 9,
+   "ndvi_medio": 0.229,
+   "ndvi_max_anual": 0.275,
+   "ndvi_tendencia_decada": 0.0225,
+   "ndvi_p": 0.1863,
+   "clases_igbp": {
+    "7": 164,
+    "10": 7
+   },
+   "cambio_clase_2001_2019": 0.222,
+   "elevacion_m": 156.0,
+   "distancia_mancha_km": 8.9,
+   "lst_tendencia": 0.253,
+   "lst_p": 0.1248
+  },
+  "RB": {
+   "celdas": 9,
+   "ndvi_medio": 0.243,
+   "ndvi_max_anual": 0.325,
+   "ndvi_tendencia_decada": 0.0454,
+   "ndvi_p": 0.0041,
+   "clases_igbp": {
+    "7": 144,
+    "10": 27
+   },
+   "cambio_clase_2001_2019": 0.667,
+   "elevacion_m": 176.0,
+   "distancia_mancha_km": 7.5,
+   "lst_tendencia": 0.3,
+   "lst_p": 0.0801
+  }
+ },
+ "urbano": {
+  "HMO-C": {
+   "celdas_centro": 14,
+   "urbano_2001": 0.911,
+   "urbano_2010": 0.911,
+   "urbano_2019": 0.911,
+   "ndvi_2001_2003": 0.198,
+   "ndvi_2017_2019": 0.196,
+   "ndvi_tendencia": 0.0006
+  },
+  "HMO-N": {
+   "celdas_centro": 24,
+   "urbano_2001": 0.76,
+   "urbano_2010": 0.76,
+   "urbano_2019": 0.792,
+   "ndvi_2001_2003": 0.18,
+   "ndvi_2017_2019": 0.165,
+   "ndvi_tendencia": -0.0097
+  },
+  "HMO-NE": {
+   "celdas_centro": 15,
+   "urbano_2001": 0.167,
+   "urbano_2010": 0.167,
+   "urbano_2019": 0.167,
+   "ndvi_2001_2003": 0.261,
+   "ndvi_2017_2019": 0.267,
+   "ndvi_tendencia": 0.0002
+  },
+  "HMO-SE": {
+   "celdas_centro": 22,
+   "urbano_2001": 0.136,
+   "urbano_2010": 0.136,
+   "urbano_2019": 0.136,
+   "ndvi_2001_2003": 0.239,
+   "ndvi_2017_2019": 0.263,
+   "ndvi_tendencia": 0.0228
+  },
+  "HMO-S": {
+   "celdas_centro": 20,
+   "urbano_2001": 0.525,
+   "urbano_2010": 0.525,
+   "urbano_2019": 0.537,
+   "ndvi_2001_2003": 0.207,
+   "ndvi_2017_2019": 0.204,
+   "ndvi_tendencia": -0.0032
+  },
+  "HMO-SO": {
+   "celdas_centro": 20,
+   "urbano_2001": 0.412,
+   "urbano_2010": 0.45,
+   "urbano_2019": 0.525,
+   "ndvi_2001_2003": 0.213,
+   "ndvi_2017_2019": 0.212,
+   "ndvi_tendencia": -0.0067
+  },
+  "HMO-O": {
+   "celdas_centro": 21,
+   "urbano_2001": 0.131,
+   "urbano_2010": 0.131,
+   "urbano_2019": 0.131,
+   "ndvi_2001_2003": 0.235,
+   "ndvi_2017_2019": 0.228,
+   "ndvi_tendencia": -0.0122
+  },
+  "HMO-NO": {
+   "celdas_centro": 45,
+   "urbano_2001": 0.378,
+   "urbano_2010": 0.383,
+   "urbano_2019": 0.417,
+   "ndvi_2001_2003": 0.173,
+   "ndvi_2017_2019": 0.165,
+   "ndvi_tendencia": -0.008
+  }
+ },
+ "expansion": {
+  "urbana_ya_en_2001 (≥0.5)": {
+   "celdas": 80,
+   "pend_mediana": 0.4,
+   "pend_media": 0.419
+  },
+  "nueva_urbana (2001<0.5, 2019≥0.5)": {
+   "celdas": 5,
+   "pend_mediana": 0.869,
+   "pend_media": 0.782
+  },
+  "dentro_no_urbana_2019 (<0.5)": {
+   "celdas": 96,
+   "pend_mediana": 0.371,
+   "pend_media": 0.423
+  },
+  "spearman_pend_vs_aumento_urbano": [
+   0.3002,
+   0.0
+  ],
+  "spearman_pend_vs_cambio_ndvi": [
+   -0.4193,
+   0.0
+  ],
+  "spearman_pend_vs_lst_2001_2003": [
+   -0.133,
+   0.0743
+  ],
+  "spearman_pend_vs_distancia_centro": [
+   0.0383,
+   0.6083
+  ]
+ },
+ "celdas": {
+  "n_celdas_urbanas_o_borde_1km": 305,
+  "frac_signif_fdr_positivas": 0.393,
+  "frac_signif_fdr_negativas": 0.0
+ },
+ "candidatas": {
+  "criterios": "fuera de la mancha, a 5-35 km; clase IGBP estable 2001-2019 en 7, 10 o 16; NDVI de temporada medio < 0.2 y |tendencia| < 0.02/década; elevación SRTM a ±100 m de la media de la ciudad; a más de 2 celdas de clases agrícolas (12, 14) en cualquier año; ≥17 años con LST",
+  "celdas": 113,
+  "bloques_9_o_mas": [
+   {
+    "id": "K8",
+    "celdas": 56,
+    "lon": -111.311,
+    "lat": 29.124,
+    "dist_km": 22.4,
+    "elev": 163.0,
+    "ndvi": 0.185,
+    "clase": 7,
+    "lst_media": 26.46,
+    "lst_tend": 0.583,
+    "lst_p": 0.0236
+   }
+  ],
+  "tendencia_por_referencia": {
+   "HMO-C": {
+    "K8": {
+     "pend": 0.089,
+     "p": 0.4467,
+     "lo": -0.205,
+     "hi": 0.392
+    },
+    "ensamble": {
+     "pend": 0.089,
+     "p": 0.4467,
+     "lo": -0.205,
+     "hi": 0.392
+    }
+   },
+   "HMO-N": {
+    "K8": {
+     "pend": 0.145,
+     "p": 0.2378,
+     "lo": -0.112,
+     "hi": 0.467
+    },
+    "ensamble": {
+     "pend": 0.145,
+     "p": 0.2378,
+     "lo": -0.112,
+     "hi": 0.467
+    }
+   },
+   "HMO-NE": {
+    "K8": {
+     "pend": 0.076,
+     "p": 0.6787,
+     "lo": -0.279,
+     "hi": 0.466
+    },
+    "ensamble": {
+     "pend": 0.076,
+     "p": 0.6787,
+     "lo": -0.279,
+     "hi": 0.466
+    }
+   },
+   "HMO-SE": {
+    "K8": {
+     "pend": -0.071,
+     "p": 0.6288,
+     "lo": -0.359,
+     "hi": 0.194
+    },
+    "ensamble": {
+     "pend": -0.071,
+     "p": 0.6288,
+     "lo": -0.359,
+     "hi": 0.194
+    }
+   },
+   "HMO-S": {
+    "K8": {
+     "pend": 0.019,
+     "p": 0.7825,
+     "lo": -0.256,
+     "hi": 0.339
+    },
+    "ensamble": {
+     "pend": 0.019,
+     "p": 0.7825,
+     "lo": -0.256,
+     "hi": 0.339
+    }
+   },
+   "HMO-SO": {
+    "K8": {
+     "pend": 0.349,
+     "p": 0.0066,
+     "lo": 0.118,
+     "hi": 0.619
+    },
+    "ensamble": {
+     "pend": 0.349,
+     "p": 0.0066,
+     "lo": 0.118,
+     "hi": 0.619
+    }
+   },
+   "HMO-O": {
+    "K8": {
+     "pend": 0.39,
+     "p": 0.0002,
+     "lo": 0.161,
+     "hi": 0.558
+    },
+    "ensamble": {
+     "pend": 0.39,
+     "p": 0.0002,
+     "lo": 0.161,
+     "hi": 0.558
+    }
+   },
+   "HMO-NO": {
+    "K8": {
+     "pend": 0.305,
+     "p": 0.0011,
+     "lo": 0.083,
+     "hi": 0.493
+    },
+    "ensamble": {
+     "pend": 0.305,
+     "p": 0.0011,
+     "lo": 0.083,
+     "hi": 0.493
+    }
+   }
+  }
+ },
+ "ciudad_elevacion_m": 231.0,
+ "ciudad_ndvi_medio": 0.197,
+ "urbano_mancha_2001": 0.414,
+ "urbano_mancha_2019": 0.442,
+ "urbano_cambia_entre_anios": true
+}

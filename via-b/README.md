@@ -9,15 +9,17 @@ HTML, CSS y módulos ES sin build.
 
 | Parte | Con `datos/reales/` |
 |---|---|
-| Capa de temperatura del mapa, lectura bajo el cursor y sección 00 | Real: MODIS Terra MOD11A2 desde NASA GIBS |
-| Serie 2001-2025, pendiente, intervalo, p, FDR, semáforo y curva de variantes | Real: MOD11 Terra y Aqua de NASA GIBS (D18), procesado con `procesamiento/procesar.py` |
-| Ciclo diario y nivel | Real, solo MOD11 |
+| Capa de temperatura del mapa, lectura bajo el cursor y sección 00 | Real, solo visual: MODIS Terra MOD11A2 desde NASA GIBS |
+| Serie 2001-2025, pendiente, intervalo, p, FDR, semáforo y curva de variantes | Real: MOD11A2, MYD11A2, MOD21A2 y MYD21A2 v061 originales con filtro QC (Planetary Computer, D25), procesado con `procesamiento/procesar.py` |
+| Ciclo diario y nivel | Real, MOD11 y MOD21 (D26) |
 | Polígonos de los ocho sectores | Sectores analíticos de SunCity (D22): 585 AGEB urbanas de INEGI agrupadas por rumbo, con el Río Sonora como barrera. No son divisiones oficiales. Método en [docs/SECTORIZACION.md](../docs/SECTORIZACION.md) |
-| Paso de celdas de MODIS a sectores | Media ponderada por el área de cada celda dentro del sector (D23) |
-| Polígonos de las dos referencias de desierto | **Esquemáticos**: cuadros de unos 3.5 × 3.3 km (D15 abierta para las referencias) |
-| MOD21, población, NDVI, cotejo de Yale y zoom de ECOSTRESS | Sin dato: GIBS no los publica. Llegan con el export de Earth Engine y AppEEARS |
+| Paso de píxeles de MODIS a sectores | Media ponderada por el área exacta de cada píxel nativo de 926 m dentro del polígono (D25); el mapa del navegador usa la misma idea sobre la rejilla de GIBS (D23) |
+| Referencias de desierto | Bloques de píxeles de matorral abierto, pastizal o suelo desnudo elegidos con criterios fijos de NDVI, cobertura, elevación, distancia y disponibilidad (D27, **pendiente de aprobación** de Navarrete y Mario). La diferencia se mide contra su media; `ref_b` usa el bloque más cercano |
+| Población y NDVI | Población del Censo 2020 por AGEB; NDVI de temporada de MOD13Q1 v061 |
+| Cotejo de Yale y zoom de ECOSTRESS | Sin dato: Yale llega con el export de Earth Engine y ECOSTRESS con AppEEARS (D10) |
+| Línea base anterior (GIBS y RA) | Conservada en `datos/linea_base/2026-12-11_gibs_ra/`; la interfaz no la lee |
 
-Para regenerar: `python via-b/procesamiento/sectorizacion/sectorizar.py`, `python via-b/procesamiento/exportar_gibs.py` y luego `python via-b/procesamiento/procesar.py`.
+Para regenerar: `sectorizacion/referencias.py`, `sectorizacion/sectorizar.py`, `exportar_pc.py` y `procesar.py`, todos en `via-b/procesamiento/` (detalle en su README).
 
 Desde la raíz del repositorio:
 

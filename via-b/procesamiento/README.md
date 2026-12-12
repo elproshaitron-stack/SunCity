@@ -12,7 +12,7 @@ flowchart LR
     R -->|RUTA_DATOS en config.js| I[Interfaz Vía B]
 ```
 
-## Sectores: pipeline de sectorización (D22, D23)
+## Sectores, referencias y LST: pipeline completo (D22, D25, D27)
 
 Los sectores de `datos/reales/` salen de `sectorizacion/`, independiente de la interfaz y reutilizable en
 otra ciudad con un archivo de `sectorizacion/ciudades/`. Método, fuentes y limitaciones en
@@ -20,9 +20,11 @@ otra ciudad con un archivo de `sectorizacion/ciudades/`. Método, fuentes y limi
 
 ```bash
 python via-b/procesamiento/sectorizacion/adquirir.py       # 1. fuentes de INEGI y OpenStreetMap, con procedencia (opcional)
-python via-b/procesamiento/sectorizacion/sectorizar.py     # 2-5, 8, 9. validación, UTM, filtrado, sectores, topología, exportación
-python via-b/procesamiento/exportar_gibs.py                # 6. celdas de MODIS ponderadas por área (sectorizacion/celdas.py)
-python via-b/procesamiento/procesar.py                     # 7. tendencias, FDR, semáforo
+python via-b/procesamiento/sectorizacion/referencias.py    # 2. bloques de desierto con los criterios congelados de D27
+python via-b/procesamiento/sectorizacion/sectorizar.py     # 3. sectores, topología y GeoJSON con las referencias
+python via-b/procesamiento/exportar_pc.py                  # 4. LST original v061 con filtro QC, ponderada por área (D25)
+python via-b/procesamiento/procesar.py                     # 5. tendencias, FDR, semáforo, incertidumbre del ensamble
+python via-b/procesamiento/comparar_algoritmos.py          # 6. comparabilidad de MOD11 y MOD21
 python via-b/procesamiento/sectorizacion/probar_sectorizacion.py
 ```
 
@@ -31,7 +33,8 @@ python via-b/procesamiento/sectorizacion/probar_sectorizacion.py
 | `sectorizacion/ciudades/hermosillo.json` | Claves de INEGI, centro, proyección, río, vialidades y umbrales de la ciudad |
 | `sectorizacion/adquirir.py` | Baja las AGEB urbanas y el municipio (INEGI `wscatgeo`) y las barreras y colonias (Overpass); escribe `procedencia.json` |
 | `sectorizacion/sectorizar.py` | Construye y valida la partición; escribe `datos/sectorizacion/<ciudad>/` |
-| `sectorizacion/celdas.py` | Rejilla de GIBS e intersección celda ∩ polígono con área geodésica |
+| `sectorizacion/referencias.py` | Referencias de desierto objetivas (D27): NDVI de MOD13Q1, cobertura de MCD12Q1, elevación de Copernicus DEM, distancia y disponibilidad de LST; nunca valores ni tendencias de LST. Escribe `referencias.geojson` y `referencias.json` (cuántos píxeles pasan cada criterio) |
+| `sectorizacion/celdas.py` | Rejilla de GIBS e intersección celda ∩ polígono con área geodésica (D23; solo para la línea base y el mapa) |
 | `sectorizacion/probar_sectorizacion.py` | Pruebas unitarias, geoespaciales, de integración con el export y de reproducibilidad. La corre `probar_procesamiento.py` |
 
 Las geometrías completas (`sectores_completo.geojson`) se usan en el cálculo; las simplificadas
@@ -50,7 +53,20 @@ válida (anillos cerrados, sin autointersecciones), área geodésica de 9 km² o
 traslapes entre polígonos (compartir un borde no cuenta). Termina con código 0 si todo está bien y 1
 con la lista de problemas. Sin argumento revisa `datos/prueba/sectores.geojson`.
 
-## Ruta rápida sin cuenta: NASA GIBS (D18)
+## Ruta sin cuenta: productos originales en Planetary Computer (D25)
+
+```bash
+python via-b/procesamiento/exportar_pc.py    # baja solo la ventana de la ciudad de cada COG; caché en procesamiento/cache/
+python via-b/procesamiento/procesar.py
+```
+
+Lee MOD11A2, MYD11A2, MOD21A2 y MYD21A2 v061 (y MOD13Q1 para el NDVI) de Microsoft Planetary Computer, sin
+cuenta, con un lector propio de COG (`cog.py`, biblioteca estándar y numpy). Aplica el filtro QC de D03, promedia en
+la rejilla nativa sinusoidal con pesos por área exacta y escribe el mismo formato que Earth Engine, más columnas que
+documentan el QC (`obs_con_valor`, `obs_descartadas_qc`, `compuestos_catalogo`, `temporada_completa`). La primera
+corrida baja del orden de 1 GB y tarda de 20 a 40 minutos según la red; las siguientes salen de la caché.
+
+## Ruta histórica: NASA GIBS (D18, línea base)
 
 ```bash
 pip install -r requirements.txt                       # incluye Pillow para leer los mosaicos
@@ -90,7 +106,12 @@ sin MOD21, sin filtro de bits de calidad, resolución de 0.6 K, sin población, 
 | `generar_script_ee.py` | Inserta polígonos y parámetros en la plantilla y escribe `exportar_ee.js` |
 | `exportar_ee.js` | Listo para pegar en el Code Editor (generado; no editar a mano) |
 | `procesar.py` | Export de Earth Engine → archivos de la interfaz |
-| `exportar_gibs.py` | Export desde NASA GIBS, sin cuenta (D18). Mismo formato que el de Earth Engine, solo MOD11; celdas ponderadas por área (D23) |
+| `exportar_gibs.py` | Export desde NASA GIBS (D18). Produjo la línea base de `datos/linea_base/`; ya no es la ruta del cálculo |
+| `exportar_pc.py` | Export desde los productos originales v061 de Planetary Computer, con filtro QC (D25) |
+| `modis_original.py` | Temporada por píxel con filtro QC, conteo de descartes, pesos por área en la rejilla sinusoidal y NDVI de temporada |
+| `planetario.py` | Catálogo STAC, firma SAS y caché de ventanas de Planetary Computer |
+| `cog.py` | Lector mínimo de GeoTIFF optimizados para la nube por rangos HTTP (deflate; predictores 1, 2 y 3) |
+| `comparar_algoritmos.py` | Comprueba que MOD11 y MOD21 sean comparables (rejilla, fechas, muestreo y consistencia temporal) |
 | `simular_export.py` | Export **simulado** con las columnas exactas, para probar sin cuenta de Earth Engine |
 | `revisar_poligonos.py` | Revisión del GeoJSON antes de procesar (C11) |
 | `potencia.py` | Pendiente mínima detectable con el ruido de cada serie (C14, `05-MODELOS.md` 5.6) |
@@ -139,5 +160,5 @@ Un sector con menos años válidos que el mínimo queda con celdas vacías en `r
 
 ## Lo que falta
 
-- Las referencias de desierto: siguen los cuadros esquemáticos de `datos/prueba/` (D15). Si se cambian, volver a correr `sectorizar.py` y regenerar el script.
+- Aprobación de D26 y D27 por Navarrete y Mario: si cambian los criterios, se vuelve a correr desde `referencias.py`.
 - El zoom de ECOSTRESS (Modelo I) va por AppEEARS (D10) y no está en este flujo.

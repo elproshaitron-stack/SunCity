@@ -6,7 +6,7 @@ export const ETIQUETAS = {
   primario: 'Primario 2001-2019',
   con_deriva: 'Con deriva 2001-2025',
   aqua: 'Aqua',
-  ref_b: 'Referencia B',
+  ref_b: 'Referencia alterna',
   mod21: 'MOD21',
   sin_2001_2002: 'Sin 2001-2002 (Terra 2003-2019)'
 };

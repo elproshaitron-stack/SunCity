@@ -5,7 +5,8 @@
 Unitarias: la ponderación por área de celdas.py con polígonos sintéticos de geometría conocida.
 Geoespaciales: la partición guardada en via-b/datos/sectorizacion/hermosillo/ (validez, traslapes,
 cobertura de la mancha, una sola asignación por AGEB, tamaño mínimo, etiquetas dentro).
-Integración: el export de GIBS usa los mismos polígonos y los pesos suman el área de cada sector.
+Referencias (D27): bloques de desierto fuera de la mancha que cumplen los criterios congelados.
+Integración: el export del producto original (D25) usa los mismos polígonos y los pesos suman el área de cada uno.
 Reproducibilidad: volver a correr sectorizar.py da las mismas geometrías y la misma asignación.
 """
 import csv
@@ -174,27 +175,47 @@ def _():
         assert g.contains(Point(f["properties"]["etiqueta"])), f["properties"]["id"]
 
 
-@prueba("referencias de desierto fuera de la mancha urbana")
+@prueba("referencias de desierto objetivas (D27): fuera de la mancha y con los criterios congelados")
 def _():
+    K = CFG["referencias_objetivas"]
     refs = [f for f in completo["features"] if f["properties"]["tipo"] == "referencia"]
-    assert {f["properties"]["id"] for f in refs} == {"RA", "RB"}
+    assert refs, "no hay referencias"
     union = shapely.union_all(geoms)
     for f in refs:
-        assert not shape(f["geometry"]).intersects(union), f["properties"]["id"]
+        p = f["properties"]
+        assert p["clase"] == "referencia_desierto_objetiva", p["id"]
+        assert not shape(f["geometry"]).intersects(union), p["id"]
+        assert p["pixeles_modis"] >= K["pixeles_min_bloque"], p["id"]
+        assert p["ndvi_temporada_2001_2019"] < K["ndvi_max"], (p["id"], p["ndvi_temporada_2001_2019"])
+        assert abs(p["ndvi_pendiente_decada"]) < K["ndvi_pendiente_max_decada"], p["id"]
+        assert p["clase_igbp"] in K["clases_igbp"], p["id"]
+        assert p["anios_lst_min"] >= K["anios_lst_min"], p["id"]
+        # el centro de cada píxel está a 5 km o más; el borde del bloque, a medio píxel menos
+        assert K["distancia_km"][0] - 0.7 <= p["distancia_a_la_mancha_km"] <= K["distancia_km"][1], p["id"]
+        assert p["ensamble"] is True, p["id"]
+    alternas = [f["properties"]["id"] for f in refs if f["properties"]["alterna"]]
+    # D27: la alterna es el bloque más cercano, y no hay alterna si solo hay un bloque
+    assert len(alternas) == (1 if len(refs) > 1 else 0), alternas
+    if len(refs) > 1:
+        cercana = min(refs, key=lambda f: f["properties"]["distancia_a_la_mancha_km"])["properties"]["id"]
+        assert alternas == [cercana], (alternas, cercana)
     return ", ".join(f"{f['properties']['id']} a {f['properties']['distancia_a_la_mancha_km']} km" for f in refs)
 
 
-# ── Integración con el export de GIBS ──
-@prueba("el export usa estos polígonos y sus pesos suman el área de cada sector")
+# ── Integración con el export del producto original (D25) ──
+@prueba("el export usa estos polígonos y sus pesos suman el área de cada polígono")
 def _():
+    sys.path.insert(0, str(AQUI.parent))
+    import planetario
     origen = json.loads((EXPORT / "origen.json").read_text(encoding="utf-8"))
     assert origen["geojson"].endswith("sectorizacion/hermosillo/sectores_completo.geojson"), origen["geojson"]
-    assert "D23" in origen.get("ponderacion", "")
+    assert "sinusoidal" in origen.get("ponderacion", ""), "el export no es el del producto original (D25)"
+    assert origen.get("filtro_qc"), "el export no documenta el filtro QC"
     filas = list(csv.DictReader(open(EXPORT / "suncity_lst.csv", encoding="utf-8")))
     extra = {r["poligono"]: float(r["area_km2"]) for r in csv.DictReader(open(EXPORT / "suncity_extra.csv", encoding="utf-8"))}
     ids = {f["properties"]["id"] for f in completo["features"]}
     assert {r["poligono"] for r in filas} == ids, "el export no corresponde a estos polígonos"
-    celda_km2 = area_celda_km2(CFG["centro"]["lat"])
+    celda_km2 = planetario.rejilla(CFG["modis"]["tile_h"], CFG["modis"]["tile_v"], 1200)[2] ** 2 / 1e6
     for f in completo["features"]:
         pid = f["properties"]["id"]
         total = next(float(r["pix_total"]) for r in filas if r["poligono"] == pid)

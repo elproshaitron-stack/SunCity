@@ -17,5 +17,17 @@
  "area_min_km2": 9.0,
  "celdas_min": 9,
  "simplificacion_m": 12,
- "referencias": "via-b/datos/prueba/sectores.geojson"
+ "referencias": "via-b/datos/sectorizacion/hermosillo/referencias.geojson",
+ "modis": {"tile_h": 8, "tile_v": 6,
+           "ventana_1km": [40, 220, 250, 480],
+           "nota": "Filas y columnas [inicio, fin) del tile h08v06 a 1 km que cubren la mancha y 35 km alrededor (D25, D27); a 250 m se multiplican por 4"},
+ "referencias_objetivas": {
+   "decision": "D27 (congelada el 11 dic 2026 antes de recalcular; pendiente de aprobación)",
+   "distancia_km": [5, 35], "distancia_min_agebs_municipio_km": 2,
+   "clases_igbp": [7, 10, 16], "clases_agricolas": [12, 14], "radio_agricola_pixeles": 2,
+   "anios": [2001, 2019], "ndvi_max": 0.20, "ndvi_pendiente_max_decada": 0.02,
+   "elevacion_tolerancia_m": 100, "anios_lst_min": 17, "obs_min_pixel": 3,
+   "pixeles_min_bloque": 9, "vecindad": 4,
+   "bootstrap": {"replicas": 4000, "bloque_anios": 3, "semilla": 2026}
+ }
 }

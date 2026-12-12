@@ -5,7 +5,7 @@ Entrada (carpeta --export, por defecto via-b/datos/reales/export/):
 Salida (carpeta --salida, por defecto via-b/datos/reales/):
   sectores.geojson   polígonos con población 2020, NDVI y nivel (Modelo F)
   nivel.csv          medias nocturnas por sector y producto (Modelo F)
-  serie.csv          diferencia nocturna sector − referencia A, 2001-2025 (esquema de esquema.js)
+  serie.csv          diferencia nocturna sector − referencia principal (D27), 2001-2025 (esquema de esquema.js)
   resultados.csv     tendencia por sector y variante, con FDR por variante (Modelos B-E)
   ciclo_diario.csv   ciclo diario 2003-2019, cuatro pasos y dos algoritmos, signo de Yale (Modelo J)
   yale.csv           cotejo con Yale por año (Modelo H)
@@ -113,6 +113,62 @@ def cargar_lst(ruta, avisos):
     return lst, validez, cobertura_de
 
 
+def referencias_de(geo):
+    """Miembros de la referencia principal y de la alterna (D27).
+
+    Con referencias objetivas (propiedad `ensamble`), la principal es el ensamble de todos los bloques marcados y la
+    alterna el bloque marcado `alterna`. Un GeoJSON sin esa propiedad (los datos de prueba) usa RA y RB, como antes.
+    """
+    refs = [f["properties"] for f in geo["features"] if f["properties"].get("tipo") == "referencia"]
+    if any("ensamble" in r for r in refs):
+        return [r["id"] for r in refs if r.get("ensamble")], [r["id"] for r in refs if r.get("alterna")]
+    return ["RA"], ["RB"]
+
+
+def anadir_referencia(lst, nombre, miembros):
+    """Serie de la referencia compuesta: media con el mismo peso de sus miembros, solo si todos tienen dato ese año (D27)."""
+    claves = {(prod, anio) for (_, prod, anio) in lst}
+    for prod, anio in claves:
+        vals = [lst.get((m, prod, anio), math.nan) for m in miembros]
+        lst[(nombre, prod, anio)] = float(np.mean(vals)) if miembros and all(math.isfinite(v) for v in vals) else math.nan
+
+
+def incertidumbre_ensamble(lst, sector, miembros, producto, anios, cfg):
+    """D27, solo informativa: pendiente del sector contra cada miembro del ensamble y un IC 95 % bootstrap jerárquico
+    (miembros con reemplazo y residuos de Theil-Sen por bloques de años), que suma la incertidumbre de la referencia
+    a la de la serie. Con un solo miembro, solo queda la parte de la serie."""
+    from scipy.stats import theilslopes
+    x = np.array(anios, float)
+    s = np.array([lst.get((sector, producto, a), math.nan) for a in anios])
+    M = np.array([[lst.get((m, producto, a), math.nan) for a in anios] for m in miembros])
+    por_miembro = {}
+    for m, fila in zip(miembros, M):
+        r = tendencia(anios, s - fila, min_anios=P.MIN_ANIOS)
+        por_miembro[m] = None if not math.isfinite(r["pendiente_c_decada"]) else round(float(r["pendiente_c_decada"]), 4)
+    rng = np.random.default_rng(cfg["semilla"])
+    b, est = cfg["bloque_anios"], []
+    for _ in range(cfg["replicas"]):
+        elegidos = M[rng.integers(0, len(miembros), len(miembros))] if len(miembros) > 1 else M
+        ref = np.where(np.all(np.isfinite(elegidos), 0), elegidos.mean(0), np.nan)
+        d = s - ref
+        ok = np.isfinite(d)
+        if ok.sum() < P.MIN_ANIOS:
+            continue
+        xo, do = x[ok], d[ok]
+        pend, inter = theilslopes(do, xo)[:2]
+        res = do - (inter + pend * xo)
+        n = len(do)
+        idx = np.concatenate([np.arange(k, k + b) for k in rng.integers(0, n - b + 1, -(-n // b))])[:n]
+        est.append(theilslopes(inter + pend * xo + res[idx], xo)[0] * 10)
+    validas = [v for v in por_miembro.values() if v is not None]
+    return {"pendiente_por_referencia": por_miembro,
+            "pendiente_min": min(validas) if validas else None, "pendiente_max": max(validas) if validas else None,
+            "ic95_bootstrap": [round(float(np.percentile(est, 2.5)), 4), round(float(np.percentile(est, 97.5)), 4)] if est else None,
+            "miembros": len(miembros), "replicas_validas": len(est),
+            "metodo": ("bootstrap jerárquico: miembros con reemplazo y residuos por bloques de años" if len(miembros) > 1
+                       else "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia")}
+
+
 def delta(lst, sector, ref, producto, anios):
     return np.array([lst.get((sector, producto, a), math.nan) - lst.get((ref, producto, a), math.nan)
                      for a in anios], float)
@@ -141,6 +197,11 @@ def main():
     geo = json.loads(a.geojson.read_text(encoding="utf-8"))
     sectores = [f["properties"]["id"] for f in geo["features"] if f["properties"]["tipo"] == "sector"]
     lst, validez, cobertura_de = cargar_lst(a.export / "suncity_lst.csv", avisos)
+    principal, alterna = referencias_de(geo)
+    anadir_referencia(lst, P.REFERENCIA_PRINCIPAL, principal)
+    anadir_referencia(lst, P.REFERENCIA_ALTERNA, alterna)
+    if not alterna:
+        avisos.append("Sin referencia alterna (D27: hace falta más de un bloque): la variante ref_b queda sin dato")
     todos = list(range(P.ANIO_INICIO, P.ANIO_FIN + 1))
 
     # ---- serie.csv: primaria con 2001-2025 (la interfaz punteará 2020-2025) ----
@@ -301,12 +362,19 @@ def main():
                                      P.POTENCIA["simulaciones"], P.POTENCIA["semilla"])
                     if math.isfinite(r["ruido_c"]) else math.nan)
 
+    # D27: incertidumbre de la referencia (solo informativa; el semáforo sigue siendo D16)
+    incert = {r["sector"]: incertidumbre_ensamble(lst, r["sector"], principal, prim["producto"], anios_p, P.BOOTSTRAP_REFERENCIAS)
+              for r in prim_res}
+
     # La pendiente mínima detectable también va en el GeoJSON, para el expediente de cada sector
     mde_de = {r["sector"]: r["mde"] for r in prim_res}
     for f in geo["features"]:
         if f["properties"]["id"] in mde_de:
             v = mde_de[f["properties"]["id"]]
             f["properties"]["pendiente_min_detectable_c_decada"] = None if math.isnan(v) else round(v, 3)
+            f["properties"]["incertidumbre_referencia"] = incert[f["properties"]["id"]]
+        if f["properties"].get("tipo") == "referencia":
+            f["properties"]["en_referencia_principal"] = f["properties"]["id"] in principal
     (a.salida / "sectores.geojson").write_text(json.dumps(geo, ensure_ascii=False), encoding="utf-8")
 
     resumen = {
@@ -331,6 +399,9 @@ def main():
             "nota": ("Cota optimista: el semáforo usa p = máx(Mann-Kendall, Hamed-Rao) y pide IC 95 % sin cruzar "
                      "cero (D16). Un sector gris con pendiente menor que esta cifra puede tener tendencia real"),
         },
+        "referencias": {"principal": principal, "alterna": alterna,
+                        "regla": "D27: ensamble = media con el mismo peso de los miembros, solo en años en que todos tienen dato"},
+        "incertidumbre_referencias": incert,
         "aire": aire,
         "avisos": avisos,
     }

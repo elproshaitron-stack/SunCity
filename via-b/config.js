@@ -11,6 +11,8 @@ export const poligonosEsquematicos = false;
 // D04 cerrada: rango MOD11-MOD21 en los cuatro pasos. Con datos de NASA GIBS (D18) no hay MOD21 y el
 // ciclo diario muestra solo MOD11; las pruebas de aceptación lo marcan como faltante.
 export const pasosAqua = 'rango';
-// Sector cuyo expediente muestra el zoom de ECOSTRESS (D10, AppEEARS; aún sin datos reales). Es S01 de
-// datos/prueba/; con los sectores analíticos (D22) falta elegir el prioritario cuando haya datos de AppEEARS.
-export const sectorPrioritario = 'S01';
+// Sector cuyo expediente muestra el zoom de ECOSTRESS (D10, AppEEARS). D28: depende de la ruta de datos. Los datos
+// de prueba traen un zoom inventado para S01; con datos reales no hay prioritario hasta que lleguen datos de AppEEARS
+// y Navarrete y Mario elijan uno de los sectores analíticos (D22).
+export const sectorPrioritarioPrueba = 'S01';
+export const sectorPrioritario = datosDePrueba ? sectorPrioritarioPrueba : '';

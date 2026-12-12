@@ -38,6 +38,16 @@
    "version": "Base de OpenStreetMap al 2026-12-12T01:21:09Z",
    "licencia": "Open Database License 1.0, © colaboradores de OpenStreetMap (https://www.openstreetmap.org/copyright)",
    "productor": "OpenStreetMap (fuente complementaria, no oficial)"
+  },
+  "inegi_agebu_municipio.geojson": {
+   "url": "https://gaia.inegi.org.mx/wscatgeo/v2/geo/agebu/26/030",
+   "descargado": "2026-12-12T02:29:27+00:00",
+   "sha256": "c921629070e488a2480bb7433a237411f0035cfd2a0d13c93c97b123f09b60a5",
+   "licencia": "Términos de libre uso de la información del INEGI (https://www.inegi.org.mx/inegi/terminos.html)",
+   "version": "INEGI. Marco Geoestadístico, diciembre de 2025",
+   "estadistica": "INEGI. Censo de Población y Vivienda, 2020",
+   "productor": "Instituto Nacional de Estadística y Geografía (INEGI)",
+   "servicio": "Servicio Web del Catálogo Único de Claves Geoestadísticas (wscatgeo v2)"
   }
  },
  "no_disponible": {

@@ -359,6 +359,11 @@ def main():
     for f in referencias:
         g = shape(f["geometry"])
         dist = a_utm(g).distance(mancha_utm) / 1000
+        if f["properties"].get("clase") == "referencia_desierto_objetiva":  # D27: referencias.py ya trae sus propiedades
+            f["properties"]["distancia_a_la_mancha_km"] = round(dist, 2)
+            if g.intersects(a_geo(mancha_utm)):
+                raise SystemExit(f"La referencia {f['properties']['id']} toca la mancha urbana")
+            continue
         f["properties"] = {"id": f["properties"]["id"], "tipo": "referencia", "clase": "referencia_desierto",
                            "nombre": {"RA": "Referencia A", "RB": "Referencia B"}.get(f["properties"]["id"], f["properties"]["id"]),
                            "area_km2": round(area_geodesica_km2(g), 2), "distancia_a_la_mancha_km": round(dist, 2),

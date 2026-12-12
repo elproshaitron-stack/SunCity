@@ -95,20 +95,20 @@ El navegador (`compartido/lst-noche.js`, sección 00 del expediente) hace el mis
 
 ## 5. Estadística
 
-El método temporal no cambia (Modelos B a E de [05-MODELOS.md](05-MODELOS.md), D08, D13, D16): es adecuado para 19 años con posible autocorrelación (Hamed-Rao) y varios sectores (FDR). Se rehízo el export completo desde GIBS sobre los polígonos nuevos; ningún valor de los cuadros se reutilizó.
+El método temporal no cambia (Modelos B a E de [05-MODELOS.md](05-MODELOS.md), D08, D13, D16). Desde el 11 de diciembre de 2026 la LST sale del producto original MOD11A2 v061 con filtro QC (D25) y la referencia es la de D27 (un bloque de desierto, HMO-R01, 14 km al oeste). Ambas reglas se congelaron antes de recalcular. La versión anterior (GIBS y RA) se conserva en `via-b/datos/linea_base/2026-12-11_gibs_ra/`; la comparación completa está en [auditoria/COMPARACION.md](auditoria/COMPARACION.md).
 
-| Sector | °C/década | IC 95 % | p FDR | Mínima detectable | Estado |
-|---|---|---|---|---|---|
-| Centro | +0.34 | 0.05 a 0.66 | 0.028 | 0.56 | Aumento significativo |
-| Norte | +0.32 | 0.10 a 0.71 | 0.019 | 0.66 | Aumento significativo |
-| Noreste | +0.40 | 0.09 a 0.62 | 0.028 | 0.57 | Aumento significativo |
-| Sureste | +0.23 | −0.06 a 0.43 | 0.093 | 0.55 | No significativa |
-| Sur | +0.37 | 0.00 a 0.61 | 0.049 | 0.60 | Aumento significativo |
-| Suroeste | +0.68 | 0.50 a 0.89 | < 0.001 | 0.38 | Aumento significativo |
-| Oeste | +0.60 | 0.42 a 0.88 | < 0.001 | 0.39 | Aumento significativo |
-| Noroeste | +0.52 | 0.24 a 0.78 | < 0.001 | 0.45 | Aumento significativo |
+| Sector | °C/década | IC 95 % | p FDR | Mínima detectable | Estado | Antes (GIBS, RA) |
+|---|---|---|---|---|---|---|
+| Centro | +0.10 | −0.24 a 0.46 | 0.83 | 0.60 | No significativa | +0.34, aumento |
+| Norte | +0.20 | −0.15 a 0.50 | 0.42 | 0.67 | No significativa | +0.32, aumento |
+| Noreste | +0.12 | −0.28 a 0.45 | 0.83 | 0.74 | No significativa | +0.40, aumento |
+| Sureste | −0.04 | −0.44 a 0.25 | 0.83 | 0.66 | No significativa | +0.23, no significativa |
+| Sur | +0.01 | −0.28 a 0.36 | 0.83 | 0.64 | No significativa | +0.37, aumento |
+| Suroeste | +0.28 | 0.08 a 0.53 | 0.038 | 0.52 | Aumento significativo | +0.68, aumento |
+| Oeste | +0.24 | 0.12 a 0.50 | 0.010 | 0.41 | Aumento significativo | +0.60, aumento |
+| Noroeste | +0.32 | 0.07 a 0.53 | 0.038 | 0.49 | Aumento significativo | +0.52, aumento |
 
-Diferencia nocturna sector − Referencia A, MOD11 Terra, junio a agosto de 2001-2019; 19 años válidos y 100 % de cobertura media en todos. Es un cambio de la diferencia con el desierto, no de la temperatura del aire, y no dice causas (sección 7 de [01-PLAN.md](01-PLAN.md)).
+Diferencia nocturna sector − referencia de desierto (D27), MOD11 Terra, junio a agosto de 2001-2019; 19 años válidos y 100 % de cobertura media en todos. Es un cambio de la diferencia con el desierto, no de la temperatura del aire, y no dice causas (sección 7 de [01-PLAN.md](01-PLAN.md)). La pendiente mínima detectable es de 0.41 a 0.74 °C/década: un sector "no significativo" puede tener una tendencia real de ese tamaño que 19 años no alcanzan a separar del ruido.
 
 La interfaz distingue cinco estados, cada uno con texto y forma además del color:
 
@@ -118,7 +118,7 @@ La interfaz distingue cinco estados, cada uno con texto y forma además del colo
 | Descenso significativo | p FDR < 0.05 e IC 95 % por debajo de cero |
 | Tendencia no significativa | Hay pendiente, pero no cumple D16. Se muestra con su valor y la marca "n.s." |
 | Información insuficiente | Hay años válidos, pero menos de 15 (D08) |
-| Sin datos | Ningún año válido, o el sector no trae resultado. Pasa con la variante MOD21, que GIBS no publica |
+| Sin datos | Ningún año válido, o el sector no trae resultado. Pasa con la variante `ref_b` mientras D27 dé un solo bloque de desierto |
 
 ## 6. Mapa
 
@@ -150,8 +150,8 @@ python verificar.py
 ## 8. Limitaciones
 
 - **Resolución efectiva.** MODIS LST de 1 km tiene una huella real más ancha que la celda, y GIBS ya reproyectó el producto de su rejilla sinusoidal a Web Mercator. Un sector de 13 a 46 celdas resume bien su área, pero los bordes entre sectores no se resuelven a menos de 1 km: dos sectores vecinos comparten señal.
-- **Sin filtro de calidad por bits y paleta de 0.6 K** (D18). Se resuelve con el export de Earth Engine; `plantilla_ee.js` usa `reduceRegions` con `ee.Reducer.mean()`, que ya pondera por la fracción de cada píxel dentro del polígono; `exportar_ee.js` ya se regeneró con `sectores_completo.geojson`.
-- **Referencias de desierto esquemáticas** (D15 abierta). Están a 6.3 y 5.1 km de la mancha y no la tocan, pero falta su NDVI. Como todos los sectores se restan contra RA, comparten su ruido: el FDR de Benjamini-Hochberg sigue siendo válido con esa dependencia positiva, pero los sectores no son pruebas independientes.
+- **Filtro QC asimétrico (D25).** A MOD11 se le exige error de LST ≤ 2 K; la regla de MOD21 solo mira los bits 0-1, que en MOD21A2 siempre valen 0 o 1 cuando hay dato, así que no descarta nada. Si se quiere un criterio equivalente para MOD21, es una decisión científica pendiente.
+- **Referencias de desierto (D27, pendiente de aprobación).** Los criterios congelados dejan un solo bloque de 9 píxeles o más (HMO-R01, 56.6 km², 14 km al oeste, NDVI 0.185). Con un solo miembro, la incertidumbre de la referencia no se puede estimar con el método registrado y `ref_b` queda sin dato. Una sensibilidad informativa con los 51 grupos de píxeles que cumplen los criterios está en `docs/auditoria/resultados/sensibilidad_referencias.json`.
 - **Los sectores son analíticos.** El radio del Centro, la tolerancia de rumbo y la de vialidad son parámetros; la sección 3 muestra su efecto. Una delimitación oficial de IMPLAN, si se publica, debe sustituirlos.
 - **Colonias**: nombres de OpenStreetMap, incompletos. No se usan en ningún cálculo.
 - **Población**: Censo 2020 por AGEB. INEGI reserva el dato en AGEB muy chicas; la suma de la mancha (855,503) es menor que la del municipio (936,263) también porque el municipio incluye localidades rurales.

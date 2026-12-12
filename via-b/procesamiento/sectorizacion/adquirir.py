@@ -4,6 +4,7 @@
 
 Escribe en via-b/datos/fuentes/<ciudad>/:
   inegi_agebu.geojson        AGEB urbanas de la localidad (INEGI, Marco Geoestadístico), tal como llegan
+  inegi_agebu_municipio.geojson  AGEB urbanas de todas las localidades del municipio (referencias, D27)
   inegi_municipio.geojson    límite del municipio (solo para distinguir municipio y mancha urbana)
   osm_barreras.geojson       cauce del río y vialidades estructurantes (OpenStreetMap)
   osm_lugares.geojson        nombres de colonias, barrios y fraccionamientos como puntos (OpenStreetMap,
@@ -106,6 +107,7 @@ def main():
     registro = {}
 
     for nombre, url in (("inegi_agebu.geojson", f"{INEGI}/agebu/{c['entidad']}/{c['municipio']}/{c['localidad']}"),
+                        ("inegi_agebu_municipio.geojson", f"{INEGI}/agebu/{c['entidad']}/{c['municipio']}"),
                         ("inegi_municipio.geojson", f"{INEGI}/mgem/{c['entidad']}/{c['municipio']}")):
         crudo = bajar(url)
         meta = json.loads(crudo).get("metadatos", {})
