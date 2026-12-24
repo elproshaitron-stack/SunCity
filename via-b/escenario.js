@@ -11,7 +11,7 @@ import {rutaEscena} from './datos.js';
 import {sinTendencia} from './semaforo.js';
 import {cifraSigno} from './tabla-datos.js';
 import {centroide} from './nombres.js';
-import {$, token, tokenRGB, quieto, ancha, fmtC, fmtDif, hojaDeMapLibre} from './formato.js';
+import {$, token, tokenPx, tokenRGB, quieto, ancha, fmtC, fmtDif, hojaDeMapLibre} from './formato.js';
 import * as LST from '../compartido/lst-noche.js';
 
 // alto: celdas de altura por unidad. La lente de tendencia usa la misma escala dividida entre diez
@@ -82,9 +82,9 @@ export function crearEscenario({datos, estadoDe, nombreDe, alElegir, alSenalar, 
     if (!trazos) return;
     const texto = {'text-color':token('--luna'), 'text-halo-color':token('--pizarra-950'), 'text-halo-width':1.6};
     mapa.addLayer({id:'nombres-vias', type:'symbol', source:'trazos', minzoom:11.4, filter:['!=', ['get', 'nombre'], ''],
-      layout:{visibility:'none', 'symbol-placement':'line', 'symbol-spacing':420, 'text-field':['get', 'nombre'], 'text-font':['Archivo'], 'text-size':11, 'text-max-angle':28}, paint:texto});
+      layout:{visibility:'none', 'symbol-placement':'line', 'symbol-spacing':420, 'text-field':['get', 'nombre'], 'text-font':['Archivo'], 'text-size':tokenPx('--t-2xs'), 'text-max-angle':28}, paint:texto});
     mapa.addLayer({id:'nombres-colonias', type:'symbol', source:'colonias', minzoom:12.2,
-      layout:{visibility:'none', 'text-field':['get', 'nombre'], 'text-font':['Archivo'], 'text-size':11.5, 'text-max-width':8}, paint:{...texto, 'text-color':token('--pizarra-200')}});
+      layout:{visibility:'none', 'text-field':['get', 'nombre'], 'text-font':['Archivo'], 'text-size':tokenPx('--t-xs'), 'text-max-width':8}, paint:{...texto, 'text-color':token('--pizarra-200')}});
   }
 
   hojaDeMapLibre();

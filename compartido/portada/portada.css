@@ -28,16 +28,16 @@
 .paso:first-of-type { margin-top: -100vh; margin-top: -100lvh; }
 .paso + .paso { margin-top: 70vh; }
 .paso:last-of-type { margin-bottom: 0; }
-.paso h1, .paso h2 { margin: 0; max-width: 8.6em; font-size: clamp(2.6rem, 1.2rem + 3.6vw, 5.4rem); line-height: .98; }
-.paso h2 { font-size: clamp(2.3rem, 1.2rem + 2.9vw, 4.5rem); }
-.paso-texto { max-width: 34ch; margin-top: var(--e-5); font-size: clamp(1.125rem, .98rem + .5vw, 1.5rem); font-weight: 340; line-height: 1.4; text-wrap: pretty; }
+.paso h1, .paso h2 { margin: 0; max-width: 8.6em; font-size: var(--t-heroe); line-height: .98; }
+.paso h2 { font-size: var(--t-heroe-paso); }
+.paso-texto { max-width: 34ch; margin-top: var(--e-5); font-size: var(--t-heroe-texto); font-weight: 340; line-height: 1.4; text-wrap: pretty; }
 .paso-nota { max-width: 46ch; margin-top: var(--e-3); color: var(--texto-2); text-wrap: pretty; }
 .paso-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-6); }
-.paso-acciones .sc-boton { min-height: 52px; padding: 0 var(--e-5); font-size: 1.0625rem; }
+.paso-acciones .sc-boton { min-height: 52px; padding: 0 var(--e-5); font-size: var(--t-lectura); }
 .paso-acciones .sc-boton--secundario { background: var(--cristal); -webkit-backdrop-filter: var(--cristal-filtro); backdrop-filter: var(--cristal-filtro); }
 
 .limites dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(var(--e-6), 4vw, 56px) clamp(var(--e-6), 7vw, 120px); margin: clamp(var(--e-6), 4vw, 56px) 0 0; }
-.limites dt { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.6rem); font-stretch: 116%; font-weight: 320; letter-spacing: -.015em; }
+.limites dt { font-size: var(--t-entrada); font-stretch: 116%; font-weight: 320; letter-spacing: -.015em; }
 .limites dd { max-width: 52ch; margin: var(--e-2) 0 0; color: var(--pizarra-200); text-wrap: pretty; }
 .limites-metodo { margin-top: clamp(var(--e-6), 5vw, 72px); font-size: var(--t-lg); }
 

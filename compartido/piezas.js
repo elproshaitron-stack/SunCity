@@ -11,6 +11,8 @@ export const crear = (etiqueta, clase, texto) => {
 };
 // Los colores salen de tokens.css (MapLibre y WebGL necesitan el valor, no var()). El tema va en <body>
 export const token = nombre => getComputedStyle(document.body).getPropertyValue(nombre).trim();
+/** Un tamaño de letra en px, para los nombres del mapa: MapLibre no lee CSS. Sigue a la letra que cada quien puso en su navegador. */
+export const tokenPx = nombre => parseFloat(token(nombre)) * parseFloat(getComputedStyle(document.documentElement).fontSize);
 /** El mismo token como [r, g, b] de 0 a 1, para WebGL. */
 export const tokenRGB = nombre => { const h = token(nombre).slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
 export const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;

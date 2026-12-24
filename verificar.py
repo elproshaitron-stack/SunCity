@@ -1,7 +1,8 @@
 """Verificación completa de SunCity: python verificar.py
 
-Corre todas las pruebas del repositorio y las búsquedas de colores fuera de los
-tokens y de textos prohibidos. Devuelve 0 si todo pasa y 1 si algo falla.
+Corre todas las pruebas del repositorio y las búsquedas de colores, radios y
+tamaños de letra fuera de los tokens y de textos prohibidos. Devuelve 0 si todo
+pasa y 1 si algo falla.
 Se puede ejecutar desde cualquier carpeta. Necesita los paquetes de
 requirements.txt y Node en el PATH; no consulta servicios externos.
 
@@ -36,6 +37,19 @@ COLORES_PERMITIDOS = {
 # Además se permiten, en cualquier archivo:
 #  - la meta theme-color: el navegador no lee propiedades CSS en una meta;
 #  - el respaldo dentro de var(--x, #...): solo actúa si falta tokens.css.
+
+# Archivos o carpetas donde se permiten radios y tamaños de letra escritos.
+MEDIDAS_PERMITIDAS = {
+    'compartido/tokens.css': 'es la única fuente de los radios y los tamaños de letra',
+    'compartido/mapa-estilo.js': 'estilo del mapa anterior; ya no lo usa ninguna página',
+    'compartido/marca/': 'archivos de marca generados',
+    'compartido/vendor/': 'código de terceros servido desde el sitio (C3)',
+    'via-a/datos/': 'datos, no interfaz',
+    'via-b/datos/': 'datos, no interfaz',
+    'pruebas/': 'pruebas, no interfaz',
+}
+# Además se permiten, en cualquier archivo: 0, 50 % (un círculo), inherit y el
+# respaldo dentro de var(--x, ...).
 
 # Archivos que no se revisan en busca de textos prohibidos.
 TEXTOS_EXCLUIDOS = {
@@ -239,6 +253,46 @@ def colores_en(texto, tipo):
         yield m.start(), m.group()
 
 
+VARIABLE_CSS = re.compile(r'var\((?:[^()]|\([^()]*\))*\)')
+MEDIDA_CSS = re.compile(r'''(?<![-\w])(border(?:-[a-z]+)*-radius|font-size|font)\s*:\s*([^;{}"'`]+)''')
+# En JavaScript: el.style.fontSize = '12px', {'font-size': 12} o el text-size de MapLibre
+MEDIDA_JS = re.compile(r'''(?<![-\w])(?:fontSize|borderRadius|font-size|text-size)["']?\s*[:=]\s*["'`]?(\d[\w.%]*)''')
+
+
+def medidas_en(texto, tipo):
+    """Radios y tamaños de letra escritos en texto ya sin comentarios. Devuelve (posición, valor)."""
+    vistas = set()
+    for m in MEDIDA_CSS.finditer(texto):
+        resto = VARIABLE_CSS.sub(' ', m.group(2))
+        if m.group(1) == 'font':
+            suelta = re.search(r'\d(?:px|r?em|pt|%|vw|vh)', resto)   # el peso va sin unidad
+        else:
+            suelta = re.search(r'\d', re.sub(r'(?<![\w.])(?:0|50%)(?![\w.%])', ' ', resto))
+        if suelta:
+            vistas.add(m.start())
+            yield m.start(), m.group(2).strip()
+    if tipo == 'js':
+        for m in MEDIDA_JS.finditer(texto):
+            if m.start() not in vistas and m.group(1) != '0':
+                yield m.start(), m.group(1)
+
+
+def revisar_medidas(raiz, rutas):
+    hallazgos = []
+    for ruta in rutas:
+        sufijo = Path(ruta).suffix
+        if sufijo not in {'.css', '.html', '.js'} or en(ruta, MEDIDAS_PERMITIDAS):
+            continue
+        texto = (raiz / ruta).read_text(encoding='utf-8-sig')
+        if sufijo == '.js':
+            limpio = sin_comentarios_js(texto)
+        else:   # un HTML puede llevar CSS, con sus comentarios
+            limpio = sin_comentarios(sin_comentarios(texto, COMENTARIO_HTML), COMENTARIO_CSS)
+        for posicion, valor in medidas_en(limpio, sufijo[1:]):
+            hallazgos.append(f'{ruta}:{linea_de(limpio, posicion)}: {valor}')
+    return hallazgos
+
+
 def revisar_colores(raiz, rutas):
     hallazgos = []
     for ruta in rutas:
@@ -313,6 +367,13 @@ def autoprueba():
     esperar('JS', [v for _, v in colores_en(sin_comentarios_js(js), 'js')], ['#ff0000', 'rgb('])
     html = '<a href="#abc">Ir</a><!-- #ffffff --><p style="color:#abcdef">x</p>'
     esperar('HTML', [v for _, v in colores_en(sin_comentarios(html, COMENTARIO_HTML), 'html')], ['#abcdef'])
+    css = ('.a { border-radius: 6px; border-radius: var(--r-sm, 6px) 0 50%; }\n.b { font-size: 13px; font-size: 0; font: inherit; }\n'
+           '.c { font: 500 12px/1.2 x; font: 500 var(--t-xs, .75rem) x; }\n.d { font-size: clamp(1rem, 2vw, 3rem); --t-x: 9px; }')
+    esperar('medidas en CSS', [v for _, v in medidas_en(css, 'css')], ['6px', '13px', '500 12px/1.2 x', 'clamp(1rem, 2vw, 3rem)'])
+    js = 'e.style.fontSize = "12px"; const c = {"text-size":11, \'font-size\': tokenPx("--t-xs")}; const s = `border-radius:4px;color:${x}`;'
+    esperar('medidas en JS', sorted(v for _, v in medidas_en(js, 'js')), ['11', '12px', '4px'])
+    html = '<style>/* font-size: 9px */ p { font-size: 9px }</style><!-- font-size: 8px --><p style="border-radius:4px">x</p>'
+    esperar('medidas en HTML', [v for _, v in medidas_en(sin_comentarios(sin_comentarios(html, COMENTARIO_HTML), COMENTARIO_CSS), 'html')], ['9px', '4px'])
     hallazgos = {'prohibido': [], 'exclamacion': []}
     revisar_texto('x.js', 1, 'if (!a) return', hallazgos, cadena_js=True)
     revisar_texto('x.js', 1, ':not(.a)', hallazgos, cadena_js=True)
@@ -405,6 +466,11 @@ def verificar(raiz=RAIZ):
                                     'FALLA' if colores else 'PASA',
                                     f'{len(colores)} hallazgos' if colores else 'ninguno fuera de las excepciones',
                                     colores))
+        medidas = revisar_medidas(raiz, rutas)
+        resultados.append(Resultado('Radios y letras fuera de tokens',
+                                    'FALLA' if medidas else 'PASA',
+                                    f'{len(medidas)} hallazgos' if medidas else 'ninguno fuera de las excepciones',
+                                    medidas))
         textos = revisar_textos(raiz, rutas)
         for clave, nombre, ok in (
             ('prohibido', 'Textos prohibidos', 'sin oasis, salud, temperatura del aire ni calidad de vida'),

@@ -7,7 +7,7 @@
  * de donde sale el dato.
  */
 import {avisarEnEscena, camara, capaDe, crearResplandor, crearRotulos, fuentesListas, llevar, montar, sinMapa} from '../../compartido/vista.js';
-import {$, crear, token, quieto, ancha, cifraSigno, hojaDeMapLibre} from '../../compartido/piezas.js';
+import {$, crear, token, tokenPx, quieto, ancha, cifraSigno, hojaDeMapLibre} from '../../compartido/piezas.js';
 import {APARECE, crearCiudades, celda, cuadro} from './ciudades3d.js';
 
 const RAIZ = new URL('../', import.meta.url);
@@ -67,9 +67,9 @@ export function crearEscenario({ciudades, siluetas, foto, resultadoDe, alElegirC
     const propias = ['literal', ciudades.map(c => c.nombre).concat('Juárez', 'Heroica Nogales', 'Heroica Matamoros', 'Victoria de Durango')];
     const base = {type:'symbol', source:'omt', 'source-layer':'place'}, fuente = {'text-field':NOMBRE, 'text-font':['Archivo'], 'text-max-width':8};
     mapa.addLayer({...base, id:'nombre-ciudad', minzoom:3.6, layout:{visibility:'none'}, filter:['all', ['==', ['get', 'class'], 'city'], ['!', ['in', NOMBRE, propias]], ['<=', ['get', 'rank'], ['interpolate', ['linear'], ['zoom'], 4, 3, 7, 9, 9, 20]]],
-      layout:{...fuente, visibility:'none', 'text-size':['interpolate', ['linear'], ['zoom'], 4, 10.5, 9, 13]}, paint:{...texto, 'text-opacity':.85}});
+      layout:{...fuente, visibility:'none', 'text-size':['interpolate', ['linear'], ['zoom'], 4, tokenPx('--t-2xs'), 9, tokenPx('--t-rotulo')]}, paint:{...texto, 'text-opacity':.85}});
     mapa.addLayer({...base, id:'nombre-pais', maxzoom:4, filter:['all', ['==', ['get', 'class'], 'country'], ['<=', ['get', 'rank'], ['interpolate', ['linear'], ['zoom'], 1, 1, 3, 3]]],
-      layout:{...fuente, visibility:'none', 'text-size':11}, paint:texto});
+      layout:{...fuente, visibility:'none', 'text-size':tokenPx('--t-2xs')}, paint:texto});
   }
 
   const punto = crear('div', 'punto'); punto.append(crear('span', 'punto-onda'), crear('span', 'punto-centro'));

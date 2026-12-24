@@ -1,7 +1,7 @@
 /*
  * SunCity · Vía B · Cifras y fechas de la página. Las piezas generales vienen de compartido/piezas.js
  */
-export {$, crear, svg, token, tokenRGB, quieto, ancha, conCursor, ponerIcono, fmtPersonas, hojaDeMapLibre, notaDeUbicacion} from '../compartido/piezas.js';
+export {$, crear, svg, token, tokenPx, tokenRGB, quieto, ancha, conCursor, ponerIcono, fmtPersonas, hojaDeMapLibre, notaDeUbicacion} from '../compartido/piezas.js';
 import {crear} from '../compartido/piezas.js';
 
 const signo = v => v > 0 ? '+' : v < 0 ? '−' : '';
