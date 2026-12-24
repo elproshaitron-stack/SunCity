@@ -455,6 +455,7 @@ def verificar(raiz=RAIZ):
     resultados.append(prueba(raiz, 'Aceptación Vía B, datos de prueba', [py, 'via-b/pruebas/aceptacion.py', 'via-b/datos/prueba/']))
     resultados.append(aceptacion_reales(raiz))
     resultados.append(prueba(raiz, 'Capturas de la escena', [py, 'compartido/portada/capturar.py', '--revisar']))
+    resultados.append(prueba(raiz, 'Archivos de terceros', [py, 'pruebas/verificar_vendor.py']))
 
     errores = autoprueba()
     if errores:
