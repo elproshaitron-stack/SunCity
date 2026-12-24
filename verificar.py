@@ -9,6 +9,7 @@ requirements.txt y Node en el PATH; no consulta servicios externos.
 Un AVISO no hace fallar la verificación: es una falla conocida y registrada
 (por ejemplo, D18 en docs/DECISIONES.md) que se informa en el resumen.
 """
+from html import unescape
 from html.parser import HTMLParser
 import os
 from pathlib import Path
@@ -75,6 +76,20 @@ FALLAS_CONOCIDAS_REALES = {
 # Las mismas palabras que via-b/pruebas/aceptacion.py.
 PROHIBIDO = re.compile(r'oasis|salud|temperatura del aire|calidad de vida', re.I)
 EXCLAMACION = re.compile(r'[!¡]')
+# Lo que el plan prohíbe afirmar (docs/01-PLAN.md, 7) y no se reconoce por una palabra suelta. Se busca por frase en lo que se
+# publica: páginas, cadenas de JavaScript, README y Método. Es una ayuda: no sustituye la revisión de una persona.
+PROYECTO = r'(?:suncity|(?:el|este)\s+proyecto|(?:la|esta)\s+(?:herramienta|plataforma))'
+AFIRMACIONES = re.compile('|'.join((
+    r'hermosillo\s+(?:es|sea|resulta)\s+(?:un\s+)?oasis',
+    PROYECTO + r'\s+(?:mide|mejora|cuida)\s+(?:la\s+)?(?:salud|temperatura\s+del\s+aire|calidad\s+de\s+vida)',
+    PROYECTO + r'\s+(?:demuestra|identifica|explica|encuentra)\s+(?:las?\s+)?causas?\b',
+    r'(?:tendencia|aumento|calentamiento|cambio)\s+(?:(?:es|fue|está)\s+)?(?:causad[oa]|provocad[oa])\s+por',
+    r'(?:vía\s+a|región)\s+(?:ve|distingue|mide)\s+(?:las\s+)?ciudades',
+    r'variantes\s+(?:son|sean)\s+pruebas\s+independientes',
+    r'yale\s+(?:es|sea)\s+(?:otro\s+sensor|(?:un\s+)?sensor\s+independiente)',
+)), re.I)
+NEGACION = re.compile(r'\b(?:(?:no|nunca|tampoco)\s+(?:se\s+)?(?:afirma|dice|demuestra|prueba)|sin\s+afirmar)\s+que\s*$', re.I)
+PUBLICADOS_MD = {'README.md', 'docs/METODO.md'}
 HEX = re.compile(r'(?<![\w&#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])')
 FUNCION_COLOR = re.compile(r'\b(?:rgba?|hsla?)\(', re.I)
 RESPALDO = re.compile(r'var\(\s*--[\w-]+\s*,\s*$')
@@ -192,27 +207,28 @@ class LectorHTML(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.pila = []
         self.textos = []
+        self.atributos = []
         self.scripts = []
         self.en_script = None
 
     def oculto(self):
         return any(t in {'script', 'style', 'template'} for t in self.pila)
 
+    def guardar_atributos(self, attrs):
+        if not self.oculto():
+            visibles = [(self.getpos()[0], valor) for clave, valor in attrs if clave in ATRIBUTOS_VISIBLES and valor]
+            self.atributos += visibles
+            self.textos += visibles
+
     def handle_starttag(self, tag, attrs):
         if tag not in {'br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'wbr', 'area', 'col'}:
             self.pila.append(tag)
         if tag == 'script':
             self.en_script = self.getpos()[0]
-        if not self.oculto():
-            for clave, valor in attrs:
-                if clave in ATRIBUTOS_VISIBLES and valor:
-                    self.textos.append((self.getpos()[0], valor))
+        self.guardar_atributos(attrs)
 
     def handle_startendtag(self, tag, attrs):
-        if not self.oculto():
-            for clave, valor in attrs:
-                if clave in ATRIBUTOS_VISIBLES and valor:
-                    self.textos.append((self.getpos()[0], valor))
+        self.guardar_atributos(attrs)
 
     def handle_endtag(self, tag):
         if tag in self.pila:
@@ -331,6 +347,58 @@ def revisar_texto(ruta, numero, texto, hallazgos, cadena_js=False):
             hallazgos['exclamacion'].append(f'{ruta}:{numero}: {unido[:120]}')
 
 
+BLOQUE_HTML = re.compile(r'</?(?:p|div|section|article|main|header|footer|ul|ol|li|dl|dt|dd|h[1-6]|br|table|caption|tr|th|td|summary|'
+                         r'details|figure|figcaption|button|label|option)\b[^>]*>', re.I)
+FIN = '\u2029'   # separa bloques: una negación no pasa de un párrafo a otro
+
+
+def solo_lineas(m):
+    return re.sub(r'[^\n]', '', m.group())
+
+
+def texto_de_html(texto):
+    """El texto de la página, con el énfasis unido y los bloques separados. Conserva los saltos de línea."""
+    limpio = re.sub(r'<(script|style)\b.*?</\1\s*>', solo_lineas, COMENTARIO_HTML.sub(solo_lineas, texto), flags=re.S | re.I)
+    limpio = BLOQUE_HTML.sub(lambda m: FIN + solo_lineas(m), limpio)
+    return unescape(re.sub(r'<[^>]*>', solo_lineas, limpio))
+
+
+def texto_de_md(texto):
+    limpio = re.sub(r'[*_`]', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', texto))
+    return re.sub(r'\n(?=\s*(?:\n|[-#|>]|\d+\.\s))', f'{FIN}\n', limpio)
+
+
+def afirmaciones_en(texto):
+    """Frases que afirman lo que el plan prohíbe. Devuelve (posición, frase)."""
+    inicio = 0
+    for fin in [*(m.end() for m in re.finditer(rf'[.!?](?=\s|$)|{FIN}', texto)), len(texto)]:
+        frase = texto[inicio:fin]
+        normal = ' '.join(frase.replace(FIN, ' ').split())
+        if any(not NEGACION.search(normal[:m.start()]) for m in AFIRMACIONES.finditer(normal)):
+            yield inicio + len(frase) - len(frase.lstrip()), normal
+        inicio = fin
+
+
+def afirmaciones_de(sufijo, texto):
+    """Las de un archivo completo, según su tipo. Devuelve (línea, frase)."""
+    if sufijo == '.js':
+        partes = [(linea_de(texto, p), texto_de_html(cadena)) for p, cadena in cadenas_js(texto)]
+    elif sufijo == '.md':
+        partes = [(1, texto_de_md(texto))]
+    else:
+        lector = LectorHTML()
+        lector.feed(texto)
+        lector.close()
+        partes = [(1, texto_de_html(texto)), *lector.atributos]
+    return [(linea + linea_de(parte, posicion) - 1, frase) for linea, parte in partes for posicion, frase in afirmaciones_en(parte)]
+
+
+def revisar_afirmaciones(raiz, rutas):
+    return [f'{ruta}:{linea}: {frase[:140]}' for ruta in rutas
+            if ruta in PUBLICADOS_MD or (Path(ruta).suffix in {'.html', '.js'} and not en(ruta, TEXTOS_EXCLUIDOS))
+            for linea, frase in afirmaciones_de(Path(ruta).suffix, (raiz / ruta).read_text(encoding='utf-8-sig'))]
+
+
 def revisar_textos(raiz, rutas):
     hallazgos = {'prohibido': [], 'exclamacion': []}
     for ruta in rutas:
@@ -380,6 +448,20 @@ def autoprueba():
     revisar_texto('x.js', 1, 'Listo!', hallazgos, cadena_js=True)
     revisar_texto('x.html', 1, 'Hermosillo es un oasis', hallazgos)
     esperar('textos', (len(hallazgos['prohibido']), len(hallazgos['exclamacion'])), (1, 1))
+    def cuantas(texto):
+        return len(list(afirmaciones_en(texto)))
+    esperar('afirmaciones', cuantas('Sin duda, Hermosillo es un oasis. No es solo un mapa, SunCity mejora la calidad de vida. '
+                                    'Las variantes son pruebas independientes. Yale es otro sensor. El aumento es causado por el asfalto.'), 5)
+    esperar('afirmaciones negadas', cuantas('No se afirma que Hermosillo sea un oasis. Las variantes no son pruebas independientes. '
+                                            'No se afirma que Yale sea otro sensor. Tendencia no es causa. Vale 0.32 °C.'), 0)
+    def lineas(sufijo, texto):
+        return [linea for linea, _ in afirmaciones_de(sufijo, texto)]
+    esperar('afirmaciones en HTML', lineas('.html', '<p>Hermosillo es un\n <b>oasis</b>.</p>\n<b title="Yale es otro sensor">a</b>'
+                                                    '<script>// Yale es otro sensor</script>'), [1, 3])
+    esperar('afirmaciones negadas en HTML', lineas('.html', '<p><b>No se afirma que</b> Hermosillo es un oasis.</p>'), [])
+    esperar('la negación no cruza párrafos', lineas('.html', '<p>No se afirma que</p>\n<p>Hermosillo es un oasis.</p>'), [2])
+    esperar('afirmaciones en JavaScript', lineas('.js', '// Yale es otro sensor\nconst t = `<b>Yale</b> es otro sensor`;\n'), [2])
+    esperar('afirmaciones en Markdown', lineas('.md', '# Uno\n\n- **No se afirma que**\n- [Yale](x) es *otro sensor*.\n'), [4])
     lector = LectorHTML()
     lector.feed('<p title="¡Hola">a</p><script>var s = "salud";</script><style>p{}</style>')
     esperar('HTML visible', [t for _, t in lector.textos], ['¡Hola', 'a'])
@@ -480,6 +562,9 @@ def verificar(raiz=RAIZ):
             lista = textos[clave]
             resultados.append(Resultado(nombre, 'FALLA' if lista else 'PASA',
                                         f'{len(lista)} hallazgos' if lista else ok, lista))
+        dichas = revisar_afirmaciones(raiz, rutas)
+        resultados.append(Resultado('Afirmaciones prohibidas', 'FALLA' if dichas else 'PASA',
+                                    f'{len(dichas)} hallazgos' if dichas else 'ninguna de las del plan (01-PLAN, 7)', dichas))
 
     ancho = max(len(r.nombre) for r in resultados)
     print('SunCity: verificación\n')

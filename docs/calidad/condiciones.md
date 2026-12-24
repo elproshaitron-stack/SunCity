@@ -2,7 +2,7 @@
 
 Revisión del 24 de diciembre de 2026 sobre la rama del [PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43), con `main` (`07849d5`) integrado, versión 0.9.0. De las diez condiciones del [plan de cierre](../07-PLAN-DE-CIERRE.md), 7 se cumplen, 2 se cumplen en parte y 1 sigue pendiente.
 
-`python verificar.py` termina con **12 PASA, 1 AVISO, 0 FALLA y código 0**. La paridad de tendencia entre Python y JavaScript pasa los 119 casos. Los datos de prueba pasan 7 de 7 comprobaciones de aceptación y los observados, 5 de 7: faltan Yale y ECOSTRESS. La evidencia de las condiciones 2 a 6 son las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks): cada una guarda su informe.
+`python verificar.py` termina con **13 PASA, 1 AVISO, 0 FALLA y código 0**. La paridad de tendencia entre Python y JavaScript pasa los 119 casos. Los datos de prueba pasan 7 de 7 comprobaciones de aceptación y los observados, 5 de 7: faltan Yale y ECOSTRESS. La evidencia de las condiciones 2 a 6 son las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks): cada una guarda su informe.
 
 | # | Condición | Estado | Evidencia hoy | Qué falta y de quién |
 |---|---|---|---|---|
