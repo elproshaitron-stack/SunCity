@@ -49,7 +49,7 @@
         var filas = [];
         while (i < lineas.length && /^\|/.test(lineas[i])) { filas.push(celdas(lineas[i])); i++; }
         var t = '<div class="sc-tabla-marco"><table class="sc-tabla sc-tabla--tarjetas"><thead><tr>' +
-          cab.map(function (c) { return '<th scope="col">' + enLinea(c) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+          cab.map(function (c) { return c ? '<th scope="col">' + enLinea(c) + "</th>" : "<td></td>"; }).join("") + "</tr></thead><tbody>" +
           filas.map(function (f) {
             // La primera columna nombra la fila: es su encabezado
             return "<tr>" + f.map(function (c, k) {

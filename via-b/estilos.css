@@ -1,206 +1,186 @@
 /*
  * SunCity · Vía B
- * Los controles son componentes sc- de compartido/componentes.css y los valores salen de
- * compartido/tokens.css. Aquí queda lo propio de esta página: la maqueta, el panel de la capa
- * de temperatura, el expediente y sus gráficas. Sin colores escritos a mano.
+ * La maqueta, la consola, la regla y las piezas de vidrio vienen de compartido/termico.css. Aquí queda lo propio de
+ * Hermosillo: las pistas de tiempo, el expediente, el reloj térmico, las variantes y la ficha en papel.
  */
 
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  font-family: var(--f-texto); font-size: var(--t-base); line-height: var(--lh-texto);
-  color: var(--texto); background: var(--superficie); font-synthesis: none;
+.sin-mapa #mapa, .sin-datos #mapa { background: url(datos/escena/cerca-1440.webp) center / cover; }
+
+/* ── Consola: una semana ───────────────────────────────────────── */
+
+.consola-semana, .consola-tendencia, .lectura-lst { grid-column: 1 / -1; }
+.consola-semana { grid-row: 2; display: grid; grid-template-columns: auto 9.2rem minmax(0, 1.75fr) minmax(170px, 1fr); gap: 0 var(--e-4); align-items: center; }
+.consola-tendencia { grid-row: 2; display: flex; align-items: center; min-height: 66px; max-width: 78ch; color: var(--pizarra-200); }
+.consola-tendencia[hidden] { display: none; }
+
+.reproducir {
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--accion); color: var(--sobre-accion); cursor: pointer; transition: background-color var(--dur) var(--curva), transform var(--dur) var(--curva);
 }
-p { margin: 0; }
-a { color: var(--enlace); text-underline-offset: 3px; }
-code { font-family: var(--f-dato); font-size: .9em; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--r-sm); }
+.reproducir:hover { background: var(--accion-hover); }
+.reproducir:active { transform: scale(.95); }
+.reproducir .sc-icono { fill: currentColor; stroke-width: 1.5; }
+.reproducir[aria-pressed="true"] .sc-icono { stroke-width: 3; }
+.fecha { display: grid; }
+.fecha-anio { font-size: 2.1rem; font-stretch: 118%; font-weight: 250; line-height: 1; letter-spacing: -.03em; }
+.fecha-periodo { margin-top: 5px; font-size: var(--t-xs); color: var(--texto-2); white-space: nowrap; }
 
-main { max-width: 1600px; margin: 0 auto; padding: var(--e-5) clamp(var(--e-4), 3vw, var(--e-6)) var(--e-7); }
-main:focus { outline: none; }
+/* Pistas: el dibujo va debajo y el control nativo, transparente, encima. La perilla enmarca lo elegido */
+.pista { --perilla: 28px; position: relative; height: 66px; }
+.pista-dibujo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-size: 11px; }
+.pista-control { appearance: none; position: absolute; left: 0; top: 0; width: 100%; height: 49px; margin: 0; background: transparent; cursor: ew-resize; }
+.pista-control::-webkit-slider-runnable-track { height: 49px; background: transparent; }
+.pista-control::-moz-range-track { height: 49px; background: transparent; }
+.pista-control::-webkit-slider-thumb { appearance: none; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: 12px; background: var(--superficie-2); }
+.pista-control::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: 12px; background: var(--superficie-2); }
+.pista-control:focus-visible { outline: none; }
+.pista-control:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--foco); outline-offset: 2px; }
+.pista-control:focus-visible::-moz-range-thumb { outline: 2px solid var(--foco); outline-offset: 2px; }
+.pista-meses { position: absolute; inset: 0; }
+.pista-semana { position: absolute; left: calc(var(--perilla) / 2 + var(--t) * (100% - var(--perilla))); top: 16px; width: 2px; height: 17px; margin-left: -1px; border-radius: 1px; background: var(--borde); transition: background-color var(--dur) var(--curva); }
+.pista-semana.en-curso { background: var(--luna); }
+.pista-mes { position: absolute; left: -2px; top: 36px; font-size: 11px; line-height: 1; color: var(--texto-2); }
 
-#aviso-prueba { margin-bottom: var(--e-5); }
-.introduccion { margin-bottom: var(--e-2); }
-.ceja {
-  margin: 0 0 var(--e-2);
-  font-family: var(--f-dato); font-size: var(--t-xs); font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--texto-2);
+@container consola (max-width: 700px) {
+  .consola-semana { grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3) var(--e-3); }
+  .pista { grid-column: 1 / -1; }
+  .pista--semanas { margin-top: calc(-1 * var(--e-2)); }
 }
-h1 {
-  margin: 0 0 var(--e-3);
-  font-family: var(--f-titulo); font-weight: 500; font-size: var(--t-3xl);
-  line-height: var(--lh-titulo); letter-spacing: -.02em; text-wrap: balance;
-}
-.introduccion > p:last-child { max-width: 62ch; color: var(--texto-2); }
 
-/* Herramientas */
-.herramientas { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-3); margin: var(--e-5) 0 var(--e-4); }
-.campo-sector { flex: 1 1 14rem; max-width: 20rem; }
-#estado, .ubicar-nota { flex: 1 1 100%; margin: 0; font-size: var(--t-sm); color: var(--texto-2); }
-.ubicar-nota { max-width: 62ch; }
-.ubicar-nota--error { color: var(--texto); font-weight: 600; }
-#aviso-error, #aviso-parcial { margin-bottom: var(--e-5); }
+/* Donde el texto de la portada no cabe (900 a 1180 px), su reserva va junto a los resultados */
+.panel-reserva { display: none; margin-top: var(--e-3); font-size: var(--t-sm); line-height: 1.42; color: var(--pizarra-200); }
+@media (min-width: 900px) and (max-width: 1180px) { .panel-reserva:not([hidden]) { display: block; } }
 
-.espacio { display: grid; gap: var(--e-5); align-items: start; }
-.columna { display: grid; gap: var(--e-6); min-width: 0; }
+/* ── Expediente ────────────────────────────────────────────────── */
 
-/* Mapa */
-.mapa-panel { border: 1px solid var(--linea); border-radius: var(--r-lg); overflow: hidden; background: var(--superficie); }
-#mapa { height: 52dvh; min-height: 330px; background: var(--superficie-2); }
-#mapa.sin-mapa { display: grid; place-items: center; padding: var(--e-5); text-align: center; color: var(--texto-2); }
-.popup-sector .maplibregl-popup-content {
-  padding: var(--e-1) var(--e-2); border: 1px solid var(--linea); border-radius: var(--r-sm);
-  background: var(--superficie-elevada); color: var(--texto);
-  font: inherit; font-size: var(--t-sm); font-weight: 600; box-shadow: var(--sombra-1);
-}
-.popup-sector .maplibregl-popup-tip { border-top-color: var(--superficie-elevada); border-bottom-color: var(--superficie-elevada); }
+#expediente { border: 0; }
+#expediente .sc-hoja__cabeza { align-items: flex-start; padding: var(--e-5) var(--e-4) var(--e-3) var(--e-5); border-bottom: 0; }
+#expediente .sc-hoja__titulo { font-size: 1.875rem; font-weight: 250; line-height: 1.05; letter-spacing: -.035em; overflow-wrap: anywhere; }
+#expediente .sc-hoja__titulo:focus { outline: none; }
+#expediente .sc-hoja__cuerpo { padding-top: 0; scrollbar-width: thin; }
+.grupo-nombre { flex: 1; min-width: 0; }
+.cabeza-acciones { display: flex; margin-top: -5px; }
 
-.capa-nasa { padding: var(--e-3) var(--e-4) 0; border-top: 1px solid var(--linea); }
-.capa-fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-2) var(--e-3); }
-.capa-fila .sc-campo { min-width: 7.5rem; }
-.interruptor {
-  display: inline-flex; align-items: center; gap: var(--e-2);
-  min-height: var(--tactil); margin-right: auto;
-  font-size: var(--t-sm); font-weight: 600; cursor: pointer;
-}
-.interruptor input { width: 20px; height: 20px; margin: 0; accent-color: var(--accion); }
-/* Capas del mapa: visibilidad y opacidad independientes */
-.capas {
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-1) var(--e-4);
-  margin: var(--e-3) 0 0; padding: var(--e-2) 0 0; border: 0; border-top: 1px solid var(--linea);
-}
-.capas legend { float: left; width: 100%; padding: 0; }
-.capas .interruptor { margin-right: 0; font-weight: 400; }
-.campo-rango { min-width: 12rem; flex: 1 1 12rem; max-width: 18rem; }
-.campo-rango output { font-family: var(--f-dato); font-variant-numeric: tabular-nums; color: var(--texto-2); }
-.campo-rango input[type="range"] { width: 100%; min-height: var(--tactil); margin: 0; accent-color: var(--accion); cursor: pointer; }
-#expediente .ficha-datos { display: grid; grid-template-columns: minmax(7rem, 9rem) 1fr; gap: var(--e-2) var(--e-3); margin: 0; }
-.ficha-datos dt { color: var(--texto-2); font-size: var(--t-sm); }
-.ficha-datos dd { margin: 0; font-size: var(--t-sm); }
-@media (max-width: 480px) { #expediente .ficha-datos { grid-template-columns: 1fr; gap: 0; } #expediente .ficha-datos dd { margin-bottom: var(--e-2); } }
-.escala-lst {
-  display: flex; align-items: center; gap: var(--e-2); max-width: 460px; margin-top: var(--e-3);
-  font-family: var(--f-dato); font-size: var(--t-xs); color: var(--texto-2);
-}
-#lst-gradiente { flex: 1; height: 12px; border: 1px solid var(--borde); border-radius: var(--r-sm); }
-.lectura-lst { min-height: 1.5em; margin: var(--e-3) 0 var(--e-1); font-weight: 600; }
-.pie-mapa { padding: 0 var(--e-4) var(--e-4); font-size: var(--t-xs); color: var(--texto-2); }
-.leyenda-semaforo { padding: var(--e-4); }
+/* Índice: una cápsula que se queda arriba al bajar por el expediente */
+.indice { position: sticky; top: 0; z-index: 2; margin: var(--e-5) -10px 0; border-radius: var(--r-pill); background: var(--pizarra-800); box-shadow: inset 0 0 0 1px var(--linea), var(--sombra-1); overflow: hidden; }
+.indice ul { display: flex; gap: 0; margin: 0; padding: 4px; list-style: none; overflow-x: auto; scrollbar-width: none; mask: linear-gradient(90deg, transparent, black 14px calc(100% - 40px), transparent); }
+.indice a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--e-3); border-radius: var(--r-pill); color: var(--texto-2); font-size: var(--t-sm); text-decoration: none; white-space: nowrap; }
+.indice a:hover { background: var(--superficie-2); color: var(--texto); }
+.indice a:focus-visible { outline-offset: -2px; border-radius: var(--r-pill); }
+@media (pointer: coarse) { .indice a { min-height: var(--tactil); } }
 
-/* Muestras de la leyenda: la misma trama y el mismo borde que el mapa (B2) */
-.muestra-sector { width: 22px; height: 14px; border: 2px solid var(--sc-color); border-radius: 2px; }
-.muestra-sector--sube { --sc-color: var(--estado-sube); background: repeating-linear-gradient(-45deg, var(--sc-color) 0 2px, transparent 2px 5px); }
-.muestra-sector--baja { --sc-color: var(--estado-baja); background: radial-gradient(circle, var(--sc-color) 1.6px, transparent 2px) 0 0 / 5px 5px; }
-.muestra-sector--neutro { --sc-color: var(--estado-neutro); }
-.muestra-sector--sin-calculo { --sc-color: var(--estado-neutro); border-style: dotted; }
-
-/* Tabla de sectores (B3) */
-.tabla-sectores h2 { margin: 0 0 var(--e-2); font-family: var(--f-titulo); font-size: var(--t-xl); font-weight: 600; letter-spacing: -.01em; }
-.texto-tabla { max-width: 62ch; margin-bottom: var(--e-3); font-size: var(--t-sm); color: var(--texto-2); }
-.enlace-sector { display: inline-flex; align-items: center; min-height: var(--tactil); color: var(--texto); font-weight: 700; }
-.enlace-sector:hover { color: var(--enlace); }
-.tabla-sectores .sc-insignia { white-space: normal; }
-.tabla-sectores td, .tabla-sectores tbody th { vertical-align: middle; }
-.fila-esqueleto td { padding-block: var(--e-3); }
-
-/* Expediente (sc-hoja) */
-#expediente .sc-hoja__cabeza { align-items: flex-start; }
-.grupo-nombre { min-width: 0; flex: 1; }
-.titulo-fila { display: flex; align-items: center; gap: var(--e-2); min-width: 0; }
-.titulo-fila h2 { overflow-wrap: anywhere; }
-.origen { margin: var(--e-1) 0; font-size: var(--t-xs); color: var(--texto-2); }
-
-#expediente .sc-hoja__cuerpo > section { margin-top: var(--e-5); padding-top: var(--e-5); border-top: 1px solid var(--linea); }
-#expediente .sc-hoja__cuerpo > section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
-#expediente h3 { margin: 0 0 var(--e-2); font-size: var(--t-base); font-weight: 700; }
-#expediente section > p { margin-bottom: var(--e-3); font-size: var(--t-sm); color: var(--texto-2); }
-#expediente dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-2); margin: 0 0 var(--e-3); font-size: var(--t-sm); }
-#expediente dt { color: var(--texto-2); }
-#expediente dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-#serie-anual p, .nota-ciclo { font-size: var(--t-xs); color: var(--texto-2); }
-.nota-ciclo { margin-top: var(--e-2); }
-.nota { padding-left: var(--e-3); border-left: 3px solid var(--borde); }
-
-/* Arriba del expediente: insignia, lectura en lenguaje llano y cifras (B4) */
-.resumen { display: grid; gap: var(--e-3); justify-items: start; }
-.resumen-texto { max-width: 62ch; font-size: var(--t-base); }
-.resumen .sc-cifras { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 899px) { .resumen .sc-cifra dd { font-size: var(--t-base); white-space: nowrap; } }
-.acciones-ficha { display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.indice { margin-top: var(--e-4); }
-.indice ul { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); margin: 0; padding: 0; list-style: none; font-size: var(--t-sm); }
-.indice a { display: inline-flex; align-items: center; min-height: var(--tactil); color: var(--enlace); }
+#expediente .sc-hoja__cuerpo > section:not(.resumen) { margin-top: var(--e-6); scroll-margin-top: 64px; }
+#expediente h3 { margin: 0 0 6px; font-size: var(--t-xl); font-stretch: 116%; font-weight: 350; letter-spacing: -.015em; }
 #expediente h3:focus { outline: none; }
 #expediente h3:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
-#expediente .sc-hoja__cuerpo > section { scroll-margin-top: var(--e-4); }
-.campo-variante { max-width: 20rem; margin-bottom: var(--e-2); }
-#expediente .variante-lectura { font-size: var(--t-sm); color: var(--texto); }
-.grafica-ver-tabla { margin-top: var(--e-2); }
-#expediente .sc-tabla-marco { margin-top: var(--e-2); }
-#expediente .sc-vacio { margin-top: var(--e-2); }
-.impresion { display: none; }
+#expediente section > p:not(.resumen-texto, .cifra-mayor), #expediente section > div > p { margin-bottom: var(--e-3); font-size: var(--t-sm); color: var(--texto-2); text-wrap: pretty; }
+#serie-anual { margin-top: var(--e-4); }
+#expediente #serie-anual > p:first-child { color: var(--texto); }
+#expediente :is(#serie-anual > p, .nota-ciclo) { font-size: var(--t-xs); margin-bottom: var(--e-1); }
+#expediente :is(.sc-tabla-marco, .sc-vacio) { margin-top: var(--e-2); }
 
-/* Diálogo de nombre (B7) */
+/* Reloj térmico */
+.reloj { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
+.reloj text { font-family: var(--f-dato); font-size: 14px; fill: var(--texto); font-variant-numeric: tabular-nums; }
+.reloj-noche { fill: var(--superficie-2); }
+.reloj-desierto { fill: none; stroke: var(--luna); stroke-width: 1.5; }
+.reloj-dia { fill: var(--graf-dia); }
+.reloj-calor { fill: var(--graf-noche); }
+.reloj-rango { fill-opacity: .34; }
+.reloj .reloj-hora { font-size: 17px; font-weight: 500; }
+.reloj :is(.reloj-valor, .reloj-yale) { fill: var(--texto-2); }
+.reloj .reloj-rotulo { font-size: 12.5px; fill: var(--texto-2); }
+
+/* Variantes */
+.variantes { margin: var(--e-2) -10px 0; }
+.variantes .regla-fila { grid-template-columns: 7.2rem minmax(0, 1fr) 3.7rem; height: 38px; font-size: var(--t-sm); }
+.variantes .regla-escala { margin: 0 calc(3.7rem + var(--e-3) + 10px) 0 calc(7.2rem + var(--e-3) + 10px); }
+#expediente #curva-variantes > .variantes-cuenta { font-size: var(--t-base); color: var(--texto); }
+.campo-variante { margin: var(--e-3) 0 var(--e-2); }
+#expediente section > .variante-lectura { color: var(--texto); }
+
+.leyenda-calor { display: flex; align-items: center; gap: var(--e-2); max-width: 420px; margin: var(--e-2) 0; font-size: var(--t-xs); }
+.escala-calor { flex: 1; height: 8px; border-radius: var(--r-pill); }
 .campo-nombre { margin-top: var(--e-4); }
 
-.leyenda-calor { display: flex; align-items: center; gap: var(--e-2); max-width: 420px; margin-top: var(--e-2); font-family: var(--f-dato); font-size: var(--t-xs); }
-.escala-calor { flex: 1; height: 14px; border: 1px solid var(--borde); border-radius: var(--r-sm); }
+/* ── Pantallas anchas: el expediente ocupa el lugar de la lista ── */
 
-/* Pantallas anchas: el expediente es un panel fijo al lado del mapa, sin velo */
 @media (min-width: 900px) {
-  .resumen .sc-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #mapa { height: 65dvh; min-height: 470px; }
-  body.con-expediente main { padding-right: calc(min(30rem, 100%) + var(--e-6)); }
-  body.con-expediente #expediente { inset: var(--alto-barra) 0 0 auto; height: auto; box-shadow: none; }
+  #expediente {
+    position: absolute; inset: var(--arriba) var(--margen) auto auto; z-index: 5;
+    width: var(--columna); height: calc(100dvh - var(--arriba) - var(--margen)); min-height: calc(620px - var(--arriba) - var(--margen));
+    border-radius: var(--r-panel);
+  }
+  #expediente[open] { animation: panel-entra 420ms var(--curva) both; }
+  /* La espera es solo al ocultarse: al volver, la lista ya puede recibir el foco */
+  .con-expediente .panel-sectores { opacity: 0; visibility: hidden; transition: opacity 260ms var(--curva), visibility 0s 260ms; }
 }
+@keyframes panel-entra { from { opacity: 0; transform: translateX(24px); } }
 
-/* Ficha del sector en papel (B9): con el expediente abierto se imprime solo la ficha, en una página.
-   Sin expediente, se imprime la tabla de sectores. */
+@media (min-width: 900px) and (max-height: 760px) { .variantes .regla-fila { height: 36px; } }
+@media (max-width: 1180px) { .consola-semana, .consola-tendencia { grid-row: auto; } }
+@media (max-width: 899.98px) {
+  /* Al recorrer semanas, la consola queda pegada a la ciudad: el título cede su lugar */
+  .escenario[data-lente="semana"] .portada { display: none; }
+  #expediente { max-height: 90dvh; border-radius: var(--r-panel) var(--r-panel) 0 0; }
+  #expediente .sc-hoja__cabeza { padding-right: var(--e-3); }
+}
+@media (min-width: 641px) and (max-width: 899.98px) { #expediente { border-radius: var(--r-panel) 0 0 var(--r-panel); max-height: 100%; } }
+@media (prefers-reduced-motion: reduce) { #expediente[open] { animation: none; } .con-expediente .panel-sectores { transition: none; } }
+
+/* ── En papel (B9): con el expediente abierto se imprime solo la ficha, en una página; sin él, la tabla ── */
 @media print {
-  @page { size: A4; margin: 12mm; }
-  html, body { background: var(--blanco); }
-  body { font-size: 9.5pt; }
-  sc-barra, .sc-saltar, sc-pie, .sc-toasts, .herramientas, .mapa-panel, .grafica-ver-tabla, .sc-tabla-marco:not(#marco-tabla),
-  .acciones-ficha, .indice, #editar-nombre, #cerrar, .campo-variante, #aviso-parcial, .sc-grafica__pie button { display: none !important; }
-  main { max-width: none; padding: 0; }
-  .sc-aviso { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sc-insignia, .muestra-sector { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-
-  body.ficha-abierta .introduccion, body.ficha-abierta .columna, body.ficha-abierta #aviso-prueba .sc-aviso__texto { display: none !important; }
-  body.ficha-abierta #aviso-prueba { margin: 0 0 4pt; padding-block: 3pt; }
-  body.ficha-abierta main { padding-right: 0 !important; }
-  body.ficha-abierta .espacio { display: block; }
-  #expediente[open] {
-    position: static; display: block; inset: auto; width: auto; max-width: none; height: auto; max-height: none;
-    margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; animation: none;
-  }
-  #expediente::backdrop { display: none; }
-  #expediente .sc-hoja__cabeza { padding: 0 0 4pt; }
-  #expediente .sc-hoja__cabeza::before { display: none; }
-  #expediente .sc-hoja__titulo { font-size: 16pt; }
-  #expediente .sc-hoja__cuerpo {
-    overflow: visible; padding: 4pt 0 0;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 14pt; align-items: start;
-  }
-  .impresion { display: block; grid-column: 1 / -1; font-size: 7.5pt; color: var(--texto-2); word-break: break-all; }
-  #exp-resumen { grid-column: 1 / -1; gap: 4pt; }
-  .resumen-texto { max-width: none; font-size: 10pt; }
-  #exp-resumen .sc-cifras { grid-template-columns: repeat(4, 1fr); }
-  #exp-resumen .sc-cifra { padding: 2pt 6pt 2pt 0; }
-  #exp-resumen .sc-cifra dd { font-size: 10.5pt; }
-  #origen-nombre, #expediente-etiqueta, #modis-lectura .nota { display: none; }
-  #expediente .sc-hoja__cuerpo > section { margin: 0; padding-top: 4pt; border-top: 1px solid var(--linea); break-inside: avoid; }
-  #expediente .sc-hoja__cuerpo > section:first-of-type { border-top: 0; }
-  #expediente h3 { font-size: 9.5pt; margin-bottom: 2pt; }
-  #expediente section p, #expediente section dl { font-size: 7.5pt; margin-bottom: 2pt; }
-  #expediente #resumen-texto { font-size: 9.5pt; }
-  #expediente .variante-lectura { font-size: 7.5pt; }
-  #expediente svg { max-height: 44mm; width: 100%; }
-  #expediente dl { font-size: 8pt; gap: 1pt 6pt; margin-bottom: 2pt; }
-  .sc-vacio { padding: 4pt; }
-  #exp-zoom { display: none; }
+  @page { size: A4; margin: 11mm; }
+  html { background: var(--blanco); }
+  body { background: none; font-size: 9pt; line-height: 1.35; }
+  sc-barra, .sc-saltar, sc-pie, .sc-toasts, .escenario, .guia, .grafica-ver-tabla, .sc-tabla-marco:not(#marco-tabla), .sc-tabla__orden::after,
+  .cabeza-acciones, .indice, .texto-tabla, #exportar-nombres, .campo-variante, .sc-grafica__pie button { display: none !important; }
+  .lectura { display: block; padding: 0; background: none; }
+  .lectura h2 { font-size: 18pt; }
+  .lectura .sc-tabla-marco { overflow: visible; }
+  .lectura .sc-tabla { font-size: 8.5pt; }
+  .lectura .sc-tabla :is(th, td) { padding: 4pt 5pt; }
+  .lectura .sc-num, .sc-insignia { white-space: nowrap; }
+  .lectura .sc-insignia { font-size: 8pt; }
+  .enlace-sector { min-height: 0; font-size: 9pt; text-decoration: none; }
+  .sc-insignia, .regla-eje *, .regla-eje::before, .reloj *, .variantes * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ficha-abierta .lectura { display: none !important; }
   body:not(.ficha-abierta) #expediente { display: none; }
-  body:not(.ficha-abierta) .columna { display: block; }
+  #expediente[open] {
+    position: static; display: block; width: auto; max-width: none; height: auto; max-height: none; min-height: 0;
+    border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; animation: none;
+  }
+  #expediente::before, #expediente::backdrop, #expediente .sc-hoja__cabeza::before { display: none; }
+  #expediente .sc-hoja__cabeza { padding: 0; }
+  #expediente .sc-hoja__titulo { font-size: 18pt; }
+  /* Dos columnas que se reparten solas; arriba, a todo lo ancho, el resumen */
+  #expediente .sc-hoja__cuerpo { display: block; columns: 2; column-gap: 14pt; padding: 0; overflow: visible; }
+  .impresion { display: block; column-span: all; font-size: 7pt; color: var(--texto-2); word-break: break-all; }
+  #exp-resumen { column-span: all; grid-template-columns: auto minmax(0, 1fr); gap: 0 18pt; align-items: center; padding-bottom: 4pt; }
+  #resumen-insignia, .resumen-texto, .resumen .sc-cifras { grid-column: 1 / -1; }
+  #resumen-insignia { margin-top: 3pt; }
+  .cifra-mayor { margin-top: 2pt; }
+  .cifra-mayor-numero { font-size: 30pt; }
+  .regla-sector { margin: 0; }
+  .regla-punto { box-shadow: none !important; }
+  .resumen-texto { font-size: 9pt; }
+  .resumen .sc-cifras { margin-top: 4pt; }
+  #exp-resumen .sc-cifra { padding: 2pt 6pt 2pt 0; }
+  #origen-nombre, #modis-lectura .nota, #exp-zoom { display: none; }
+  #expediente .sc-hoja__cuerpo > section:not(.resumen) { margin: 0 0 5pt; padding-top: 3pt; border-top: 1px solid var(--linea); break-inside: avoid; }
+  #expediente #exp-ficha { break-inside: auto; }
+  #expediente h3 { margin-bottom: 1pt; font-size: 10pt; }
+  #expediente section > p:not(.resumen-texto, .cifra-mayor), #expediente section > div > p, #expediente #curva-variantes > .variantes-cuenta,
+  #expediente :is(#serie-anual > p, .nota-ciclo), .ficha-datos { font-size: 7pt; margin-bottom: 1.5pt; }
+  #serie-anual { margin-top: 0; }
+  .ficha-datos { grid-template-columns: 74pt minmax(0, 1fr); margin-top: 0; }
+  .ficha-datos :is(dt, dd) { padding: 1pt 0; }
+  #expediente svg { width: 100%; max-height: 40mm; }
+  .variantes { margin: 0; }
+  .variantes .regla-fila { height: 11pt; padding: 0; font-size: 7pt; }
+  .variantes .regla-escala { height: 12pt; margin-inline: calc(7.2rem + var(--e-3)) calc(3.7rem + var(--e-3)); font-size: 6.5pt; }
+  .variantes .regla-marca { top: 1pt; }
+  .variantes .regla-banda { height: 6px; margin-top: -3px; }
+  .variantes .regla-punto { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+  .sc-vacio { padding: 4pt; }
 }

@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: https://power.larc.nasa.gov https://gibs.earthdata.nasa.gov https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SunCity · Catálogo de componentes</title>
-  <meta name="description" content="Cada componente de SunCity, cada estado, en los dos temas, con el código que lo produce.">
+  <meta name="description" content="Cada componente de SunCity, cada estado, en los tres temas, con el código que lo produce.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="../compartido/marca/icono-48.png" type="image/png">
   <link rel="manifest" href="../manifest.webmanifest">
@@ -34,6 +34,7 @@
     .cat-sec > h2 code { font-size: var(--t-sm); font-weight: 500; color: var(--texto-2); margin-left: var(--e-2); }
     .cat-sec > p { margin: 0 0 var(--e-3); max-width: 62ch; font-size: var(--t-sm); color: var(--texto-2); }
     .cat-temas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--linea); border-radius: var(--r-md); overflow: hidden; }
+    .cat-tema.tema-termico { grid-column: 1 / -1; font-family: var(--f-texto); }
     .cat-tema { padding: var(--e-4); background: var(--superficie); color: var(--texto); min-width: 0; }
     .cat-tema::before { content: attr(data-nombre); display: block; margin-bottom: var(--e-3); font-family: var(--f-dato); font-size: var(--t-2xs); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
     .cat-estados { display: flex; flex-wrap: wrap; gap: var(--e-4) var(--e-3); align-items: flex-start; }
@@ -65,7 +66,7 @@
     <main id="contenido" tabindex="-1">
       <header class="cat-intro">
         <h1>Catálogo de componentes</h1>
-        <p>Cada componente de la plataforma, cada estado, en los dos temas, con el código que lo produce. Es la referencia para las dos vías y para las pruebas visuales.</p>
+        <p>Cada componente de la plataforma, cada estado, en los tres temas, con el código que lo produce. Es la referencia para las dos vías y para las pruebas visuales.</p>
         <p>Se usan con <code>tokens.css</code>, <code>componentes.css</code> y <code>componentes.js</code>, todos en <code>compartido/</code>. Los estados de cursor encima, foco y presionado se muestran fijos para poder compararlos; en uso real los pone el navegador.</p>
       </header>
       <div id="secciones"></div>
@@ -184,6 +185,8 @@
     <div class="cat-estados" data-codigo>
       <span class="sc-insignia sc-insignia--sube">Sube</span>
       <span class="sc-insignia sc-insignia--baja">Baja</span>
+      <span class="sc-insignia sc-insignia--baja sc-insignia--calido">Baja, en cálido (menos lluvia)</span>
+      <span class="sc-insignia sc-insignia--sube sc-insignia--frio">Sube, en azul (más lluvia)</span>
       <span class="sc-insignia sc-insignia--neutro">Sin cambio claro</span>
       <span class="sc-insignia sc-insignia--sin-calculo">Sin cálculo</span>
       <span class="sc-insignia sc-insignia--significativo">Significativo</span>
@@ -217,7 +220,7 @@ SC.toast("Nombre del sector borrado.", {tipo: "deshacer", accion: {texto: "Desha
 SC.toast("No se pudo copiar el enlace.", {tipo: "error"});</pre>
   </template>
 
-  <template data-id="cifra" data-titulo="Cifra" data-clase="sc-cifra" data-nota="Etiqueta más valor en fuente mono con números tabulares.">
+  <template data-id="cifra" data-titulo="Cifra" data-clase="sc-cifra" data-nota="Etiqueta más valor con números tabulares: en fuente mono, y en el tema térmico en la misma fuente del texto.">
     <dl class="sc-cifras" data-codigo>
       <div class="sc-cifra"><dt>Cambio por década</dt><dd>+0.31 °C</dd></div>
       <div class="sc-cifra"><dt>Rango del 95 %</dt><dd>+0.22 a +0.40</dd></div>

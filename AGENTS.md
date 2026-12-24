@@ -20,13 +20,15 @@ Sin compilación ni empaquetador: HTML, CSS y JavaScript servidos tal cual con `
 | B | Vía B: Hermosillo | Antigravity | `via-b/*.html`, `via-b/*.css`, `via-b/*.js` | `agy/<id>-<tema>` |
 | C | Calidad, datos y publicación | Codex | `verificar.py`, `pruebas/**`, `.github/**`, `compartido/vendor/**`, `compartido/tendencia.py`, `via-b/procesamiento/**`, `via-b/datos/**` (menos `datos/reales/export/`), `via-b/pruebas/**`, `via-a/pruebas/**`, `requirements.txt`, `CHANGELOG.md` | `codex/<id>-<tema>` |
 
+El carril A incluye también las piezas comunes de las páginas con escena (D29): `compartido/termico.css`, `compartido/escena.js`, `compartido/vista.js`, `compartido/regla.js`, `compartido/piezas.js`, `compartido/revelado.py` y `compartido/portada/**`.
+
 Si una tarea necesita un archivo de otro carril, no lo edites: abre un issue con la etiqueta del carril dueño y describe el cambio exacto. Mario es el dueño humano de `via-b/`; todo PR de Antigravity lo revisa él.
 
 ## Contratos que no se cambian sin una decisión registrada
 
 1. Objeto de resultado de las dos vías: `n_anios`, `pendiente_c_decada`, `ic95_inf`, `ic95_sup`, `p`.
 2. Columnas y nombres de los CSV: `via-b/datos/esquema.js` es la única fuente.
-3. Firma de `dibujarSerieAnual(contenedor, {anios, valores, resultado, unidad, aniosPunteados, incluirCero})`.
+3. Firma de `dibujarSerieAnual(contenedor, {anios, valores, resultado, unidad, aniosPunteados, incluirCero})`. `nombreCero` y `estado` son opcionales (D29).
 4. Tokens de `compartido/tokens.css` y componentes `sc-` de `compartido/componentes.*`: se usan, no se redefinen en cada vía. Si falta un componente, se le pide a la persona A.
 
 ## Reglas de ciencia
@@ -64,4 +66,4 @@ Detente y deja la pregunta en el PR o en un issue si la tarea exige: una cuenta 
 - Todo en español: código, comentarios, nombres, textos y mensajes de commit. Tú, sin emojis ni signos de exclamación.
 - Commits: `Vía A: …`, `Vía B: …`, `Datos: …`, `Docs: …`.
 - Interfaz: un solo botón primario por vista, estado nunca solo por color, objetivo táctil de 44 px, contraste de texto 4.5:1 o más, foco visible, `prefers-reduced-motion` respetado.
-- Cifras en fuente mono con números tabulares.
+- Cifras con números tabulares: en fuente mono, salvo en las páginas con `tema-termico`, donde van en la misma fuente del texto (D29).

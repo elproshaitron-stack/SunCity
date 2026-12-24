@@ -198,6 +198,8 @@ def de_power(carpeta=RAIZ / "via-a" / "datos"):
         if ruta.name == "metadatos.json":
             continue
         d = json.loads(ruta.read_text(encoding="utf-8"))
+        if "header" not in d:
+            continue  # ciudades.json y norte.json describen o resumen; aquí solo van las respuestas de POWER
         h, params = d["header"], d["properties"]["parameter"]
         fill = h.get("fill_value", -999)
         por_param = {}

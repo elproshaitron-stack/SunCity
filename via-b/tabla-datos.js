@@ -1,3 +1,5 @@
+export {cifra, cifraSigno} from '../compartido/piezas.js';
+
 // Botón "Ver datos en tabla" y su tabla, como en compartido/serie-anual.js:
 // los mismos números de una gráfica, para leerlos o copiarlos.
 export function tablaAlternativa({titulo, columnas, filas}) {
@@ -43,10 +45,6 @@ export function tablaAlternativa({titulo, columnas, filas}) {
   });
   return [boton, marco];
 }
-
-// Cifra con signo menos tipográfico y decimales fijos; sin dato, una raya
-export const cifra = (v, decimales = 2) => Number.isFinite(v) ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(decimales) : '—';
-export const cifraSigno = (v, decimales = 2) => Number.isFinite(v) ? (v > 0 ? '+' : '') + cifra(v, decimales) : '—';
 
 // Mensaje de sección vacía (sc-vacio): qué falta y qué hacer
 export function vacio(titulo, texto) {

@@ -2,10 +2,11 @@
 
 Herramienta para responder **qué variable climática cambia en una región, cuánto por década y si el cambio es significativo**. Proyecto del equipo para NASA Space Apps Challenge 2026, sede Hermosillo (14 y 15 de noviembre de 2026).
 
-> **Estado al 15 de noviembre de 2026 (versión 0.9.0):**
-> - **Vía A, real.** Consulta en vivo NASA POWER (MERRA-2, 1981-2025) para cualquier punto del planeta, con copia guardada de Hermosillo y Mexicali.
-> - **Vía B, datos reales de MODIS.** El mapa y, desde D18, las series, las tendencias, el semáforo y el ciclo diario salen de MODIS MOD11 (NASA GIBS), procesado con `via-b/procesamiento/`.
-> - **Vía B, lo que sigue pendiente.** Los polígonos de los sectores y de las referencias de desierto todavía son los esquemáticos (D15); los resultados cambiarán con los definitivos. Faltan MOD21, población, Yale y el acercamiento de ECOSTRESS, que GIBS no publica.
+> **Estado al 23 de diciembre de 2026 (versión 0.9.0):**
+> - **Vía A, real.** Consulta en vivo NASA POWER (MERRA-2, 1981-2025) para cualquier punto del planeta. Trae las 22 ciudades del norte de México con 250 mil habitantes o más, con su silueta de INEGI y una copia guardada de su serie por si NASA no responde (D30).
+> - **Vía B, datos reales de MODIS.** Las series, las tendencias, el semáforo, el ciclo diario y las variantes salen de los productos MODIS v061 originales (D25), sobre ocho sectores analíticos hechos con AGEB urbanas de INEGI (D22). No son divisiones oficiales.
+> - **Lo que espera un visto bueno.** Las referencias de desierto (D27) y MOD21 de 8 días (D26), de Navarrete y Mario; los sectores (D22), el diseño (D29) y las ciudades (D30), de Navarrete. Los resultados pueden cambiar si cambia D27.
+> - **Lo que falta.** El cotejo de Yale y el acercamiento de ECOSTRESS (D10).
 
 ## Qué se entrega
 
@@ -62,15 +63,22 @@ SunCity/
 │   ├── tokens.css         Colores, tipografía, espacio, radios y movimiento
 │   ├── componentes.css    Componentes sc- con todos sus estados
 │   ├── componentes.js     Hoja, diálogo, toast, barra, pie y demás comportamiento
-│   ├── catalogo.html      Cada componente y cada estado, en los dos temas
+│   ├── catalogo.html      Cada componente y cada estado, en los tres temas
 │   ├── iconos.svg         Juego único de íconos
-│   ├── mapa-estilo.js     Estilo común de MapLibre
+│   ├── termico.css        Maqueta común de las páginas con escena (D29)
+│   ├── escena.js          Motor 3D de la escena: bloques de dato sobre MapLibre
+│   ├── vista.js           Cámara, resplandor y rótulos de la escena
+│   ├── regla.js           Una estimación con su intervalo sobre un eje con el cero a la vista
+│   ├── piezas.js          Utilidades comunes: DOM, cifras y preferencias de quien mira
+│   ├── portada/           La escena de la portada y sus capturas para celular
+│   ├── revelado.py        Tono nocturno de las fotografías de fondo (solo para generarlas)
 │   ├── lst-noche.js       Temperatura de la superficie de noche (MODIS) desde NASA GIBS
 │   ├── serie-anual.js     Gráfica de la serie anual
+│   ├── mapa-estilo.js     Estilo del mapa anterior; ya no lo usa ninguna página
 │   ├── tendencia.py       Función de referencia (Theil-Sen, Mann-Kendall, FDR)
 │   └── marca/             Logo e íconos (generar.py los produce desde logo-original.webp)
 ├── via-a/                 Región: cualquier punto del planeta con NASA POWER
-└── via-b/                 Hermosillo: mapa, expediente y procesamiento/ (Earth Engine → CSV)
+└── via-b/                 Hermosillo: escena, expediente y procesamiento/ (MODIS → CSV)
 ```
 
 ## Primeros pasos

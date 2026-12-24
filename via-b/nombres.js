@@ -56,6 +56,12 @@ export function nombreSector(sector, todos, config) {
   const id = sector.properties.id;
   const propio = nombresPersonalizados()[id];
   if (typeof propio === 'string' && propio.trim()) return {nombre:propio.trim(), origen:'Nombre personalizado'};
+  return nombreDeOrigen(sector, todos, config);
+}
+
+/** El nombre que tiene un sector sin personalizar: al que vuelve con "Restaurar el automático". */
+export function nombreDeOrigen(sector, todos, config) {
+  const id = sector.properties.id;
   const oficial = config.sectores?.[id];
   if (typeof oficial === 'string' && oficial.trim()) return {nombre:oficial.trim(), origen:'Nombre oficial'};
   const analitico = sector.properties?.clase === 'sector_analitico' ? sector.properties.nombre : null;
