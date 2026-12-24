@@ -232,8 +232,9 @@ def _():
     def huella(carpeta):
         g = json.loads((carpeta / "sectores_completo.geojson").read_text(encoding="utf-8"))
         g.pop("metadatos", None)
-        return (hashlib.sha256(json.dumps(g, sort_keys=True).encode()).hexdigest(),
-                hashlib.sha256((carpeta / "ageb_sector.csv").read_bytes()).hexdigest())
+        # Como texto, no como bytes: Git guarda el CSV con los fines de línea de cada sistema y el programa lo escribe con CRLF
+        tabla = (carpeta / "ageb_sector.csv").read_text(encoding="utf-8")
+        return (hashlib.sha256(json.dumps(g, sort_keys=True).encode()).hexdigest(), hashlib.sha256(tabla.encode()).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, str(AQUI / "sectorizar.py"), "--salida", tmp], check=True, capture_output=True)
         assert huella(Path(tmp)) == huella(SALIDA), "la partición guardada no es la que produce el pipeline"
