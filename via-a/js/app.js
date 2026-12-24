@@ -1,456 +1,341 @@
 /*
- * Vía A: flujo de tres preguntas (dónde, qué variable, qué temporada).
- * Descarga una vez por lugar las cinco variables de POWER y recalcula al instante.
+ * SunCity · Vía A · ¿Qué cambia en mi región?
+ * Dónde, qué variable y qué temporada. Descarga una vez por lugar las cinco variables de POWER y recalcula al instante.
+ * Une la escena (escenario.js), la consola (consola.js), la tabla de ciudades (norte.js) y el resultado del lugar elegido.
+ *
+ * Power (power.js) y Tendencia (tendencia.js) son guiones clásicos porque también corren en Node: ahí se comparan con
+ * Python y se resume norte.json, así que la página, la tabla y las pruebas usan exactamente el mismo cálculo.
  */
-(function () {
-  "use strict";
+import {dibujarSerieAnual} from '../../compartido/serie-anual.js';
+import {dominio, eje, marcas} from '../../compartido/regla.js';
+import {$, crear, cifra, cifraSigno, fmtPersonas, ancha, notaDeUbicacion, quieto} from '../../compartido/piezas.js';
+import {crearEscenario} from './escenario.js';
+import {celda, lector} from './ciudades3d.js';
+import {crearConsola} from './consola.js';
+import {crearTabla} from './norte.js';
+import {estadoDe} from './escala.js';
 
-  // Ciudades de demostración. respaldo: archivo guardado con via-a/datos/descargar.py.
-  // Segunda ciudad árida: Mexicali (DECISIONES.md, D12).
-  var CIUDADES = [
-    { id: "hermosillo", nombre: "Hermosillo, Sonora", lat: 29.07, lon: -110.97,
-      respaldo: "datos/hermosillo.json", viaB: true },
-    { id: "mexicali", nombre: "Mexicali, Baja California", lat: 32.62, lon: -115.45,
-      respaldo: "datos/mexicali.json" }
-  ];
-  var HERMOSILLO = CIUDADES[0];
+const {Power, Tendencia} = window;
+const DATOS = new URL('../datos/', import.meta.url);
+const MINIMAS = [   // si no se pudiera leer ciudades.json, la página sigue sirviendo con las dos de siempre (D12)
+  {id:'hermosillo', nombre:'Hermosillo', estado:'Sonora', lat:29.07, lon:-110.97, poblacion:855563},
+  {id:'mexicali', nombre:'Mexicali', estado:'Baja California', lat:32.62, lon:-115.45, poblacion:854186}];
 
-  var estado = { lugar: null, variable: "T2M_MIN", mes: 0, datos: null, origen: "", serie: null, res: null };
-  var cache = {};
-  var pedido = 0;
-  var globo = null;
+const leer = async nombre => { const r = await fetch(new URL(nombre, DATOS)); if (!r.ok) throw new Error(`${nombre}: ${r.status}`); return r.json(); };
+const completo = c => `${c.nombre}, ${c.estado}`;
+const fmtP = p => p < .001 ? '< 0.001' : p.toFixed(3);
+const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const textoTemporada = mes => mes ? ` de ${Power.MESES[mes - 1]}` : ' del año';
+const nombreLugar = l => l.nombre || `el punto ${cifra(l.lat)}, ${cifra(l.lon)}`;
+// El dato es de la celda que rodea al lugar, no de la ciudad (docs/01-PLAN.md, 7): así se nombra en cada resultado
+const regionDe = l => l.ciudad ? `la región de ${l.nombre}` : l.nombre || `la región del punto ${cifra(l.lat)}, ${cifra(l.lon)}`;
 
-  // Etiquetas cortas de los botones; el nombre completo y la definición van debajo.
-  var ETIQUETAS = { T2M_MIN: "Mínima del aire", T2M_MAX: "Máxima del aire", T2M: "Media del aire",
-    TS: "Superficie", PRECTOTCORR: "Precipitación" };
+async function iniciar() {
+  const [ficha, resumen, siluetas, foto] = await Promise.all(['ciudades.json', 'norte.json', 'siluetas.geojson', 'escena/escena.json'].map(n => leer(n).catch(() => null)));
+  const CIUDADES = ficha?.ciudades || MINIMAS, ciudadDe = id => CIUDADES.find(c => c.id === id);
+  const HERMOSILLO = ciudadDe('hermosillo') || MINIMAS[0];
 
-  var $ = function (id) { return document.getElementById(id); };
+  // La media del aire es el indicador más común del clima; las otras cuatro están a un toque
+  const estado = {lugar:null, variable:'T2M', mes:0, datos:null, origen:'', serie:null, res:null};
+  const cache = {};
+  let pedido = 0;
 
-  /* ---------- Formato ---------- */
-  function num(v, dec) {
-    var s = Math.abs(v).toFixed(dec);
-    return (v < 0 && +s !== 0 ? "−" : "") + s;
+  /* ── Resultados ya calculados de cada ciudad (norte.json) ── */
+  const resultadoDe = lector(resumen);
+
+  /* ── Escena, consola y tabla ── */
+  const escenario = crearEscenario({ciudades:CIUDADES, siluetas:new Map((siluetas?.features || []).map(f => [f.properties.id, f.geometry])), foto, resultadoDe,
+    alElegirCiudad:id => elegirCiudad(id), alElegirPunto:(lat, lon) => fijarLugar({lat, lon}, {ir:true}),
+    alSenalar(id) { tabla.senalar(id); consola.marca(id ? resultadoDe(id, estado.variable, estado.mes)?.valor : estado.res?.pendiente_c_decada); }});
+  const consola = crearConsola({
+    alVariable(v) { estado.variable = v; cambiar(); }, alTemporada(m) { estado.mes = m; cambiar(); }});
+  function elegirCiudad(id, op) { const c = ciudadDe(id); if (c) fijarLugar({lat:c.lat, lon:c.lon, nombre:completo(c), ciudad:c}, {ir:true, ...op}); }
+  // Desde la tabla, que queda debajo de todo, la página sube a donde está el resultado
+  const tabla = crearTabla({ciudades:CIUDADES, resultadoDe, alSenalar:id => escenario.senalar(id), alElegir(id) {
+    elegirCiudad(id);
+    if (ancha()) scrollTo({top:0, behavior:quieto ? 'auto' : 'smooth'}); else $('resultado').scrollIntoView({behavior:quieto ? 'auto' : 'smooth'});
+  }});
+
+  function cambiar() {
+    consola.poner(estado.variable, estado.mes);
+    pintarNorte();
+    calcular();
   }
-  function conSigno(v, dec) { return (v > 0 && +v.toFixed(dec) !== 0 ? "+" : "") + num(v, dec); }
-  function fmtP(p) { return p < 0.001 ? "< 0.001" : p.toFixed(3); }
-  function nombreLugar(l) { return l.nombre || ("el punto " + num(l.lat, 2) + ", " + num(l.lon, 2)); }
-  function textoTemporada(mes) { return mes ? " de " + Power.MESES[mes - 1] : " del año"; }
-
-  /* ---------- Preguntas ---------- */
-  function armarControles() {
-    var ciu = $("ciudades");
-    ciu.innerHTML = CIUDADES.map(function (c) {
-      return '<button type="button" class="sc-chip" data-ciudad="' + c.id + '" aria-pressed="false">' + c.nombre + "</button>";
-    }).join("");
-    ciu.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-ciudad]");
-      if (!b) return;
-      var c = CIUDADES.filter(function (x) { return x.id === b.getAttribute("data-ciudad"); })[0];
-      if (c) fijarLugar({ lat: c.lat, lon: c.lon, nombre: c.nombre, ciudad: c }, true);
-    });
-
-    var cont = $("variables");
-    cont.innerHTML = Object.keys(Power.VARIABLES).map(function (k) {
-      return '<label class="sc-chip"><input type="radio" name="variable" value="' + k + '">' +
-        "<span>" + ETIQUETAS[k] + "</span></label>";
-    }).join("");
-    cont.addEventListener("change", function (e) {
-      if (e.target.name === "variable") { estado.variable = e.target.value; pintarDefinicion(); calcular(); }
-    });
-
-    var tem = $("temporada");
-    // Año completo como chip; los doce meses como segmento. Es un solo grupo de radios.
-    tem.innerHTML = '<label class="sc-chip"><input type="radio" name="temporada" value="0"><span>Año completo</span></label>' +
-      '<div class="sc-segmento sc-segmento--envuelve meses">' +
-      Power.MESES.map(function (m, i) {
-        return '<label class="sc-segmento__opcion" title="Solo ' + m + ' de cada año"><input type="radio" name="temporada" value="' + (i + 1) +
-          '" aria-label="Solo ' + m + ' de cada año"><span aria-hidden="true">' + m.slice(0, 3) + "</span></label>";
-      }).join("") + "</div>";
-    tem.addEventListener("change", function (e) {
-      if (e.target.name === "temporada") { estado.mes = +e.target.value; calcular(); }
-    });
-
-    $("ir").addEventListener("click", function () {
-      var lat = parseFloat($("lat").value), lon = parseFloat($("lon").value);
-      var malLat = isNaN(lat) || Math.abs(lat) > 90, malLon = isNaN(lon) || Math.abs(lon) > 180;
-      // El error va junto al campo que lo tiene (componentes.js); sin él, en la línea de estado
-      if (window.SC) {
-        SC.errorCampo("lat", malLat ? "Escribe una latitud entre −90 y 90." : null);
-        SC.errorCampo("lon", malLon ? "Escribe una longitud entre −180 y 180." : null);
-        if (malLat || malLon) { $(malLat ? "lat" : "lon").focus(); return; }
-      } else if (malLat || malLon) {
-        mostrarEstado("Escribe una latitud entre −90 y 90 y una longitud entre −180 y 180.", "error");
-        return;
-      }
-      fijarLugar({ lat: lat, lon: lon }, true);
-    });
-
-    $("ubicar").addEventListener("click", usarUbicacion);
-    $("csv").addEventListener("click", descargarCSV);
-    $("imprimir").addEventListener("click", function () { window.print(); });
-    $("enlace").addEventListener("click", copiarEnlace);
+  function pintarNorte(dura) {
+    escenario.mostrar(estado.variable, estado.mes, dura);
+    tabla.pintar(estado.variable, estado.mes, estado.lugar?.ciudad?.id);
+    escribirHallazgo();
+  }
+  // Lo que se puede afirmar del conjunto, para la variable y la temporada elegidas
+  function escribirHallazgo() {
+    const v = Power.VARIABLES[estado.variable], todas = CIUDADES.map(c => resultadoDe(c.id, estado.variable, estado.mes)).filter(Boolean);
+    if (!todas.length) return;
+    const sig = todas.filter(r => r.p < .05), suben = sig.filter(r => r.direccion > 0).length, bajan = sig.filter(r => r.direccion < 0).length;
+    const sujeto = `${v.corta}${textoTemporada(estado.mes)}`, todasTxt = `las ${todas.length} ciudades más grandes del norte de México`;
+    $('hallazgo').textContent = suben || bajan
+      ? `En la región de ${Math.max(suben, bajan)} de ${todasTxt}, ${sujeto} ${suben >= bajan ? 'sube' : 'baja'} de forma significativa desde ${Power.INICIO}${suben && bajan ? `; en la de ${Math.min(suben, bajan)}, ${suben >= bajan ? 'baja' : 'sube'}` : ''}.`
+      : `En la región de ninguna de ${todasTxt} se puede afirmar que ${sujeto} esté cambiando desde ${Power.INICIO}.`;
+    $('norte-texto').replaceChildren(`Cambio por década de la región que rodea a cada ciudad${estado.mes ? `, solo ${Power.MESES[estado.mes - 1]}` : ', año completo'}, ${Power.INICIO}-${Power.FIN}. La línea muestra ${v.nombre.toLowerCase()} con su rango del 95 %`,
+      crear('span', 'norte-cinco', ', y las columnas, las cinco variables'), `. Son ${todas.length} pruebas a la vez, sin ajustar el valor p: con ninguna tendencia real, cerca de una saldría significativa por azar.`);
   }
 
-  function sincronizarControles() {
-    var r = document.querySelector('input[name="variable"][value="' + estado.variable + '"]');
-    if (r) r.checked = true;
-    var t = document.querySelector('input[name="temporada"][value="' + estado.mes + '"]');
-    if (t) t.checked = true;
-    pintarDefinicion();
-    if (estado.lugar) {
-      $("lat").value = estado.lugar.lat.toFixed(2);
-      $("lon").value = estado.lugar.lon.toFixed(2);
-      var id = estado.lugar.ciudad ? estado.lugar.ciudad.id : "";
-      Array.prototype.forEach.call(document.querySelectorAll("[data-ciudad]"), function (b) {
-        b.setAttribute("aria-pressed", String(b.getAttribute("data-ciudad") === id));
-      });
-    }
+  /* ── Selector de ciudades, coordenadas y ubicación ── */
+  const porEstado = new Map(); CIUDADES.forEach(c => porEstado.set(c.estado, [...(porEstado.get(c.estado) || []), c]));
+  for (const [nombre, lista] of [...porEstado].sort((a, b) => a[0].localeCompare(b[0], 'es'))) {
+    const g = document.createElement('optgroup'); g.label = nombre;
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).forEach(c => g.append(new Option(c.nombre, c.id)));
+    $('ciudad').append(g);
   }
+  $('ciudad').addEventListener('change', e => { if (e.target.value) elegirCiudad(e.target.value); });
 
-  function pintarDefinicion() {
-    var v = Power.VARIABLES[estado.variable];
-    $("definicion").innerHTML = "<strong>" + v.nombre + "</strong> <code>" + estado.variable + "</code> " + v.definicion;
-  }
+  $('ir').addEventListener('click', () => {
+    const lat = parseFloat($('lat').value), lon = parseFloat($('lon').value), malLat = isNaN(lat) || Math.abs(lat) > 90, malLon = isNaN(lon) || Math.abs(lon) > 180;
+    // El error va junto al campo que lo tiene (componentes.js); sin él, en la línea de estado
+    if (window.SC) {
+      SC.errorCampo('lat', malLat ? 'Escribe una latitud entre −90 y 90.' : null);
+      SC.errorCampo('lon', malLon ? 'Escribe una longitud entre −180 y 180.' : null);
+      if (malLat || malLon) { $(malLat ? 'lat' : 'lon').focus(); return; }
+    } else if (malLat || malLon) { mostrarEstado('Escribe una latitud entre −90 y 90 y una longitud entre −180 y 180.', 'error'); return; }
+    fijarLugar({lat, lon}, {ir:true});
+  });
+  for (const id of ['lat', 'lon']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('ir').click(); });
 
-  /* ---------- Mi ubicación ----------
-     El navegador pide permiso. La posición se redondea a una décima de grado (unos 10 km) antes
-     de usarla: es lo único que viaja, como coordenadas de la consulta a NASA POWER, y no se guarda. */
-  var NOTA_UBICACION = "Se redondea a unos 10 km y solo se usa para pedir la serie a NASA POWER. SunCity no la guarda.";
-  function usarUbicacion() {
-    var b = $("ubicar"), nota = $("ubicar-nota");
-    var ocupado = function (si) { if (window.SC) SC.cargando(b, si); else b.disabled = si; };
-    var decir = function (texto, error) { nota.textContent = texto; nota.classList.toggle("ubicar-nota--error", !!error); };
-    if (!navigator.geolocation) {
-      decir("Este navegador no puede dar tu ubicación. Elige un punto en el globo o escribe la latitud y la longitud.", true);
-      return;
-    }
-    ocupado(true);
-    decir("Esperando tu permiso y la posición…");
-    navigator.geolocation.getCurrentPosition(function (p) {
+  /* El navegador pide permiso. La posición se redondea a una décima de grado (unos 10 km) antes de usarla: es lo único que
+     viaja, como coordenadas de la consulta a NASA POWER, y no se guarda. */
+  const NOTA = 'Se redondea a unos 10 km y solo se usa para pedir la serie a NASA POWER. SunCity no la guarda.', nota = notaDeUbicacion($('ubicar-nota'));
+  $('ubicar').addEventListener('click', () => {
+    const b = $('ubicar'), problema = {error:true, dura:12000};
+    const ocupado = si => { if (window.SC) SC.cargando(b, si); else b.disabled = si; };
+    if (!navigator.geolocation) { nota.decir('Este navegador no puede dar tu ubicación. Elige una ciudad o escribe la latitud y la longitud.', problema); return; }
+    ocupado(true); nota.decir('Esperando tu permiso y la posición…');
+    navigator.geolocation.getCurrentPosition(p => {
       ocupado(false);
-      var lat = Math.round(p.coords.latitude * 10) / 10, lon = Math.round(p.coords.longitude * 10) / 10;
-      decir("Usando tu zona: " + num(lat, 1) + ", " + num(lon, 1) + ". " + NOTA_UBICACION);
-      fijarLugar({ lat: lat, lon: lon, nombre: "tu zona" }, true);
-    }, function (err) {
+      const lat = Math.round(p.coords.latitude * 10) / 10, lon = Math.round(p.coords.longitude * 10) / 10;
+      fijarLugar({lat, lon, nombre:'tu zona'}, {ir:true});
+      nota.decir(`Usando tu zona: ${cifra(lat, 1)}, ${cifra(lon, 1)}. ${NOTA}`, {dura:7000});
+    }, err => {
       ocupado(false);
-      decir(err && err.code === 1
-        ? "No diste permiso para usar tu ubicación. Puedes elegir un punto en el globo, una ciudad o escribir las coordenadas."
-        : err && err.code === 3
-          ? "La ubicación tardó demasiado. Inténtalo de nuevo o elige un punto en el globo."
-          : "No se pudo determinar tu ubicación. Elige un punto en el globo o escribe las coordenadas.", true);
-    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
-  }
+      nota.decir(err?.code === 1 ? 'No diste permiso para usar tu ubicación. Puedes elegir una ciudad, tocar el mapa o escribir las coordenadas.'
+        : err?.code === 3 ? 'La ubicación tardó demasiado. Inténtalo de nuevo o elige un punto en el mapa.'
+          : 'No se pudo determinar tu ubicación. Elige un punto en el mapa o escribe las coordenadas.', problema);
+    }, {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
+  });
 
-  /* ---------- Globo ---------- */
-  function armarMapa() {
-    globo = Globo.crear("mapa", {
-      alElegir: function (lat, lon) { fijarLugar({ lat: lat, lon: lon }, false); }
-    });
-  }
-
-  function moverMarcador(centrar) {
-    if (!estado.lugar) return;
-    var c = Globo.celda(estado.lugar.lat, estado.lugar.lon);
-    $("celda-texto").textContent = "El recuadro marca la celda aproximada de MERRA-2: unos " +
-      Math.round(c.anchoKm) + " × " + Math.round(c.altoKm) + " km aquí.";
-    if (globo) globo.mover(estado.lugar.lat, estado.lugar.lon, centrar);
-  }
-
-  /* ---------- Datos ---------- */
-  function fijarLugar(lugar, centrar) {
-    lugar.lat = Math.round(lugar.lat * 100) / 100;
-    lugar.lon = Math.round(lugar.lon * 100) / 100;
-    if (!lugar.ciudad) {
-      var c = CIUDADES.filter(function (x) { return x.lat === lugar.lat && x.lon === lugar.lon; })[0];
-      if (c) { lugar.ciudad = c; lugar.nombre = c.nombre; }
-    }
+  /* ── Datos ── */
+  const claveDe = l => `${l.lat.toFixed(2)},${l.lon.toFixed(2)}`;
+  function fijarLugar(lugar, {ir = false} = {}) {
+    nota.quitar();   // la nota de la ubicación hablaba del lugar anterior
+    lugar.lat = Math.round(lugar.lat * 100) / 100; lugar.lon = Math.round(lugar.lon * 100) / 100;
+    if (!lugar.ciudad) { const c = CIUDADES.find(x => x.lat === lugar.lat && x.lon === lugar.lon); if (c) { lugar.ciudad = c; lugar.nombre = completo(c); } }
     estado.lugar = lugar;
-    sincronizarControles();
-    moverMarcador(centrar);
-    var mio = ++pedido;
-    var clave = lugar.lat.toFixed(2) + "," + lugar.lon.toFixed(2);
-    if (cache[clave]) { estado.datos = cache[clave].json; estado.origen = cache[clave].origen; calcular(); return; }
-
-    estado.datos = null;
-    estado.serie = null;
-    estado.res = null;
+    pintarLugar();
+    escenario.elegir(lugar, ir);
+    tabla.elegir(lugar.ciudad?.id);
+    const mio = ++pedido, clave = claveDe(lugar);
+    if (cache[clave]) { ({json:estado.datos, origen:estado.origen} = cache[clave]); calcular(); return; }
+    estado.datos = estado.serie = estado.res = null;
     guardarEnURL();
-    mostrarCarga("Descargando 45 años de NASA POWER para " + nombreLugar(lugar) + "…");
-    Power.cargar(lugar.lat, lugar.lon, lugar.ciudad && lugar.ciudad.respaldo)
-      .then(function (r) {
-        cache[clave] = r;
-        if (mio !== pedido) return;
-        estado.datos = r.json; estado.origen = r.origen;
-        calcular();
-      })
-      .catch(function (err) {
-        if (mio !== pedido) return;
-        mostrarErrorDescarga(lugar, err);
-      });
+    mostrarCarga(`Descargando ${Power.FIN - Power.INICIO + 1} años de NASA POWER para ${nombreLugar(lugar)}…`);
+    Power.cargar(lugar.lat, lugar.lon, lugar.ciudad && new URL(`${lugar.ciudad.id}.json`, DATOS).href).then(r => {
+      cache[clave] = r;
+      if (mio !== pedido) return;
+      estado.datos = r.json; estado.origen = r.origen;
+      calcular();
+    }).catch(err => { if (mio === pedido) mostrarErrorDescarga(lugar, err); });
+  }
+  function pintarLugar() {
+    const l = estado.lugar, c = l.ciudad, m = celda(l.lat, l.lon);
+    $('lugar-nombre').textContent = mayuscula(nombreLugar(l));
+    $('lugar-datos').textContent = c ? `${fmtPersonas(c.poblacion)} personas${c.area_km2 ? ` en ${Math.round(c.area_km2)} km² de mancha urbana` : ''} (INEGI, 2020)` : 'Un punto elegido en el mapa';
+    $('lat').value = l.lat.toFixed(2); $('lon').value = l.lon.toFixed(2);
+    $('ciudad').value = c?.id || '';
+    if (window.SC) { SC.errorCampo('lat', null); SC.errorCampo('lon', null); }
+    // Una ciudad grande, o una junto a la orilla, reparte su mancha entre varias celdas: se dice cuánta cae en la suya
+    const parte = Math.round(c?.en_celda * 100), reparto = !(parte >= 0) ? '' : parte >= 100 ? ' Toda la mancha urbana cae en ella.'
+      : parte < 50 ? ` En ella cae solo ${parte} % de la mancha urbana: el resto queda en celdas vecinas, con otro dato.` : ` En ella cae ${parte} % de la mancha urbana; el resto queda en celdas vecinas.`;
+    $('celda-texto').replaceChildren(`El dato sale de la celda de MERRA-2 que contiene ${c ? 'el centro de la ciudad' : 'este punto'}: unos ${Math.round(m.anchoKm)} × ${Math.round(m.altoKm)} km`, crear('span', 'solo-pantalla', ', el contorno punteado'), `.${reparto}`);
+    const dLat = l.lat - HERMOSILLO.lat, dLon = (l.lon - HERMOSILLO.lon) * Math.cos(l.lat * Math.PI / 180);
+    $('puente').hidden = Math.hypot(dLat, dLon) > .5;   // alrededor de 55 km
   }
 
-  /* ---------- Cálculo y resultado ---------- */
+  /* ── Cálculo y resultado ── */
   function calcular() {
     guardarEnURL();
     if (!estado.datos) return;
-    var s = Power.serie(estado.datos, estado.variable, estado.mes);
-    var r = Tendencia.tendencia(s.anios, s.valores);
+    const s = Power.serie(estado.datos, estado.variable, estado.mes), r = Tendencia.tendencia(s.anios, s.valores);
     estado.serie = s; estado.res = r;
     pintar(s, r);
+    // Los doce meses y el año del mismo lugar, para ver en qué época se nota más
+    consola.temporadas(Array.from({length:13}, (_, m) => {
+      const t = Power.serie(estado.datos, estado.variable, m), q = Tendencia.tendencia(t.anios, t.valores);
+      return {valor:q.pendiente_c_decada, estado:estadoDe(Math.sign(q.s), q.p, estado.variable)};
+    }));
   }
 
   function pintar(s, r) {
-    var v = Power.VARIABLES[estado.variable], u = v.unidad, l = estado.lugar;
-    var lugarTxt = nombreLugar(l), sujeto = v.corta + textoTemporada(estado.mes);
-    var a0 = s.anios[0], a1 = s.anios[s.anios.length - 1];
+    const v = Power.VARIABLES[estado.variable], u = v.unidad, l = estado.lugar, region = regionDe(l), sujeto = v.corta + textoTemporada(estado.mes);
+    const a0 = s.anios[0], a1 = s.anios.at(-1);
     terminarCarga();
     // Encabezado de la hoja impresa
-    $("imp-contexto").textContent = lugarTxt.charAt(0).toUpperCase() + lugarTxt.slice(1) + " (" + num(l.lat, 2) + ", " + num(l.lon, 2) + ") · " +
-      v.nombre + " · " + (estado.mes ? Power.MESES[estado.mes - 1] + " de cada año" : "año completo");
-    $("imp-origen").textContent = "Consultado el " + new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) +
-      " · " + location.href;
-    mostrarEstado("Datos de NASA POWER, " + a0 + "-" + a1 + ' <span class="sc-insignia sc-insignia--exploratorio origen">' +
-      (estado.origen === "en vivo" ? "descargados ahora" : "copia guardada") + "</span>", "", true);
-    if (estado.origen === "guardado") {
-      var version = estado.datos.header && estado.datos.header.api ? " (API " + estado.datos.header.api.version + ")" : "";
-      mostrarAviso("advertencia", "Sin respuesta de NASA POWER",
-        "Se muestra la copia guardada de " + lugarTxt + version + ", con la misma serie 1981-2025. El cálculo es igual; solo cambia de dónde vienen los datos.",
-        { texto: "Intentar en vivo", alHacer: function () { delete cache[claveDe(l)]; fijarLugar(l, false); } });
+    $('imp-contexto').textContent = `${mayuscula(region)} (${cifra(l.lat)}, ${cifra(l.lon)}). ${v.nombre}, ${estado.mes ? `${Power.MESES[estado.mes - 1]} de cada año` : 'año completo'}`;
+    $('imp-origen').textContent = `Consultado el ${new Date().toLocaleDateString('es-MX', {day:'numeric', month:'long', year:'numeric'})}. ${location.href}`;
+    mostrarEstado(`Datos de NASA POWER, ${a0}-${a1}, ${estado.origen === 'en vivo' ? 'descargados ahora' : 'copia guardada'}`);
+    if (estado.origen === 'guardado') {
+      const version = estado.datos.header?.api ? ` (API ${estado.datos.header.api.version})` : '';
+      mostrarAviso('advertencia', 'Sin respuesta de NASA POWER',
+        `Se muestra la copia guardada de ${nombreLugar(l)}${version}, con la misma serie ${Power.INICIO}-${Power.FIN}. El cálculo es igual; solo cambia de dónde vienen los datos.`,
+        {texto:'Intentar en vivo', alHacer() { delete cache[claveDe(l)]; fijarLugar(l); }});
     }
+    $('escala').hidden = false;
 
     // Punto sin ningún dato para esta variable y temporada
     if (r.n_anios === 0) {
-      $("tarjeta").hidden = true;
-      $("vacio-titulo").textContent = "Sin datos para este punto";
-      $("vacio-texto").textContent = "NASA POWER no tiene valores de " + v.nombre.toLowerCase() + textoTemporada(estado.mes) +
-        " en " + lugarTxt + ". Prueba otra variable, otra temporada u otro punto.";
-      $("vacio").hidden = false;
-      anunciar($("vacio-titulo").textContent + ". " + $("vacio-texto").textContent);
-      pintarEscala(l);
+      $('tarjeta').hidden = true; $('vacio').hidden = false;
+      $('vacio-titulo').textContent = 'Sin datos para este punto';
+      $('vacio-texto').textContent = `NASA POWER no tiene valores de ${v.nombre.toLowerCase()}${textoTemporada(estado.mes)} en ${region}. Prueba otra variable, otra temporada u otro punto.`;
+      anunciar(`${$('vacio-titulo').textContent}. ${$('vacio-texto').textContent}`);
+      consola.marca(null);
+      return;
+    }
+    $('tarjeta').hidden = false;
+    const sello = $('sello'), titular = $('titular'), b = r.pendiente_c_decada, direccion = Math.sign(r.s), forma = estadoDe(direccion, r.p, estado.variable);
+    if (isNaN(b)) {
+      sello.className = 'sc-insignia sc-insignia--sin-calculo'; sello.textContent = 'Sin cálculo';
+      titular.className = 'cifra-mayor'; titular.replaceChildren(crear('span', 'cifra-mayor-texto', 'No hay suficientes años con datos'));
+      $('frase').textContent = `Solo hay ${r.n_anios} años válidos para ${sujeto} en ${region}.`;
+      for (const id of ['c-pend', 'c-rango', 'c-p']) $(id).textContent = '—';
+      $('c-n').textContent = r.n_anios; $('grafica').replaceChildren(); $('regla-lugar').replaceChildren();
+      anunciar(`Sin cálculo: solo hay ${r.n_anios} años válidos.`); consola.marca(null);
       return;
     }
 
-    var sello = $("sello"), tarjeta = $("tarjeta");
-    tarjeta.hidden = false;
+    // La flecha sigue al signo y el color, al significado: menos lluvia es una flecha hacia abajo en cálido
+    const sig = r.p < .05, nulo = Number(b.toFixed(2)) === 0, flecha = direccion > 0 ? 'sube' : 'baja', dir = `${flecha} ${nulo ? 'menos de 0.01' : `en promedio ${cifra(Math.abs(b))}`} ${u} por década`;
+    sello.className = `sc-insignia sc-insignia--${!sig ? 'neutro' : flecha === forma ? forma : `${flecha} sc-insignia--${forma === 'sube' ? 'calido' : 'frio'}`}`;
+    sello.textContent = sig ? 'Significativo' : 'Sin evidencia suficiente todavía';
+    titular.className = `cifra-mayor cifra-mayor--${forma}`;
+    titular.replaceChildren(crear('span', 'cifra-mayor-numero', cifraSigno(b)), ' ', crear('span', 'cifra-mayor-unidad', nulo ? `${u} por década, prácticamente sin cambio` : `${u} por década`));
+    // La regla abarca todas las ciudades: se ve dónde cae este lugar entre ellas
+    const comunes = CIUDADES.map(c => resultadoDe(c.id, estado.variable, estado.mes)).filter(Boolean).map(x => ({valor:x.valor}));
+    const propio = {valor:b, inf:r.ic95_inf, sup:r.ic95_sup, estado:forma}, limites = dominio([...comunes, propio]), marcasEje = crear('div', 'regla-escala');
+    marcas(marcasEje, limites, {cero:'sin cambio', unidad:u});
+    $('regla-lugar').replaceChildren(eje(propio, limites), marcasEje);
 
-    if (isNaN(r.pendiente_c_decada)) {
-      sello.className = "sc-insignia sc-insignia--sin-calculo"; sello.textContent = "Sin cálculo";
-      $("titular").textContent = "No hay suficientes años con datos";
-      $("frase").textContent = "Solo hay " + r.n_anios + " años válidos para " + sujeto + " en " + lugarTxt + ".";
-      ["c-pend", "c-rango", "c-p"].forEach(function (id) { $(id).textContent = "—"; });
-      $("c-n").textContent = r.n_anios;
-      anunciar("Sin cálculo: solo hay " + r.n_anios + " años válidos.");
-      $("grafica").innerHTML = "";
-      pintarEscala(l);
-      return;
-    }
-
-    var sig = r.p < 0.05, b = r.pendiente_c_decada;
-    var dir = +b.toFixed(2) === 0 ? "prácticamente no cambia" : b > 0 ? "sube" : "baja";
-    var cruzaCero = r.ic95_inf <= 0 && r.ic95_sup >= 0;
-    var rangoTxt = conSigno(r.ic95_inf, 2) + " a " + conSigno(r.ic95_sup, 2) + " " + u;
-
-    sello.className = "sc-insignia " + (sig ? "sc-insignia--significativo" : "sc-insignia--neutro");
-    sello.textContent = sig ? "Significativo" : "Sin evidencia suficiente todavía";
-    $("titular").textContent = dir === "prácticamente no cambia"
-      ? "Prácticamente sin cambio"
-      : (b > 0 ? "Sube " : "Baja ") + num(Math.abs(b), 2) + " " + u + " por década";
-
-    var frase;
-    if (sig) {
-      frase = "En " + lugarTxt + ", " + sujeto + " " + dir + " en promedio " + num(Math.abs(b), 2) + " " + u +
-        " por década entre " + a0 + " y " + a1 + ". Con 95 % de confianza, el cambio por década está entre " +
-        conSigno(r.ic95_inf, 2) + " y " + conSigno(r.ic95_sup, 2) + " " + u + ". Mann-Kendall indica que la tendencia es significativa (p " +
-        (r.p < 0.001 ? "< 0.001" : "= " + fmtP(r.p)) + ").";
-      if (cruzaCero) frase += " El rango incluye el cero, así que conviene leer el signo con cautela.";
-    } else {
-      frase = "En " + lugarTxt + ", la pendiente estimada de " + sujeto + " es " + conSigno(b, 2) + " " + u +
-        " por década entre " + a0 + " y " + a1 + ", pero los datos no alcanzan para distinguirla de las variaciones normales entre años (p = " +
-        fmtP(r.p) + "). Que no sea significativa también es un resultado: todavía no hay evidencia suficiente de cambio.";
-    }
-    $("frase").textContent = frase;
-    anunciar(sello.textContent + ". " + $("titular").textContent + ", " + lugarTxt + ", " + sujeto + ".");
-    $("c-pend").textContent = conSigno(b, 2) + " " + u;
-    $("c-rango").textContent = rangoTxt;
-    $("c-p").textContent = fmtP(r.p);
-    $("c-n").textContent = r.n_anios + " de " + s.anios.length;
-
-    var compartida = typeof window.dibujarSerieCompartida === "function";
-    $("leyenda-provisional").hidden = compartida;
-    if (compartida) {
-      // Componente compartido con la Vía B (compartido/serie-anual.js)
-      window.dibujarSerieCompartida($("grafica"), {
-        anios: s.anios, valores: s.valores, resultado: r, unidad: u, incluirCero: false
-      });
-    } else {
-      SerieAnual.dibujar($("grafica"), {
-        anios: s.anios, valores: s.valores, resultado: r, unidad: u,
-        titulo: v.nombre + textoTemporada(estado.mes) + " en " + lugarTxt + ", " + a0 + "-" + a1 +
-          ": " + conSigno(b, 2) + " " + u + " por década"
-      });
-    }
-    pintarEscala(l);
+    const cruzaCero = r.ic95_inf <= 0 && r.ic95_sup >= 0;
+    $('frase').textContent = sig
+      ? `En ${region}, ${sujeto} ${dir} entre ${a0} y ${a1}. Con 95 % de confianza, el cambio por década está entre ${cifraSigno(r.ic95_inf)} y ${cifraSigno(r.ic95_sup)} ${u}. Mann-Kendall indica que la tendencia es significativa (p ${r.p < .001 ? '< 0.001' : `= ${fmtP(r.p)}`}).${cruzaCero ? ' El rango incluye el cero, así que conviene leer el signo con cautela.' : ''}`
+      : `En ${region}, la pendiente estimada de ${sujeto} es ${cifraSigno(b)} ${u} por década entre ${a0} y ${a1}, pero los datos no alcanzan para distinguirla de las variaciones normales entre años (p = ${fmtP(r.p)}). Que no sea significativa también es un resultado: todavía no hay evidencia suficiente de cambio.`;
+    anunciar(`${sello.textContent}. En ${region}, ${sig ? `${sujeto} ${dir}` : `la pendiente estimada de ${sujeto} es ${cifraSigno(b)} ${u} por década y no se distingue de cero`}.`);
+    $('c-pend').textContent = `${cifraSigno(b)} ${u}`;
+    $('c-rango').textContent = `${cifraSigno(r.ic95_inf)} a ${cifraSigno(r.ic95_sup)}`;
+    $('c-p').textContent = fmtP(r.p);
+    $('c-n').textContent = `${r.n_anios} de ${s.anios.length}`;
+    dibujarSerieAnual($('grafica'), {anios:s.anios, valores:s.valores, resultado:r, unidad:u, incluirCero:false, estado:forma});
+    consola.marca(b);
   }
 
-  function pintarEscala(l) {
-    $("escala").hidden = false;
-    var dLat = l.lat - HERMOSILLO.lat, dLon = (l.lon - HERMOSILLO.lon) * Math.cos(l.lat * Math.PI / 180);
-    $("puente").hidden = Math.sqrt(dLat * dLat + dLon * dLon) > 0.5; // ~55 km
-  }
-
-  function claveDe(l) { return l.lat.toFixed(2) + "," + l.lon.toFixed(2); }
-
-  function ocultarResultado() {
-    $("tarjeta").hidden = true; $("escala").hidden = true; $("vacio").hidden = true; $("aviso").hidden = true;
-  }
-
-  // Mientras se descarga: el esqueleto ocupa el lugar del veredicto
-  function anunciar(texto) { $("anuncio").textContent = texto; }
-
+  /* ── Estados del panel ── */
+  const anunciar = texto => { $('anuncio').textContent = texto; };
+  const ocultarResultado = () => { for (const id of ['tarjeta', 'escala', 'vacio', 'aviso']) $(id).hidden = true; };
   function mostrarCarga(texto) {
-    anunciar(texto);
-    ocultarResultado();
-    $("esqueleto").hidden = false;
-    document.querySelector(".resultado").setAttribute("aria-busy", "true");
+    anunciar(texto); ocultarResultado(); consola.marca(null); consola.temporadas(null);
+    $('esqueleto').hidden = false; $('resultado').setAttribute('aria-busy', 'true');
     mostrarEstado(texto);
   }
   function terminarCarga() {
-    $("esqueleto").hidden = true; $("vacio").hidden = true; $("aviso").hidden = true;
-    document.querySelector(".resultado").removeAttribute("aria-busy");
+    for (const id of ['esqueleto', 'vacio', 'aviso']) $(id).hidden = true;
+    $('resultado').removeAttribute('aria-busy');
   }
-
   // Aviso junto al resultado: sc-aviso con título, texto y, si hay, una acción
   function mostrarAviso(tipo, titulo, texto, accion) {
-    var caja = $("aviso");
-    caja.className = "aviso-datos sc-aviso sc-aviso--" + tipo;
-    if (tipo === "error") caja.setAttribute("role", "alert"); else caja.removeAttribute("role");
-    var partes = [
-      Object.assign(document.createElement("p"), { className: "sc-aviso__titulo", textContent: titulo }),
-      Object.assign(document.createElement("p"), { className: "sc-aviso__texto", textContent: texto })
-    ];
+    const caja = $('aviso');
+    caja.className = `aviso-datos sc-aviso sc-aviso--${tipo}`;
+    if (tipo === 'error') caja.setAttribute('role', 'alert'); else caja.removeAttribute('role');
+    const partes = [crear('p', 'sc-aviso__titulo', titulo), crear('p', 'sc-aviso__texto', texto)];
     if (accion) {
-      var fila = Object.assign(document.createElement("div"), { className: "sc-aviso__acciones" });
-      var b = Object.assign(document.createElement("button"), { type: "button", className: "sc-boton sc-boton--secundario sc-boton--compacto" });
+      const fila = crear('div', 'sc-aviso__acciones'), b = crear('button', 'sc-boton sc-boton--secundario sc-boton--compacto');
+      b.type = 'button';
       b.innerHTML = '<svg class="sc-icono sc-icono--chico" aria-hidden="true"><use href="../compartido/iconos.svg#reintentar"/></svg>';
-      b.appendChild(document.createTextNode(accion.texto));
-      b.addEventListener("click", accion.alHacer);
-      fila.appendChild(b); partes.push(fila);
+      b.append(accion.texto); b.addEventListener('click', accion.alHacer); fila.append(b); partes.push(fila);
     }
-    caja.replaceChildren.apply(caja, partes);
-    caja.hidden = false;
+    caja.replaceChildren(...partes); caja.hidden = false;
   }
-
   function mostrarErrorDescarga(lugar, err) {
-    terminarCarga();
-    ocultarResultado();
-    anunciar("");
-    var sinRed = navigator.onLine === false;
-    mostrarEstado("");
-    mostrarAviso("error", "No se pudo descargar la serie",
-      (sinRed ? "Parece que no hay conexión a internet. " : "NASA POWER no respondió (" + err.message + "). ") +
-      "Revisa la conexión y vuelve a intentarlo; el lugar y la variable se conservan.",
-      { texto: "Reintentar descarga", alHacer: function () { fijarLugar(lugar, false); } });
-    $("aviso").querySelector("button").focus({ preventScroll: true });
+    terminarCarga(); ocultarResultado(); anunciar(''); mostrarEstado('');
+    mostrarAviso('error', 'No se pudo descargar la serie',
+      `${navigator.onLine === false ? 'Parece que no hay conexión a internet. ' : `NASA POWER no respondió${err.name === 'TypeError' ? '' : ` (${err.message})`}. `}Revisa la conexión y vuelve a intentarlo; el lugar y la variable se conservan.`,
+      {texto:'Reintentar descarga', alHacer:() => fijarLugar(lugar)});
+    // Solo si el foco se quedó sin dueño: quien está escribiendo o eligiendo otra cosa no lo pierde
+    if (document.activeElement === document.body) $('aviso').querySelector('button').focus({preventScroll:true});
+  }
+  function mostrarEstado(texto, clase) {
+    const e = $('estado');
+    if (clase === 'error') { e.className = 'estado-datos sc-aviso sc-aviso--error'; e.replaceChildren(crear('p', 'sc-aviso__texto', texto)); return; }
+    e.className = 'estado-datos'; e.textContent = texto;
   }
 
-  function mostrarEstado(texto, clase, html) {
-    var e = $("estado");
-    if (clase === "error") {
-      // Un error es un aviso con forma y texto, no solo color
-      e.className = "estado sc-aviso sc-aviso--error";
-      e.replaceChildren(Object.assign(document.createElement("p"), { className: "sc-aviso__texto", textContent: texto }));
-      return;
-    }
-    e.className = "estado" + (clase ? " " + clase : "");
-    if (html) e.innerHTML = texto; else e.textContent = texto;
-  }
-
-  /* ---------- Compartir ---------- */
-  // Cada consulta nueva es una entrada del historial: Atrás vuelve a la anterior.
-  // La primera reemplaza (abrir la página no debe dejar una entrada vacía detrás).
-  var primeraEntrada = true;
+  /* ── Compartir ── */
+  // Cada consulta nueva es una entrada del historial: Atrás vuelve a la anterior. Al abrir la página, o al leer una
+  // dirección que ya cambió, la entrada existe: solo se pone al día, para no dejar otra detrás
+  let reemplazar = true;
   function guardarEnURL() {
     if (!estado.lugar) return;
-    var h = "lat=" + estado.lugar.lat.toFixed(2) + "&lon=" + estado.lugar.lon.toFixed(2) +
-      "&var=" + estado.variable + "&mes=" + estado.mes;
-    if (location.hash === "#" + h) { primeraEntrada = false; return; }
-    try { history[primeraEntrada ? "replaceState" : "pushState"](null, "", "#" + h); } catch (e) { /* vista previa sin historial */ }
-    primeraEntrada = false;
+    const h = `lat=${estado.lugar.lat.toFixed(2)}&lon=${estado.lugar.lon.toFixed(2)}&var=${estado.variable}&mes=${estado.mes}`;
+    if (location.hash !== `#${h}`) try { history[reemplazar ? 'replaceState' : 'pushState'](null, '', `#${h}`); } catch { /* vista previa sin historial */ }
+    reemplazar = false;
   }
-
+  // Lo que la dirección no trae se queda como está
   function leerURL() {
-    var q = new URLSearchParams(location.hash.slice(1));
-    var variable = q.get("var");
-    if (Object.prototype.hasOwnProperty.call(Power.VARIABLES, variable)) estado.variable = variable;
-    var m = Number(q.get("mes")); if (Number.isInteger(m) && m >= 0 && m <= 12) estado.mes = m;
-    var lat = q.get("lat"), lon = q.get("lon");
-    if (!lat || !lat.trim() || !lon || !lon.trim()) return null;
-    lat = Number(lat); lon = Number(lon);
-    return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
-      ? { lat: lat, lon: lon } : null;
+    const q = new URLSearchParams(location.hash.slice(1)), variable = q.get('var'), m = Number(q.get('mes'));
+    if (Object.hasOwn(Power.VARIABLES, variable)) estado.variable = variable;
+    if (q.get('mes')?.trim() && Number.isInteger(m) && m >= 0 && m <= 12) estado.mes = m;
+    if (!q.get('lat')?.trim() || !q.get('lon')?.trim()) return null;
+    const lat = Number(q.get('lat')), lon = Number(q.get('lon'));
+    return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {lat, lon} : null;
   }
-
-  function descargarCSV() {
+  $('csv').addEventListener('click', () => {
     if (!estado.serie) return;
-    var v = estado.variable, r = estado.res, l = estado.lugar;
-    var filas = [
-      "# SunCity Via A. Fuente: NASA POWER API mensual (MERRA-2)",
-      "# lugar," + nombreLugar(l).replace(/,/g, ""),
-      "# latitud," + l.lat.toFixed(2) + ",longitud," + l.lon.toFixed(2),
-      "# variable," + v + ",unidad," + Power.VARIABLES[v].unidad,
-      "# temporada," + (estado.mes ? Power.MESES[estado.mes - 1] : "anual (llave 13 de POWER)"),
-      "# n_anios," + r.n_anios + ",pendiente_por_decada," + r.pendiente_c_decada +
-        ",ic95_inf," + r.ic95_inf + ",ic95_sup," + r.ic95_sup + ",p_mann_kendall," + r.p,
-      "anio,valor"
-    ];
-    estado.serie.anios.forEach(function (a, i) {
-      var val = estado.serie.valores[i];
-      filas.push(a + "," + (val === null ? "" : val));
-    });
-    var blob = new Blob([filas.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "suncity_" + v + "_" + (estado.mes || "anual") + "_" + l.lat.toFixed(2) + "_" + l.lon.toFixed(2) + ".csv";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  }
-
-  function copiarEnlace() {
-    var avisar = function (texto, tipo) {
-      if (window.SC) SC.toast(texto, { tipo: tipo });
-      else mostrarEstado(texto);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(location.href).then(
-        function () { avisar("Enlace copiado. Quien lo abra verá este mismo lugar, variable y temporada."); },
-        function () { avisar("No se pudo copiar. Copia la dirección de la barra del navegador.", "error"); });
-    } else avisar("No se pudo copiar. Copia la dirección de la barra del navegador.", "error");
-  }
-
-  /* ---------- Inicio ---------- */
-  armarControles();
-  armarMapa();
-  var desdeURL = leerURL();
-  sincronizarControles();
-  if (desdeURL) fijarLugar(desdeURL, true);
-  else fijarLugar({ lat: HERMOSILLO.lat, lon: HERMOSILLO.lon, nombre: HERMOSILLO.nombre, ciudad: HERMOSILLO }, true);
-
-  // El componente compartido carga como módulo después de este archivo: se vuelve a dibujar
-  window.addEventListener("grafica-compartida", function () {
-    if (estado.serie) pintar(estado.serie, estado.res);
+    const v = estado.variable, r = estado.res, l = estado.lugar;
+    const filas = ['# SunCity Via A. Fuente: NASA POWER API mensual (MERRA-2)', `# lugar,${nombreLugar(l).replace(/,/g, '')}`,
+      `# latitud,${l.lat.toFixed(2)},longitud,${l.lon.toFixed(2)}`, `# variable,${v},unidad,${Power.VARIABLES[v].unidad}`,
+      `# temporada,${estado.mes ? Power.MESES[estado.mes - 1] : 'anual (llave 13 de POWER)'}`,
+      `# n_anios,${r.n_anios},pendiente_por_decada,${r.pendiente_c_decada},ic95_inf,${r.ic95_inf},ic95_sup,${r.ic95_sup},p_mann_kendall,${r.p}`,
+      'anio,valor', ...estado.serie.anios.map((a, i) => `${a},${estado.serie.valores[i] ?? ''}`)];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([`${filas.join('\n')}\n`], {type:'text/csv;charset=utf-8'}));
+    a.download = `suncity_${v}_${estado.mes || 'anual'}_${l.lat.toFixed(2)}_${l.lon.toFixed(2)}.csv`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('imprimir').addEventListener('click', () => window.print());
+  $('enlace').addEventListener('click', async () => {
+    const avisar = (texto, tipo) => { if (window.SC) SC.toast(texto, {tipo}); else mostrarEstado(texto); };
+    try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado. Quien lo abra verá este mismo lugar, variable y temporada.'); }
+    catch { avisar('No se pudo copiar. Copia la dirección de la barra del navegador.', 'error'); }
   });
 
-  var tAncho;
-  window.addEventListener("resize", function () {
-    clearTimeout(tAncho);
-    tAncho = setTimeout(function () { if (estado.serie) pintar(estado.serie, estado.res); }, 150);
-  });
+  /* ── Controles de la escena ── */
+  $('acercar').addEventListener('click', () => escenario.acercar(.8));
+  $('alejar').addEventListener('click', () => escenario.acercar(-.8));
+  $('ver-norte').addEventListener('click', () => escenario.norte());
+  $('ver-planeta').addEventListener('click', () => escenario.planeta());
+  if (!escenario.disponible) $('timon').hidden = true;
 
-  // Un enlace pegado en la misma pestaña cambia solo el #: se vuelve a leer
-  window.addEventListener("hashchange", function () {
-    var l = leerURL();
-    sincronizarControles();
-    if (l && (!estado.lugar || l.lat !== estado.lugar.lat || l.lon !== estado.lugar.lon)) fijarLugar(l, true);
-    else calcular();
+  /* ── Arranque ── */
+  const desdeURL = leerURL();
+  consola.poner(estado.variable, estado.mes);
+  fijarLugar(desdeURL || {lat:HERMOSILLO.lat, lon:HERMOSILLO.lon, nombre:completo(HERMOSILLO), ciudad:HERMOSILLO});
+  pintarNorte(1900);
+  // Al abrir se ve el norte completo, con la cámara bajando hacia él; un enlace a un punto de fuera va directo a su lugar
+  if (desdeURL && !estado.lugar.ciudad) escenario.elegir(estado.lugar, true); else escenario.entrada();
+
+  // Un enlace pegado en la misma pestaña, o Atrás, cambia solo el #: se vuelve a leer
+  window.addEventListener('hashchange', () => {
+    reemplazar = true;
+    const antes = `${estado.variable}${estado.mes}`, l = leerURL();
+    consola.poner(estado.variable, estado.mes);
+    if (antes !== `${estado.variable}${estado.mes}`) pintarNorte();
+    if (l && (l.lat !== estado.lugar.lat || l.lon !== estado.lugar.lon)) fijarLugar(l, {ir:true}); else calcular();
   });
-})();
+}
+iniciar();

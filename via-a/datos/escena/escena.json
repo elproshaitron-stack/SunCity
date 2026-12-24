@@ -1,0 +1,733 @@
+{
+ "ciudades": {
+  "monterrey": {
+   "esquinas": [
+    [
+     -100.922,
+     26.1423
+    ],
+    [
+     -99.6469,
+     26.1423
+    ],
+    [
+     -99.6469,
+     25.0833
+    ],
+    [
+     -100.922,
+     25.0833
+    ]
+   ],
+   "version": {
+    "archivo": "monterrey.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 217004,
+    "sha256": "ed9f03b3f5e59121eb6583b8dfcc109c647510603b6578305c5c29d08ce706db"
+   },
+   "sin_toma": 0.0007,
+   "tomas_posibles": 35
+  },
+  "tijuana": {
+   "esquinas": [
+    [
+     -117.6231,
+     32.954
+    ],
+    [
+     -116.2609,
+     32.954
+    ],
+    [
+     -116.2609,
+     31.895
+    ],
+    [
+     -117.6231,
+     31.895
+    ]
+   ],
+   "version": {
+    "archivo": "tijuana.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 202326,
+    "sha256": "286bcce08dd202915386ca4075bd047129d8a3f0e1151b898c56ba02e1dd18d0"
+   },
+   "sin_toma": 0.0002,
+   "tomas_posibles": 72
+  },
+  "ciudad-juarez": {
+   "esquinas": [
+    [
+     -107.1186,
+     32.1833
+    ],
+    [
+     -105.7678,
+     32.1833
+    ],
+    [
+     -105.7678,
+     31.1243
+    ],
+    [
+     -107.1186,
+     31.1243
+    ]
+   ],
+   "version": {
+    "archivo": "ciudad-juarez.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 260444,
+    "sha256": "646182564596600ecfa397722d7d4158c6413ac84659b4434b014f4cdade144c"
+   },
+   "sin_toma": 0.0001,
+   "tomas_posibles": 96
+  },
+  "torreon": {
+   "esquinas": [
+    [
+     -104.0187,
+     26.0796
+    ],
+    [
+     -102.7443,
+     26.0796
+    ],
+    [
+     -102.7443,
+     25.0206
+    ],
+    [
+     -104.0187,
+     25.0206
+    ]
+   ],
+   "version": {
+    "archivo": "torreon.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 312340,
+    "sha256": "312cd07cdc2946de869415218c80c78537780ef78190cca973db7e1d4746252b"
+   },
+   "sin_toma": 0.0002,
+   "tomas_posibles": 76
+  },
+  "saltillo": {
+   "esquinas": [
+    [
+     -101.5735,
+     26.0017
+    ],
+    [
+     -100.2999,
+     26.0017
+    ],
+    [
+     -100.2999,
+     24.9427
+    ],
+    [
+     -101.5735,
+     24.9427
+    ]
+   ],
+   "version": {
+    "archivo": "saltillo.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 217876,
+    "sha256": "6a97c82429509590c24a4805a9d5e82b965fbd41a1ea38db3b0ccb17602f9831"
+   },
+   "sin_toma": 0.0005,
+   "tomas_posibles": 58
+  },
+  "chihuahua": {
+   "esquinas": [
+    [
+     -106.7128,
+     29.2067
+    ],
+    [
+     -105.4022,
+     29.2067
+    ],
+    [
+     -105.4022,
+     28.1477
+    ],
+    [
+     -106.7128,
+     28.1477
+    ]
+   ],
+   "version": {
+    "archivo": "chihuahua.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 210628,
+    "sha256": "cbdfafcadf3b259090f5a66d058935e6c6f04596b2086967789d99d60a5511c7"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 65
+  },
+  "hermosillo": {
+   "esquinas": [
+    [
+     -111.6481,
+     29.6133
+    ],
+    [
+     -110.3324,
+     29.6133
+    ],
+    [
+     -110.3324,
+     28.5543
+    ],
+    [
+     -111.6481,
+     28.5543
+    ]
+   ],
+   "version": {
+    "archivo": "hermosillo.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 275052,
+    "sha256": "c8c3d3d75b91b3d35cdf903d8f47eba1f640efc49996724f38d1a22249ff2b40"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 71
+  },
+  "mexicali": {
+   "esquinas": [
+    [
+     -116.1216,
+     33.1378
+    ],
+    [
+     -114.7567,
+     33.1378
+    ],
+    [
+     -114.7567,
+     32.0788
+    ],
+    [
+     -116.1216,
+     32.0788
+    ]
+   ],
+   "version": {
+    "archivo": "mexicali.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 283208,
+    "sha256": "79d8dbd898db68ad6fed37dcf41e53cab15e912056254a6554a8bbd366fb8f98"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 100
+  },
+  "culiacan": {
+   "esquinas": [
+    [
+     -108.0557,
+     25.3257
+    ],
+    [
+     -106.7891,
+     25.3257
+    ],
+    [
+     -106.7891,
+     24.2667
+    ],
+    [
+     -108.0557,
+     24.2667
+    ]
+   ],
+   "version": {
+    "archivo": "culiacan.webp",
+    "ancho": 1664,
+    "alto": 1531,
+    "bytes": 175632,
+    "sha256": "d7cba5ba22538a76c64fdb1ad3c82948969f2f12b854f06cca7e7a64e3a1cdef"
+   },
+   "sin_toma": 0.0001,
+   "tomas_posibles": 85
+  },
+  "tampico": {
+   "esquinas": [
+    [
+     -98.4965,
+     22.851
+    ],
+    [
+     -97.2536,
+     22.851
+    ],
+    [
+     -97.2536,
+     21.792
+    ],
+    [
+     -98.4965,
+     21.792
+    ]
+   ],
+   "version": {
+    "archivo": "tampico.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 147104,
+    "sha256": "13d75445ffecdd2431dc473408be5eac8f6afda8a41d808168a15557680249ed"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 5
+  },
+  "reynosa": {
+   "esquinas": [
+    [
+     -98.9362,
+     26.5847
+    ],
+    [
+     -97.6562,
+     26.5847
+    ],
+    [
+     -97.6562,
+     25.5257
+    ],
+    [
+     -98.9362,
+     25.5257
+    ]
+   ],
+   "version": {
+    "archivo": "reynosa.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 230738,
+    "sha256": "91a6cc08c8f58d0b0e3e6c78ff7026ced1a6b6b6dd49a3a44f6971ac7f57bc23"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 22
+  },
+  "durango": {
+   "esquinas": [
+    [
+     -105.2737,
+     24.5608
+    ],
+    [
+     -104.0147,
+     24.5608
+    ],
+    [
+     -104.0147,
+     23.5018
+    ],
+    [
+     -105.2737,
+     23.5018
+    ]
+   ],
+   "version": {
+    "archivo": "durango.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 180792,
+    "sha256": "fb8f6066b1b22e5326c513075dd8bde81f29c79ab5f9c6d4dab3c34b91de72e6"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 93
+  },
+  "matamoros": {
+   "esquinas": [
+    [
+     -98.1538,
+     26.3734
+    ],
+    [
+     -96.8762,
+     26.3734
+    ],
+    [
+     -96.8762,
+     25.3144
+    ],
+    [
+     -98.1538,
+     25.3144
+    ]
+   ],
+   "version": {
+    "archivo": "matamoros.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 237240,
+    "sha256": "b7dc98406821be4eb3087a5b09d7b81aefc7645ea8073d35c28c1919300f9554"
+   },
+   "sin_toma": 0.0001,
+   "tomas_posibles": 14
+  },
+  "mazatlan": {
+   "esquinas": [
+    [
+     -107.0481,
+     23.7764
+    ],
+    [
+     -105.7967,
+     23.7764
+    ],
+    [
+     -105.7967,
+     22.7174
+    ],
+    [
+     -107.0481,
+     22.7174
+    ]
+   ],
+   "version": {
+    "archivo": "mazatlan.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 129310,
+    "sha256": "e7476f9ddeefb5254ef70bc7f0abd7238b5ca3468966fcd235fac141cae8a25c"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 90
+  },
+  "nuevo-laredo": {
+   "esquinas": [
+    [
+     -100.1924,
+     27.9822
+    ],
+    [
+     -98.8966,
+     27.9822
+    ],
+    [
+     -98.8966,
+     26.9232
+    ],
+    [
+     -100.1924,
+     26.9232
+    ]
+   ],
+   "version": {
+    "archivo": "nuevo-laredo.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 256504,
+    "sha256": "8ee6358dc9a1e3b8fa43d56944015782cca292ca07d676d99cdd7945b999753a"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 24
+  },
+  "ensenada": {
+   "esquinas": [
+    [
+     -117.3057,
+     32.3728
+    ],
+    [
+     -115.9522,
+     32.3728
+    ],
+    [
+     -115.9522,
+     31.3138
+    ],
+    [
+     -117.3057,
+     31.3138
+    ]
+   ],
+   "version": {
+    "archivo": "ensenada.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 185070,
+    "sha256": "cf83a5a3a3022f3fc1e653deb5b7fe767e155caa35c8bf98132c05ae6652b58a"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 66
+  },
+  "monclova": {
+   "esquinas": [
+    [
+     -102.0749,
+     27.3995
+    ],
+    [
+     -100.7859,
+     27.3995
+    ],
+    [
+     -100.7859,
+     26.3405
+    ],
+    [
+     -102.0749,
+     26.3405
+    ]
+   ],
+   "version": {
+    "archivo": "monclova.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 216786,
+    "sha256": "e4e84ff74ad3f6a1c3f66dfb4dfca0413d30b3c0846130ee4c42ba7f5d161c09"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 53
+  },
+  "ciudad-obregon": {
+   "esquinas": [
+    [
+     -110.5907,
+     28.016
+    ],
+    [
+     -109.2945,
+     28.016
+    ],
+    [
+     -109.2945,
+     26.957
+    ],
+    [
+     -110.5907,
+     26.957
+    ]
+   ],
+   "version": {
+    "archivo": "ciudad-obregon.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 193320,
+    "sha256": "624ca686e6fd8e9dc5e09f7a9e06ba1fb33b8e732bdbec6ad6c419ae5d41afd4"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 78
+  },
+  "ciudad-victoria": {
+   "esquinas": [
+    [
+     -99.7627,
+     24.2716
+    ],
+    [
+     -98.5066,
+     24.2716
+    ],
+    [
+     -98.5066,
+     23.2127
+    ],
+    [
+     -99.7627,
+     23.2127
+    ]
+   ],
+   "version": {
+    "archivo": "ciudad-victoria.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 171824,
+    "sha256": "3288f16639c917019995c7a3eb9ded004efa01732e7828456c622b3886f4aaad"
+   },
+   "sin_toma": 0.0001,
+   "tomas_posibles": 20
+  },
+  "los-mochis": {
+   "esquinas": [
+    [
+     -109.6314,
+     26.3116
+    ],
+    [
+     -108.3544,
+     26.3116
+    ],
+    [
+     -108.3544,
+     25.2527
+    ],
+    [
+     -109.6314,
+     25.2527
+    ]
+   ],
+   "version": {
+    "archivo": "los-mochis.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 188008,
+    "sha256": "986d93571a350301b5c1d709520eace6187bc92f17e5ff07f3e33f963084ba2a"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 69
+  },
+  "nogales": {
+   "esquinas": [
+    [
+     -111.6075,
+     31.8031
+    ],
+    [
+     -110.2622,
+     31.8031
+    ],
+    [
+     -110.2622,
+     30.7441
+    ],
+    [
+     -111.6075,
+     30.7441
+    ]
+   ],
+   "version": {
+    "archivo": "nogales.webp",
+    "ancho": 1664,
+    "alto": 1532,
+    "bytes": 241622,
+    "sha256": "7368476e99d1e3ab835e77001b84cecad59895a2cdd59c73d7bb7be21078faf2"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 48
+  },
+  "la-paz": {
+   "esquinas": [
+    [
+     -110.9325,
+     24.6629
+    ],
+    [
+     -109.6725,
+     24.6629
+    ],
+    [
+     -109.6725,
+     23.6039
+    ],
+    [
+     -110.9325,
+     23.6039
+    ]
+   ],
+   "version": {
+    "archivo": "la-paz.webp",
+    "ancho": 1664,
+    "alto": 1533,
+    "bytes": 158966,
+    "sha256": "cd7bc92d270ccf805a840154be5e2b390f01e0aefa97d9e7be4a8b83c0f20909"
+   },
+   "sin_toma": 0.0,
+   "tomas_posibles": 18
+  }
+ },
+ "planeta": {
+  "esquinas": [
+   [
+    -180,
+    85.0511
+   ],
+   [
+    179.9999,
+    85.0511
+   ],
+   [
+    179.9999,
+    -85.0511
+   ],
+   [
+    -180,
+    -85.0511
+   ]
+  ],
+  "versiones": [
+   {
+    "archivo": "planeta-2048.webp",
+    "ancho": 2048,
+    "alto": 2048,
+    "bytes": 95514,
+    "sha256": "345d9e717fd06183ff547d9849d7d4743ed89a27df8d3dc0e9aa0cb365770cb2"
+   },
+   {
+    "archivo": "planeta-1024.webp",
+    "ancho": 1024,
+    "alto": 1024,
+    "bytes": 23764,
+    "sha256": "ca6bc18b8cd26c33f152b2ec52adbca649079993c4baac36a78ca43509d6b688"
+   }
+  ]
+ },
+ "norte": {
+  "esquinas": [
+   [
+    -128.0,
+    42.0
+   ],
+   [
+    -84.0,
+    42.0
+   ],
+   [
+    -84.0,
+    13.0
+   ],
+   [
+    -128.0,
+    13.0
+   ]
+  ],
+  "versiones": [
+   {
+    "archivo": "norte-3400.webp",
+    "ancho": 3400,
+    "alto": 2569,
+    "bytes": 314612,
+    "sha256": "c319648da82ca2361ff5a8b01594d9541927bfca1a3d04ff0ceb6956c89fb8fa"
+   },
+   {
+    "archivo": "norte-1700.webp",
+    "ancho": 1700,
+    "alto": 1284,
+    "bytes": 102238,
+    "sha256": "0572b17037dc66ab520823a30d0c630402bb067b285f75ebafa1a3400eb1b911"
+   }
+  ]
+ },
+ "que_es": "Fotografías de fondo de la Vía A. No son un dato: ninguna cifra de la página sale de aquí",
+ "noche": "#070c11",
+ "fuentes": {
+  "planeta y norte": "NASA GIBS: BlueMarble_ShadedRelief_Bathymetry y VIIRS_Black_Marble (2016)",
+  "ciudades": "Sentinel-2 L2A, color natural (TCI, 10 m), Copernicus; servido por Microsoft Planetary Computer"
+ },
+ "atribucion": "NASA Earth Observatory (Blue Marble y Black Marble) y datos modificados de Copernicus Sentinel (2026)",
+ "licencias": {
+  "NASA": "Imágenes de NASA de uso libre con reconocimiento (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies)",
+  "Copernicus": "Uso libre, completo y abierto de los datos de Copernicus Sentinel (Reglamento Delegado UE 1159/2013), con atribución"
+ },
+ "sentinel_2": {
+  "fechas": [
+   "2026-10-10",
+   "2026-12-20"
+  ],
+  "nubes_max_por_toma": 4
+ },
+ "generado": "2026-12-23"
+}

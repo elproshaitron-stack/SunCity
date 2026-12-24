@@ -12,6 +12,8 @@
  *   import * as LST from '../compartido/lst-noche.js';
  *   LST.CAPA, LST.urlMosaicos(fecha), LST.periodos(anio, meses), LST.paleta()
  *   await LST.valorEn(fecha, lon, lat)        → °C o null
+ *   await LST.rejilla(fecha, area)            → valores crudos de las celdas del área
+ *   await LST.imagen(fecha, area, {color})    → una celda por píxel, lista para el mapa
  *   await LST.mediaEn(fecha, geometriaGeoJSON) → {media, n, total, cobertura} (media ponderada por área, D23)
  */
 
@@ -26,6 +28,23 @@ export function urlMosaicos(fecha) {
 }
 
 const iso = d => d.toISOString().slice(0, 10);
+
+/* Nada espera sin fin a un servidor que no contesta, y lo que falla no se guarda: al reintentar se vuelve a pedir.
+   GIBS responde 404 de vez en cuando a una semana que sí tiene, así que se pide una segunda vez antes de darla por perdida.
+   El error lleva `estado` (404, 500…) cuando el servidor sí contestó. */
+const ESPERA = 20000;
+async function pedir(url, que) {
+  for (let intento = 1; ; intento++) {
+    try {
+      const r = await fetch(url, {signal: AbortSignal.timeout(ESPERA), cache: intento > 1 ? 'reload' : 'default'});
+      if (r.ok) return r;
+      throw Object.assign(new Error(`${que}: ${r.status}`), {estado: r.status});
+    } catch (error) {
+      if (intento === 2 || error.name === 'TimeoutError') throw error;
+      await new Promise(seguir => setTimeout(seguir, 700));
+    }
+  }
+}
 
 /* Periodos de 8 días de MOD11A2: empiezan el día 1, 9, 17… de cada año (el último es más corto).
    Devuelve los que empiezan en los meses pedidos (1 a 12). */
@@ -43,10 +62,8 @@ export function periodos(anio, meses = [6, 7, 8]) {
 /* Paleta: color "r,g,b" → °C (centro del intervalo). También la lista ordenada, para la leyenda. */
 let paletaPromesa = null;
 export function paleta() {
-  if (!paletaPromesa) paletaPromesa = fetch(PALETA).then(r => {
-    if (!r.ok) throw new Error(`Paleta de GIBS: ${r.status}`);
-    return r.text();
-  }).then(texto => {
+  if (paletaPromesa) return paletaPromesa;
+  paletaPromesa = pedir(PALETA, 'Paleta de GIBS').then(r => r.text()).then(texto => {
     const xml = new DOMParser().parseFromString(texto, 'text/xml');
     const porColor = new Map(), lista = [];
     xml.querySelectorAll('ColorMap[title="Land Surface Temperature"] ColorMapEntry').forEach(e => {
@@ -59,6 +76,7 @@ export function paleta() {
     if (!porColor.size) throw new Error('La paleta de GIBS vino vacía.');
     return {porColor, lista};
   });
+  paletaPromesa.catch(() => { paletaPromesa = null; });
   return paletaPromesa;
 }
 
@@ -68,10 +86,7 @@ function mosaico(fecha, x, y) {
   const clave = `${fecha}/${x}/${y}`;
   if (!mosaicos.has(clave)) {
     const url = urlMosaicos(fecha).replace('{z}', NIVEL).replace('{y}', y).replace('{x}', x);
-    mosaicos.set(clave, Promise.all([fetch(url).then(r => {
-      if (!r.ok) throw new Error(`Mosaico de GIBS: ${r.status}`);
-      return r.blob();
-    }).then(b => createImageBitmap(b)), paleta()]).then(([img, {porColor}]) => {
+    const leido = Promise.all([pedir(url, 'Mosaico de GIBS').then(r => r.blob()).then(b => createImageBitmap(b)), paleta()]).then(([img, {porColor}]) => {
       const lienzo = document.createElement('canvas');
       lienzo.width = img.width; lienzo.height = img.height;
       const ctx = lienzo.getContext('2d', {willReadFrequently: true});
@@ -84,7 +99,9 @@ function mosaico(fecha, x, y) {
         if (c !== undefined) valores[k] = c;
       }
       return {ancho: img.width, valores};
-    }));
+    });
+    mosaicos.set(clave, leido);
+    leido.catch(() => mosaicos.delete(clave));
   }
   return mosaicos.get(clave);
 }
@@ -114,29 +131,44 @@ const rgbDe = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const PARADAS = ESCALA.map(rgbDe);
 // El mismo color como texto CSS, para quien pinta con atributos (SVG del zoom de ECOSTRESS)
 export const colorCss = t => `rgb(${colorPara(t).join(',')})`;
-export function colorPara(t) {
-  const x = Math.min(1, Math.max(0, t)) * (PARADAS.length - 1), i = Math.min(PARADAS.length - 2, Math.floor(x)), f = x - i;
-  return PARADAS[i].map((v, k) => Math.round(v + (PARADAS[i + 1][k] - v) * f));
+const enParadas = (paradas, t) => {
+  const x = Math.min(1, Math.max(0, t)) * (paradas.length - 1), i = Math.min(paradas.length - 2, Math.floor(x)), f = x - i;
+  return paradas[i].map((v, k) => Math.round(v + (paradas[i + 1][k] - v) * f));
+};
+export const colorPara = t => enParadas(PARADAS, t);
+
+/* Escala de la escena nocturna (D29): de la pizarra del desierto frío a la brasa y lo incandescente. La luz sube
+   de forma pareja de un extremo al otro, así que se lee igual con daltonismo o en gris. */
+export const ESCALA_CALOR = ['#24404f', '#47505f', '#84505e', '#c95a49', '#f58550', '#ffbc85', '#fff0df'];
+const PARADAS_CALOR = ESCALA_CALOR.map(rgbDe);
+export const colorCalor = t => enParadas(PARADAS_CALOR, t);
+export const aCss = rgb => `rgb(${rgb.join(',')})`;   // [r, g, b] como texto CSS
+export const calorCss = t => aCss(colorCalor(t));
+
+/* Valores en °C de las celdas que cubren [oeste, sur, este, norte], sin tocar la rejilla. Devuelve
+   {i0, j0, ancho, alto, valores}: i0 y j0 son la columna y la fila globales (nivel 7, 32768 por vuelta) de la
+   celda noroeste; valores va por filas y trae NaN donde no hay dato (nubes o hueco del compuesto). */
+export async function rejilla(fecha, [oeste, sur, este, norte]) {
+  const lado = 256, [x0, y0] = aMosaico(oeste, norte), [x1, y1] = aMosaico(este, sur);
+  const i0 = Math.floor(x0 * lado), j0 = Math.floor(y0 * lado), i1 = Math.floor(x1 * lado), j1 = Math.floor(y1 * lado);
+  const ancho = i1 - i0 + 1, alto = j1 - j0 + 1, valores = new Float32Array(ancho * alto).fill(NaN);
+  const pedidos = [];
+  for (let mx = Math.floor(i0 / lado); mx <= Math.floor(i1 / lado); mx++) for (let my = Math.floor(j0 / lado); my <= Math.floor(j1 / lado); my++) {
+    pedidos.push(mosaico(fecha, mx, my).then(m => {
+      for (let j = Math.max(j0, my * lado); j <= Math.min(j1, my * lado + lado - 1); j++) for (let i = Math.max(i0, mx * lado); i <= Math.min(i1, mx * lado + lado - 1); i++) {
+        valores[(j - j0) * ancho + i - i0] = m.valores[(j - my * lado) * m.ancho + i - mx * lado];
+      }
+    }));
+  }
+  await Promise.all(pedidos);
+  return {i0, j0, ancho, alto, valores};
 }
 
-/* Imagen del área [oeste, sur, este, norte] recoloreada con ESCALA entre los percentiles 2 y 98 del periodo.
+/* Imagen del área [oeste, sur, este, norte], una celda por píxel. Sin opciones usa ESCALA entre los percentiles 2 y 98
+   del periodo; con `color` (°C → [r, g, b, a] o null), los colores que diga quien llama.
    Devuelve {url, coordenadas (esquinas para una fuente image de MapLibre), rango: [min, max], n} */
-export async function imagen(fecha, [oeste, sur, este, norte]) {
-  const [x0, y0] = aMosaico(oeste, norte), [x1, y1] = aMosaico(este, sur);
-  const tx0 = Math.floor(x0), ty0 = Math.floor(y0), tx1 = Math.floor(x1), ty1 = Math.floor(y1);
-  const lado = 256;
-  const i0 = Math.floor((x0 - tx0) * lado), j0 = Math.floor((y0 - ty0) * lado);
-  const i1 = Math.floor((x1 - tx0) * lado), j1 = Math.floor((y1 - ty0) * lado);
-  const ancho = i1 - i0 + 1, alto = j1 - j0 + 1;
-  const valores = new Float32Array(ancho * alto).fill(NaN);
-  for (let mx = tx0; mx <= tx1; mx++) for (let my = ty0; my <= ty1; my++) {
-    const m = await mosaico(fecha, mx, my);
-    for (let j = 0; j < alto; j++) for (let i = 0; i < ancho; i++) {
-      const gi = i0 + i - (mx - tx0) * lado, gj = j0 + j - (my - ty0) * lado;
-      if (gi < 0 || gj < 0 || gi >= m.ancho || gj >= m.ancho) continue;
-      valores[j * ancho + i] = m.valores[gj * m.ancho + gi];
-    }
-  }
+export async function imagen(fecha, area, {color = null} = {}) {
+  const {i0, j0, ancho, alto, valores} = await rejilla(fecha, area);
   const validos = Array.from(valores).filter(Number.isFinite).sort((a, b) => a - b);
   if (!validos.length) return {url: null, coordenadas: null, rango: null, n: 0};
   const pct = q => validos[Math.min(validos.length - 1, Math.floor(q * validos.length))];
@@ -147,11 +179,11 @@ export async function imagen(fecha, [oeste, sur, este, norte]) {
   const ctx = lienzo.getContext('2d'), datos = ctx.createImageData(ancho, alto);
   valores.forEach((v, k) => {
     if (!Number.isFinite(v)) return;
-    const [r, g, b] = colorPara((v - min) / (max - min));
-    datos.data.set([r, g, b, 255], k * 4);
+    const c = color ? color(v) : colorPara((v - min) / (max - min));
+    if (c) datos.data.set([c[0], c[1], c[2], c[3] ?? 255], k * 4);
   });
   ctx.putImageData(datos, 0, 0);
-  const esquina = (i, j) => aLonLat(tx0 + (i0 + i) / lado, ty0 + (j0 + j) / lado);
+  const esquina = (i, j) => aLonLat((i0 + i) / 256, (j0 + j) / 256);
   return {
     url: lienzo.toDataURL('image/png'),
     coordenadas: [esquina(0, 0), esquina(ancho, 0), esquina(ancho, alto), esquina(0, alto)],

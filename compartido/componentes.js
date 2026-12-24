@@ -14,6 +14,7 @@
  *
  * Y dos elementos propios, en DOM normal para que los estilen tokens y componentes:
  *   <sc-barra raiz="../" actual="via-a" contenido="resultado"><a href="../">SunCity</a></sc-barra>
+ *   (con variante="cristal" la barra flota sobre la escena, sin fondo propio)
  *   <sc-pie raiz="../" datos="NASA POWER, 1981-2025"><p>Fuentes propias de la página…</p></sc-pie>
  * Lo que va dentro de <sc-barra> es la alternativa sin JavaScript (un enlace a la portada);
  * los <p> dentro de <sc-pie> se conservan como fuentes de la página. Sin "software", usa SC.VERSION.
@@ -285,8 +286,16 @@
 
         var saltar = crear("a", "sc-saltar", "Saltar al contenido");
         saltar.href = "#" + destino;
+        // Lleva el foco sin cambiar la dirección: Región guarda ahí la consulta, y Atrás no debe pasar por este salto
+        saltar.addEventListener("click", function (e) {
+          var contenido = document.getElementById(destino);
+          if (!contenido) return;
+          e.preventDefault();
+          contenido.focus(); contenido.scrollIntoView();
+        });
 
-        var barra = crear("header", "sc-barra");
+        var variante = this.getAttribute("variante");   // "cristal": flota sobre la escena (tema térmico)
+        var barra = crear("header", "sc-barra" + (variante ? " sc-barra--" + variante : ""));
         var marca = crear("a", "sc-barra__marca");
         marca.href = base;
         var logo = crear("img", "sc-barra__logo");

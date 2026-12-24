@@ -8,9 +8,11 @@
  *   2. Semánticos   (--superficie, --texto …)     Los únicos que usan los componentes.
  *   3. Escalas      (--t-sm, --e-4, --r-md …)     Ningún valor fuera de la escala.
  *
- * Dos temas con los mismos nombres semánticos:
- *   tema-papel  claro, para leer (por defecto en :root)
- *   tema-noche  oscuro, para el escenario del mapa
+ * Tres temas con los mismos nombres semánticos:
+ *   tema-papel    claro, para leer (por defecto en :root)
+ *   tema-noche    oscuro, para el escenario del mapa de la Vía A
+ *   tema-termico  la escena nocturna de la Vía B (D29): vidrio sin color sobre un desierto frío; lo único
+ *                 cálido es la temperatura medida
  * Un componente no sabe en qué tema está: usa --texto, no --tinta-900.
  */
 
@@ -64,6 +66,22 @@
   --azul-700: #1d5a9e;
 
   --blanco: #ffffff;
+
+  /* Pizarra: el desierto bajo la luna (escena de la Vía B). La más oscura es el fondo de la escena */
+  --pizarra-950: #070c11;
+  --pizarra-900: #0b1218;
+  --pizarra-800: #121b22;
+  --pizarra-700: #1d2a33;
+  --pizarra-300: #a9bac3;
+  --pizarra-200: #cbd8de;
+  --luna: #f2f6f8;
+
+  /* Calor: los mismos tonos que ESCALA_CALOR de lst-noche.js. Escarcha: lo que se enfría */
+  --calor-600: #c95a49;
+  --calor-500: #f58550;
+  --calor-300: #ffbc85;
+  --calor-100: #fff0df;
+  --escarcha-300: #9ed3ee;
 
   /* ── 3. Escalas ────────────────────────────────────────────── */
 
@@ -252,6 +270,112 @@
     radial-gradient(circle at 55% 48%, var(--noche-700) 0%, var(--noche-900) 46%, var(--noche-950) 100%);
   /* Velo que deja leer el título sobre el mapa */
   --velo-escenario: linear-gradient(180deg, rgba(6, 10, 24, .94) 0%, rgba(6, 10, 24, .84) 48%, rgba(6, 10, 24, .42) 78%, transparent 100%);
+}
+
+/* ── 2. Semánticos: tema térmico (Vía B) ─────────────────────── */
+.tema-termico {
+  /* Una sola familia con eje de ancho: expandida y delgada para nombres y cifras grandes, normal para leer */
+  --f-titulo: "Archivo", "Segoe UI Variable Display", system-ui, sans-serif;
+  --f-texto: "Archivo", "Segoe UI Variable Text", system-ui, sans-serif;
+  --f-dato: var(--f-texto);
+  --t-2xl: clamp(2.1rem, 1.2rem + 2.6vw, 3.6rem);
+  --t-3xl: clamp(2.5rem, 1.3rem + 2.35vw, 4.25rem);
+  --t-4xl: clamp(4.25rem, 2.6rem + 3.2vw, 6rem);   /* la cifra del expediente */
+
+  --superficie: var(--pizarra-900);
+  --superficie-2: rgba(203, 216, 222, .08);
+  --superficie-campo: rgba(203, 216, 222, .06);
+  --superficie-elevada: rgba(11, 18, 24, .72);
+  --linea: rgba(203, 216, 222, .13);
+  --borde: rgba(203, 216, 222, .46);
+
+  --texto: var(--luna);
+  --texto-2: var(--pizarra-300);
+
+  --accion: var(--luna);
+  --accion-hover: var(--blanco);
+  --accion-presion: var(--pizarra-200);
+  --sobre-accion: var(--pizarra-900);
+
+  --foco: var(--calor-300);
+  --enlace: var(--luna);
+
+  --marca: var(--calor-500);
+  --marca-halo: rgba(245, 133, 80, .24);
+  --marca-relleno: rgba(245, 133, 80, .18);
+
+  --dato: var(--calor-300);
+  --dato-fondo: rgba(255, 188, 133, .14);
+  --dato-borde: rgba(255, 188, 133, .42);
+
+  --error: var(--rojo-300);
+  --error-fondo: rgba(255, 154, 168, .13);
+  --exito: var(--verde-300);
+  --exito-fondo: rgba(143, 211, 192, .13);
+  --aviso: var(--ambar-300);
+  --aviso-fondo: rgba(242, 196, 107, .13);
+  --info: var(--escarcha-300);
+  --info-fondo: rgba(158, 211, 238, .13);
+
+  --estado-sube: var(--calor-300);
+  --estado-baja: var(--escarcha-300);
+  --estado-neutro: var(--pizarra-300);
+
+  --graf-serie: rgba(203, 216, 222, .42);
+  --graf-punto: var(--pizarra-200);
+  --graf-tendencia: var(--calor-300);
+  --graf-banda: var(--calor-500);
+  --graf-rejilla: rgba(203, 216, 222, .11);
+  --graf-eje: var(--pizarra-300);
+  --graf-dia: var(--pizarra-200);
+  --graf-noche: var(--calor-300);
+
+  --velo: rgba(7, 12, 17, .66);
+  --sombra-accion: 0 14px 34px -18px rgba(0, 0, 0, .8);
+  --sombra-1: 0 14px 40px -16px rgba(0, 0, 0, .75);
+  --sombra-2: 0 40px 90px -36px rgba(0, 0, 0, .85);
+
+  /* Vidrio: dos densidades. El de lectura deja 4.5:1 aunque detrás pase lo más incandescente de la escena */
+  --cristal: linear-gradient(155deg, rgba(203, 216, 222, .13), rgba(203, 216, 222, .03) 38%, rgba(203, 216, 222, .05)), rgba(9, 15, 20, .62);
+  --cristal-lectura: linear-gradient(155deg, rgba(203, 216, 222, .10), rgba(203, 216, 222, .02) 32%), rgba(9, 15, 20, .80);
+  --cristal-filtro: blur(22px) saturate(165%);
+  --cristal-filo: linear-gradient(150deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .10) 26%, rgba(255, 255, 255, .05) 62%, rgba(255, 255, 255, .30));
+  --cristal-luz: inset 0 1px 1px rgba(255, 255, 255, .16), inset 0 -14px 30px -22px rgba(203, 216, 222, .30);
+
+  /* Radios del tema: cuanto más grande la pieza, más abierta la curva */
+  --r-panel: 30px;
+  --r-pieza: 16px;
+
+  /* La escala de calor como degradado, para leyendas */
+  --escala-calor: linear-gradient(90deg, #24404f, #47505f, #84505e, #c95a49, #f58550, #ffbc85, #fff0df);
+  /* Velos que asientan la interfaz sobre la escena: abajo a la izquierda va el título */
+  --velo-escena:
+    linear-gradient(0deg, #0b1218 0%, rgba(11, 18, 24, 0) 13%),
+    radial-gradient(120% 90% at 0% 100%, rgba(7, 12, 17, .86) 0%, rgba(7, 12, 17, .50) 34%, transparent 62%),
+    linear-gradient(180deg, rgba(7, 12, 17, .72) 0%, transparent 17%),
+    linear-gradient(270deg, rgba(7, 12, 17, .58) 0%, transparent 36%);
+  /* Portada: el texto vive a la izquierda y abajo; en celular, abajo */
+  --velo-viaje:
+    linear-gradient(0deg, #070c11 0%, rgba(7, 12, 17, 0) 22%),
+    linear-gradient(90deg, rgba(7, 12, 17, .82) 0%, rgba(7, 12, 17, .52) 28%, rgba(7, 12, 17, 0) 56%),
+    linear-gradient(180deg, rgba(7, 12, 17, .70) 0%, rgba(7, 12, 17, 0) 16%);
+  color-scheme: dark;
+}
+@media (max-width: 899.98px) {
+  .tema-termico { --velo-viaje: linear-gradient(0deg, #070c11 0%, rgba(7, 12, 17, .86) 34%, rgba(7, 12, 17, 0) 62%), linear-gradient(180deg, rgba(7, 12, 17, .70) 0%, rgba(7, 12, 17, 0) 14%); }
+}
+
+/* En papel el tema térmico se vuelve tinta sobre blanco: el vidrio y la noche no se imprimen */
+@media print {
+  .tema-termico {
+    --superficie: var(--blanco); --superficie-2: var(--arena-50); --superficie-elevada: var(--blanco); --pizarra-900: var(--blanco);
+    --texto: var(--tinta-900); --texto-2: var(--tinta-600); --luna: var(--tinta-900); --pizarra-200: var(--tinta-700); --enlace: var(--tinta-900);
+    --linea: var(--arena-200); --borde: var(--arena-600);
+    --estado-sube: var(--brasa-700); --estado-baja: var(--azul-700); --estado-neutro: var(--tinta-600);
+    --graf-serie: var(--tinta-600); --graf-punto: var(--tinta-900); --graf-tendencia: var(--brasa-700); --graf-banda: var(--brasa-700);
+    --graf-rejilla: var(--arena-200); --graf-eje: var(--tinta-600); --graf-dia: var(--tinta-600); --graf-noche: var(--brasa-700);
+    color-scheme: light;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,59 @@
+/*
+ * SunCity · Portada
+ * Un solo descenso del planeta a Hermosillo. La escena se queda fija y el texto pasa por encima; todo lo demás viene de
+ * compartido/termico.css.
+ */
+
+.viaje { position: relative; background: var(--pizarra-950); }
+/* La escena se apaga hacia la página en vez de cortarse. El texto del último paso va por delante de este velo */
+.viaje::after { content: ""; position: absolute; inset: auto 0 0 0; height: 160px; background: linear-gradient(transparent, var(--superficie)); pointer-events: none; }
+.viaje-escena { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; }
+.viaje-foto { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms var(--curva); }
+.viaje-foto[data-activa] { opacity: 1; }
+.viaje-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.viaje-viva, .viaje .resplandor, .viaje .rotulos { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.viaje-viva { background: var(--pizarra-950); transition: opacity 900ms var(--curva); }
+.viaje[data-viva] .viaje-viva { opacity: 1; }
+.viaje[data-viva] .resplandor { opacity: .34; }
+.viaje .rotulos { transition: opacity 500ms var(--curva); }
+.viaje[data-viva][data-llego][data-paso="1"] #rotulos-norte, .viaje[data-viva][data-llego][data-paso="2"] #rotulos-ciudad { opacity: 1; }
+.viaje .rotulo-pieza { pointer-events: none; }
+.velo-viaje { position: absolute; inset: 0; background: var(--velo-viaje); }
+
+.paso {
+  position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  width: min(1560px, 100%); min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 120px clamp(var(--e-4), 4vw, 64px) clamp(56px, 9vh, 104px);
+}
+/* El primero va sobre la escena desde el inicio; entre los demás hay recorrido para que la cámara baje */
+.paso:first-of-type { margin-top: -100vh; margin-top: -100lvh; }
+.paso + .paso { margin-top: 70vh; }
+.paso:last-of-type { margin-bottom: 0; }
+.paso h1, .paso h2 { margin: 0; max-width: 8.6em; font-size: clamp(2.6rem, 1.2rem + 3.6vw, 5.4rem); line-height: .98; }
+.paso h2 { font-size: clamp(2.3rem, 1.2rem + 2.9vw, 4.5rem); }
+.paso-texto { max-width: 34ch; margin-top: var(--e-5); font-size: clamp(1.125rem, .98rem + .5vw, 1.5rem); font-weight: 340; line-height: 1.4; text-wrap: pretty; }
+.paso-nota { max-width: 46ch; margin-top: var(--e-3); color: var(--texto-2); text-wrap: pretty; }
+.paso-acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-6); }
+.paso-acciones .sc-boton { min-height: 52px; padding: 0 var(--e-5); font-size: 1.0625rem; }
+.paso-acciones .sc-boton--secundario { background: var(--cristal); -webkit-backdrop-filter: var(--cristal-filtro); backdrop-filter: var(--cristal-filtro); }
+
+.limites dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(var(--e-6), 4vw, 56px) clamp(var(--e-6), 7vw, 120px); margin: clamp(var(--e-6), 4vw, 56px) 0 0; }
+.limites dt { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.6rem); font-stretch: 116%; font-weight: 320; letter-spacing: -.015em; }
+.limites dd { max-width: 52ch; margin: var(--e-2) 0 0; color: var(--pizarra-200); text-wrap: pretty; }
+.limites-metodo { margin-top: clamp(var(--e-6), 5vw, 72px); font-size: var(--t-lg); }
+
+@media (max-width: 899.98px) {
+  .paso { padding-bottom: 48px; }
+  .paso + .paso { margin-top: 40vh; }
+  .limites dl { grid-template-columns: minmax(0, 1fr); }
+}
+/* Para capturar.py: la escena sola. En las de celular, sin rótulos: a ese tamaño se enciman */
+@media (max-width: 899.98px) { [data-captura] .rotulos { visibility: hidden; } }
+[data-captura] :is(sc-barra, .paso, .velo-viaje, .viaje-foto) { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) { .viaje-foto, .viaje-viva, .viaje .rotulos { transition: none; } }
+
+@media print {
+  .viaje-escena { display: none; }
+  .paso, .paso + .paso, .paso:first-of-type { min-height: 0; margin: 0; padding: 0 0 16pt; }
+  .paso-acciones { display: none; }
+}
