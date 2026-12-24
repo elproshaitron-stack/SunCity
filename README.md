@@ -2,7 +2,11 @@
 
 Herramienta para responder **qué variable climática cambia en una región, cuánto por década y si el cambio es significativo**. Proyecto del equipo para NASA Space Apps Challenge 2026, sede Hermosillo (14 y 15 de noviembre de 2026).
 
-> **Estado al 14 de noviembre de 2026:** la Vía A consulta series regionales de NASA POWER. La Vía B incluye un expediente de demostración con datos sintéticos y un flujo de procesamiento probado con exportaciones simuladas. Siguen pendientes los resultados observados por sector.
+> **Estado al 23 de diciembre de 2026 (versión 0.9.0):**
+> - **Vía A, real.** Consulta en vivo NASA POWER (MERRA-2, 1981-2025) para cualquier punto del planeta. Trae las 22 ciudades del norte de México con 250 mil habitantes o más, con su silueta de INEGI y una copia guardada de su serie por si NASA no responde (D30).
+> - **Vía B, datos reales de MODIS.** Las series, las tendencias, el semáforo, el ciclo diario y las variantes salen de los productos MODIS v061 originales (D25), sobre ocho sectores analíticos hechos con AGEB urbanas de INEGI (D22). No son divisiones oficiales. La tendencia primaria usa 2001–2019.
+> - **Lo que espera un visto bueno.** Las referencias de desierto (D27) y MOD21 de 8 días (D26), de Navarrete y Mario; los sectores (D22), el diseño (D29) y las ciudades (D30), de Navarrete. Los resultados pueden cambiar si cambia D27.
+> - **Lo que falta.** El cotejo de Yale y el acercamiento de ECOSTRESS (D10). Consulta los [metadatos](via-b/datos/reales/metadatos.json), el [plan de cierre](docs/07-PLAN-DE-CIERRE.md) y la [evidencia para la 1.0](docs/calidad/condiciones.md).
 
 ## Qué se entrega
 
@@ -12,7 +16,7 @@ Una sola herramienta con dos niveles que comparten el mismo cálculo de tendenci
 |---|---|---|
 | Desarrollador | Navarrete | Mario |
 | Pregunta | ¿Qué variable cambia en mi región, cuánto, y es significativo? | ¿Qué sectores se calientan de noche más rápido que su desierto? |
-| Datos | NASA POWER (MERRA-2), 1981–2025, sin clave | MODIS a 1 km, 2001–2019; ECOSTRESS a 70 m |
+| Datos | NASA POWER (MERRA-2), 1981–2025, sin clave | MODIS v061 original (MOD11 y MOD21, Terra y Aqua), a 1 km. ECOSTRESS a 70 m pendiente para el acercamiento |
 | Escala | Celda de reanálisis: no distingue una ciudad | Sector de 9 km² o más |
 | Cálculo | Theil-Sen + Mann-Kendall en el navegador | La misma función en Python, con variantes y FDR |
 
@@ -39,6 +43,7 @@ flowchart LR
 | [docs/05-MODELOS.md](docs/05-MODELOS.md) | Modelos A a J, fórmulas, potencia estadística, variantes |
 | [docs/06-PLAN-AGENTES.md](docs/06-PLAN-AGENTES.md) | Auditoría, plan de tres agentes (Codex, Antigravity, Claude) y tablero de tareas. Reglas en [AGENTS.md](AGENTS.md) |
 | [docs/07-PLAN-DE-CIERRE.md](docs/07-PLAN-DE-CIERRE.md) | Plan para terminar la versión 1.0: sistema de diseño, normas ISO y tablero para tres personas (A, B, C) |
+| [docs/METODO.md](docs/METODO.md) | Método para el público: datos, cálculo, cómo leer un resultado, glosario, límites y fuentes. La página `/metodo/` lo muestra tal cual |
 | [docs/DECISIONES.md](docs/DECISIONES.md) | Registro de decisiones. **Se llena antes de calcular la primera tendencia** |
 | [docs/SunCity-Documentacion.pdf](docs/SunCity-Documentacion.pdf) | Todo lo anterior en un solo PDF |
 
@@ -46,13 +51,34 @@ flowchart LR
 
 ```text
 SunCity/
-├── README.md
+├── index.html             Portada
+├── 404.html               Página no encontrada
+├── manifest.webmanifest
+├── servir.py              Servidor local (muestra 404.html en rutas que no existen)
 ├── requirements.txt
-├── docs/                  Plan, fases, arquitectura, datos, modelos, decisiones, PDF
+├── metodo/                Método, glosario y fuentes: muestra docs/METODO.md
+├── docs/                  Plan, fases, arquitectura, datos, modelos, decisiones, método y calidad
+│   └── calidad/           Evidencia ISO 9241-110, ISO/IEC 25010 y recorrido de accesibilidad
 ├── compartido/            Lo que usan las dos vías
-│   └── tendencia.py       Función de referencia (Theil-Sen, Mann-Kendall, FDR)
-├── via-a/                 Herramienta a escala (navegador + NASA POWER)
-└── via-b/                 Hermosillo: interfaz y procesamiento/ (Earth Engine → CSV)
+│   ├── tokens.css         Colores, tipografía, espacio, radios y movimiento
+│   ├── componentes.css    Componentes sc- con todos sus estados
+│   ├── componentes.js     Hoja, diálogo, toast, barra, pie y demás comportamiento
+│   ├── catalogo.html      Cada componente y cada estado, en los tres temas
+│   ├── iconos.svg         Juego único de íconos
+│   ├── termico.css        Maqueta común de las páginas con escena (D29)
+│   ├── escena.js          Motor 3D de la escena: bloques de dato sobre MapLibre
+│   ├── vista.js           Cámara, resplandor y rótulos de la escena, y cuándo se enciende (D31)
+│   ├── regla.js           Una estimación con su intervalo sobre un eje con el cero a la vista
+│   ├── piezas.js          Utilidades comunes: DOM, cifras y preferencias de quien mira
+│   ├── portada/           La escena de la portada, y las capturas de las tres escenas para celular
+│   ├── revelado.py        Tono nocturno de las fotografías de fondo (solo para generarlas)
+│   ├── lst-noche.js       Temperatura de la superficie de noche (MODIS) desde NASA GIBS
+│   ├── serie-anual.js     Gráfica de la serie anual
+│   ├── mapa-estilo.js     Estilo del mapa anterior; ya no lo usa ninguna página
+│   ├── tendencia.py       Función de referencia (Theil-Sen, Mann-Kendall, FDR)
+│   └── marca/             Logo e íconos (generar.py los produce desde logo-original.webp)
+├── via-a/                 Región: cualquier punto del planeta con NASA POWER
+└── via-b/                 Hermosillo: escena, expediente y procesamiento/ (MODIS → CSV)
 ```
 
 ## Primeros pasos
@@ -63,8 +89,11 @@ Desde la raíz del repositorio:
 python servir.py
 ```
 
+- Portada: <http://localhost:8000/>
 - Vía A: <http://localhost:8000/via-a/>
 - Vía B: <http://localhost:8000/via-b/>
+- Método: <http://localhost:8000/metodo/>
+- Catálogo de componentes: <http://localhost:8000/compartido/catalogo.html>
 
 Pruebas de la estadística:
 

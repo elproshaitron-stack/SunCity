@@ -1,107 +1,203 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob: https://power.larc.nasa.gov https://gibs.earthdata.nasa.gov https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SunCity · ¿Qué cambia en mi región?</title>
-  <meta name="description" content="Elige un lugar y una variable climática: ve cuánto cambia por década desde 1981 y si el cambio es significativo. Datos de NASA POWER (MERRA-2).">
-  <meta name="theme-color" content="#0a1024">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1024'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23dcc195'/%3E%3Ccircle cx='19' cy='13' r='3' fill='%23ff5a1f'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" crossorigin="">
+  <meta name="description" content="Elige una ciudad del norte de México o cualquier punto del planeta y ve cuánto cambia el clima de esa región por década desde 1981, y si el cambio es significativo. Datos de NASA POWER (MERRA-2).">
+  <meta name="theme-color" content="#070c11">
+  <link rel="icon" href="../compartido/marca/icono-48.png" type="image/png">
+  <link rel="apple-touch-icon" href="../compartido/marca/icono-180.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <!-- Para compartir. La imagen debe ser una dirección completa en el sitio publicado (tarea C15). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SunCity">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="SunCity · ¿Qué cambia en mi región?">
+  <meta property="og:description" content="Elige una ciudad del norte de México o cualquier punto del planeta y ve cuánto cambia el clima de esa región por década desde 1981, y si el cambio es significativo. Datos de NASA POWER (MERRA-2).">
+  <meta property="og:image" content="../compartido/marca/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de SunCity: un marcador de mapa con el sol, un saguaro y una ciudad al atardecer.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../compartido/vendor/fuentes/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../compartido/vendor/fuentes/fuentes.css">
   <link rel="stylesheet" href="../compartido/tokens.css">
+  <link rel="stylesheet" href="../compartido/componentes.css">
+  <link rel="stylesheet" href="../compartido/termico.css">
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="preload" href="../compartido/vendor/maplibre/maplibre-gl.js" as="script" media="(min-width: 900px)">
+  <script defer src="../compartido/componentes.js"></script>
+  <script defer src="js/tendencia.js"></script>
+  <script defer src="js/power.js"></script>
+  <script type="module" src="js/app.js"></script>
 </head>
-<body>
-  <a class="saltar" href="#resultado">Saltar al resultado</a>
+<body class="tema-termico">
+  <sc-barra raiz="../" actual="via-a" contenido="contenido" variante="cristal"><a href="../">SunCity</a></sc-barra>
 
-  <div class="app">
-    <!-- Escenario: el globo y la primera pregunta -->
-    <section class="escenario tema-noche" aria-label="Elegir un lugar">
-      <div id="mapa" class="mapa" role="application" aria-label="Globo para elegir un punto. Las casillas de latitud y longitud hacen lo mismo."></div>
+  <main id="contenido" tabindex="-1">
+    <!-- ── La escena y lo que flota sobre ella ── -->
+    <div class="escenario">
+      <div id="mapa" class="sc-mapa"></div>
+      <canvas id="resplandor" class="resplandor" width="1" height="1" aria-hidden="true"></canvas>
+      <div class="velo-escena" aria-hidden="true"></div>
+      <div id="rotulos" class="rotulos" aria-hidden="true"></div>
+      <p id="mira" class="mira" aria-hidden="true" hidden></p>
+      <!-- En pantallas angostas la escena abre como fotografía y este botón la enciende (compartido/vista.js, diferir) -->
+      <button id="encender" class="encender sc-boton sc-boton--secundario" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#relieve"/></svg>Explorar en 3D</button>
 
-      <header class="cabecera">
-        <p class="marca"><span class="marca-sol" aria-hidden="true"></span>SunCity <span class="marca-sub">Sonora Calor</span></p>
-        <h1>¿Qué cambia en mi región?</h1>
-        <p class="bajada">Elige un lugar, una variable y una temporada. Verás cuánto cambia por década desde 1981 y si el cambio es significativo.</p>
-      </header>
-
-      <fieldset class="donde">
-        <legend><span class="num">1</span> ¿Dónde?</legend>
-        <p class="ayuda">Gira el globo y haz clic en un punto, o elige una ciudad de ejemplo.</p>
-        <div id="ciudades" class="chips" role="group" aria-label="Ciudades de ejemplo"></div>
-        <div class="coords">
-          <label class="campo">Latitud
-            <input id="lat" type="number" step="0.01" min="-90" max="90" inputmode="decimal">
-          </label>
-          <label class="campo">Longitud
-            <input id="lon" type="number" step="0.01" min="-180" max="180" inputmode="decimal">
-          </label>
-          <button id="ir" class="boton boton--secundario" type="button">Usar este punto</button>
+      <!-- Abajo a la izquierda: la pregunta, la variable y la temporada -->
+      <div class="proa">
+        <div class="portada">
+          <h1>¿Qué cambia en mi región?</h1>
+          <p id="hallazgo" class="portada-texto">Cuánto cambia el clima por década desde 1981 en la región de las ciudades más grandes del norte de México, y si ese cambio es significativo.</p>
+          <p class="estado">Elige una ciudad o cualquier punto del planeta.</p>
         </div>
-        <p class="celda-nota"><span class="celda-muestra" aria-hidden="true"></span><span id="celda-texto">El recuadro marca la celda aproximada de MERRA-2.</span></p>
-      </fieldset>
-    </section>
 
-    <!-- Panel: preguntas 2 y 3, y el resultado -->
-    <main class="panel" id="resultado" tabindex="-1">
-      <section class="preguntas" aria-label="Preguntas">
-        <fieldset class="pregunta">
-          <legend><span class="num">2</span> ¿Qué variable?</legend>
-          <div id="variables" class="chips" role="radiogroup" aria-label="Variable"></div>
-          <p id="definicion" class="definicion" aria-live="polite"></p>
-        </fieldset>
-
-        <fieldset class="pregunta">
-          <legend><span class="num">3</span> ¿Qué temporada?</legend>
+        <section class="consola sc-cristal" aria-labelledby="t-consola">
+          <h2 id="t-consola" class="sc-solo-lector">Qué variable y qué temporada</h2>
+          <div id="variables" class="sc-segmento" role="radiogroup" aria-label="Variable"></div>
+          <div class="termometro">
+            <div class="termometro-barra" aria-hidden="true"><i id="lst-gradiente"></i><b id="termometro-cero" class="termometro-cero"></b><b id="termometro-marca" class="termometro-marca" hidden></b></div>
+            <p class="termometro-escala"><span id="escala-min"></span><span id="lst-cero">sin cambio</span><span id="escala-max"></span></p>
+          </div>
           <div id="temporada" class="meses" role="radiogroup" aria-label="Temporada"></div>
-          <p class="ayuda">Comparar siempre la misma época del año quita el ciclo de las estaciones.</p>
-        </fieldset>
+          <p id="definicion" class="lectura-lst" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <div class="buscador sc-cristal">
+        <svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#buscar"/></svg>
+        <label for="ciudad" class="sc-solo-lector">Elegir una ciudad</label>
+        <select id="ciudad" class="buscador-lista"><option value="">Elegir una ciudad</option></select>
+        <button id="ubicar" class="sc-boton sc-boton--icono" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación" aria-describedby="ubicar-nota" disabled><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#ubicacion"/></svg></button>
+        <p id="ubicar-nota" class="ubicar-nota" aria-live="polite">Tu ubicación se redondea a unos 10 km y solo se usa para pedir la serie a NASA POWER. SunCity no la guarda.</p>
+      </div>
+
+      <div id="timon" class="timon sc-cristal" role="group" aria-label="Controles de la escena">
+        <button id="acercar" class="sc-boton sc-boton--icono" type="button" aria-label="Acercar" title="Acercar"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#mas"/></svg></button>
+        <button id="alejar" class="sc-boton sc-boton--icono" type="button" aria-label="Alejar" title="Alejar"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#menos"/></svg></button>
+        <button id="ver-norte" class="sc-boton sc-boton--icono" type="button" aria-label="Ver todo el norte" title="Ver todo el norte"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#norte"/></svg></button>
+        <button id="ver-planeta" class="sc-boton sc-boton--icono" type="button" aria-label="Ver el planeta" title="Ver el planeta"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#planeta"/></svg></button>
+      </div>
+
+      <!-- A la derecha: el lugar elegido y su resultado, siempre a la vista -->
+      <section id="resultado" class="panel-lugar sc-cristal sc-cristal--lectura" aria-label="Resultado">
+        <div class="panel-rollo">
+          <!-- Encabezado que solo sale en papel: qué se consultó, cuándo y dónde volver a verlo -->
+          <header class="impresion">
+            <img src="../compartido/marca/logo-96.png" alt="" width="40" height="40">
+            <div>
+              <p class="impresion-marca">SunCity. ¿Qué cambia en mi región?</p>
+              <p id="imp-contexto"></p>
+              <p id="imp-origen" class="impresion-origen"></p>
+            </div>
+          </header>
+
+          <h2 id="lugar-nombre" class="panel-titulo">Hermosillo, Sonora</h2>
+          <p id="lugar-datos" class="origen"></p>
+          <div class="coords">
+            <div class="sc-campo"><label class="sc-campo__etiqueta" for="lat">Latitud</label><input class="sc-campo__control" id="lat" type="number" step="0.01" min="-90" max="90" inputmode="decimal"></div>
+            <div class="sc-campo"><label class="sc-campo__etiqueta" for="lon">Longitud</label><input class="sc-campo__control" id="lon" type="number" step="0.01" min="-180" max="180" inputmode="decimal"></div>
+            <button id="ir" class="sc-boton sc-boton--secundario" type="button" disabled>Usar este punto</button>
+          </div>
+
+          <!-- Lo único que se anuncia al cambiar: el veredicto en una frase, no toda la tarjeta -->
+          <p id="anuncio" class="sc-solo-lector" role="status"></p>
+          <div id="estado" class="estado-datos">Elige un lugar para empezar.</div>
+          <div id="aviso" class="aviso-datos" hidden></div>
+
+          <!-- Mientras llegan los datos: la forma del veredicto, sin giro suelto -->
+          <div id="esqueleto" class="esqueleto-veredicto" aria-hidden="true" hidden>
+            <span class="sc-esqueleto sc-esqueleto--linea esq-insignia"></span>
+            <span class="sc-esqueleto esq-cifra"></span>
+            <span class="sc-esqueleto sc-esqueleto--linea"></span>
+            <span class="sc-esqueleto sc-esqueleto--linea"></span>
+            <span class="sc-esqueleto sc-esqueleto--linea"></span>
+            <span class="sc-esqueleto sc-esqueleto--grafica"></span>
+          </div>
+
+          <div id="vacio" class="sc-vacio" hidden>
+            <p class="sc-vacio__titulo" id="vacio-titulo"></p>
+            <p class="sc-vacio__texto" id="vacio-texto"></p>
+          </div>
+
+          <article id="tarjeta" class="resumen" hidden>
+            <p id="sello" class="sc-insignia"></p>
+            <h2 id="titular" class="cifra-mayor"></h2>
+            <div id="regla-lugar" class="regla-sector" aria-hidden="true"></div>
+            <p id="frase" class="resumen-texto"></p>
+            <dl class="sc-cifras">
+              <div class="sc-cifra"><dt>Cambio por década</dt><dd id="c-pend"></dd></div>
+              <div class="sc-cifra"><dt>Rango del 95 %</dt><dd id="c-rango"></dd></div>
+              <div class="sc-cifra"><dt>Valor p (Mann-Kendall)</dt><dd id="c-p"></dd></div>
+              <div class="sc-cifra"><dt>Años con datos</dt><dd id="c-n"></dd></div>
+            </dl>
+            <figure class="figura"><div id="grafica" class="grafica"></div></figure>
+            <p class="exploratorio">Es un resultado exploratorio: tú eliges qué probar, así que el valor p no está ajustado por todas las combinaciones posibles.</p>
+            <div class="acciones">
+              <button id="csv" class="sc-boton sc-boton--secundario" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#descargar"/></svg>Descargar datos (CSV)</button>
+              <button id="enlace" class="sc-boton sc-boton--texto" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#enlace"/></svg>Copiar enlace</button>
+              <button id="imprimir" class="sc-boton sc-boton--texto" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#imprimir"/></svg>Imprimir resultado</button>
+            </div>
+          </article>
+
+          <aside id="escala" class="alcance" aria-labelledby="escala-t" hidden>
+            <h3 id="escala-t">Región no es ciudad</h3>
+            <p><span id="celda-texto">El dato sale de una celda de MERRA-2.</span> Dentro se mezclan calles, campo, desierto o mar: el resultado habla de toda esa región, no de la ciudad.</p>
+            <div id="puente" hidden>
+              <a class="sc-boton sc-boton--primario" href="../via-b/index.html">Ver dentro de Hermosillo<svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#flecha-derecha"/></svg></a>
+            </div>
+          </aside>
+        </div>
       </section>
 
-      <section class="resultado" aria-live="polite" aria-label="Resultado">
-        <div id="estado" class="estado">Elige un lugar para empezar.</div>
+      <p class="creditos">Fondo: NASA (Blue Marble y Black Marble) y Copernicus Sentinel 2026. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>. Siluetas: INEGI.</p>
+    </div>
 
-        <article id="tarjeta" class="veredicto" hidden>
-          <p id="sello" class="sello"></p>
-          <h2 id="titular"></h2>
-          <p id="frase" class="frase"></p>
+    <!-- ── Debajo de la escena: todas las ciudades, y cómo leerlo ── -->
+    <div class="lectura">
+      <section id="norte" class="norte" aria-labelledby="t-norte">
+        <h2 id="t-norte">El norte y sus ciudades</h2>
+        <p id="norte-texto" class="texto-tabla"></p>
+        <div class="sc-tabla-marco">
+          <table id="tabla-norte" class="sc-tabla norte-tabla">
+            <caption class="sc-solo-lector">Cambio por década de cinco variables del clima en la región de las ciudades más grandes del norte de México, 1981-2025</caption>
+            <thead id="norte-cabeza"></thead>
+            <tbody id="ciudades"></tbody>
+          </table>
+        </div>
+        <ul class="regla-leyenda norte-leyenda" aria-label="Cómo leer la tabla">
+          <li><i class="muestra-punto muestra-punto--sube"></i>Significativo, más calor o menos lluvia</li>
+          <li><i class="muestra-punto muestra-punto--baja"></i>Significativo, menos calor o más lluvia</li>
+          <li><i class="muestra-punto"></i>No se distingue de cero</li>
+        </ul>
+      </section>
 
-          <dl class="cifras">
-            <div><dt>Cambio por década</dt><dd id="c-pend"></dd></div>
-            <div><dt>Rango del 95 %</dt><dd id="c-rango"></dd></div>
-            <div><dt>Valor p <span class="dt-sub">Mann-Kendall</span></dt><dd id="c-p"></dd></div>
-            <div><dt>Años con datos</dt><dd id="c-n"></dd></div>
-          </dl>
-
-          <p class="exploratorio"><strong>Exploratorio.</strong> Tú eliges qué probar, así que el valor p no está ajustado por todas las combinaciones posibles.</p>
-
-          <figure class="figura">
-            <div id="grafica" class="grafica"></div>
-            <figcaption class="leyenda" id="leyenda-provisional"><span class="ley ley-serie"></span>valor de cada año <span class="ley ley-pend"></span>tendencia (Theil-Sen) <span class="ley ley-banda"></span>rango del 95 %</figcaption>
-          </figure>
-
-          <div class="acciones">
-            <button id="csv" class="boton boton--secundario" type="button">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
-              Descargar datos (CSV)
-            </button>
-            <button id="enlace" class="boton boton--texto" type="button">Copiar enlace</button>
+      <section class="guia" aria-labelledby="t-guia">
+        <h2 id="t-guia">Cómo leer la escena</h2>
+        <div class="guia-columnas">
+          <div>
+            <h3>Cada ciudad, completa</h3>
+            <p>El contorno es la mancha urbana real: la unión de las AGEB urbanas contiguas que publica INEGI, sin dividirla en sectores. Se levanta con el resultado de la región que la rodea. De lejos se dibuja más grande que en la realidad, para que se reconozca; al acercarte queda en su tamaño. Las ciudades fronterizas muestran solo su lado mexicano.</p>
+            <p>Están todas las manchas de 250 mil habitantes o más en los nueve estados del norte. La lista sale del Censo 2020, no de sus resultados.</p>
           </div>
-        </article>
-
-        <aside id="escala" class="escala" hidden>
-          <h3>Lo que este dato no puede ver</h3>
-          <p>MERRA-2 trabaja en celdas de unas decenas de kilómetros. El punto elegido representa toda la región que lo rodea: una ciudad y su desierto quedan en la misma celda. Esta herramienta ve regiones, no ciudades.</p>
-          <div id="puente" class="puente" hidden>
-            <p>Para ver dentro de la ciudad hace falta otro satélite.</p>
-            <a class="boton boton--primario" href="../via-b/index.html">Ver dentro de Hermosillo
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg>
-            </a>
+          <div>
+            <h3>Qué dice la altura</h3>
+            <p>El tamaño del cambio por década de la variable y la temporada que elijas, calculado igual para todas. Lleno: Mann-Kendall da un valor p menor que 0.05. Hueco: con 45 años todavía no se distingue de las variaciones normales entre un año y otro. Que no sea significativo también es un resultado.</p>
+            <ul class="guia-leyenda" aria-label="Estados de una ciudad">
+              <li><i class="muestra-bloque muestra-bloque--sube"></i>Cálido: más calor o menos lluvia</li>
+              <li><i class="muestra-bloque muestra-bloque--baja"></i>Azul: menos calor o más lluvia</li>
+              <li><i class="muestra-bloque"></i>Hueco: no significativo</li>
+            </ul>
           </div>
-        </aside>
+          <div>
+            <h3>Lo que este dato no puede ver</h3>
+            <p>MERRA-2 trabaja en celdas de unas decenas de kilómetros, el contorno punteado que aparece al acercarte. Cada una mezcla calles, campo, desierto o mar, y una ciudad grande puede repartirse entre varias: esta vía ve regiones, no el calor propio de las calles. Tampoco dice por qué cambia el clima, solo cuánto y con qué certeza.</p>
+            <p>Para mirar dentro de una ciudad hace falta medir su superficie desde un satélite: es lo que hace <a href="../via-b/index.html">Hermosillo, sector por sector</a>.</p>
+          </div>
+        </div>
 
         <details class="glosario">
           <summary>¿Qué significa cada término?</summary>
@@ -113,27 +209,15 @@
             <dt>Valor p</dt><dd>Qué tan probable sería ver una tendencia así si en realidad no hubiera ninguna. Menos de 0.05 se llama significativo.</dd>
             <dt>MERRA-2</dt><dd>Un modelo de la NASA que reconstruye el clima de todo el planeta desde 1980 combinando observaciones.</dd>
           </dl>
+          <p><a href="../metodo/#glosario">Glosario completo y método</a></p>
         </details>
       </section>
+    </div>
+  </main>
 
-      <footer class="pie">
-        <p>Datos: <a href="https://power.larc.nasa.gov/" rel="noopener">NASA POWER</a>, API mensual, modelo MERRA-2, 1981-2025. Cálculo en tu navegador: Theil-Sen e intervalo del 95 % (Sen, 1968) y Mann-Kendall.</p>
-        <p>Proyecto SunCity, NASA Space Apps Challenge 2026, Hermosillo.</p>
-      </footer>
-    </main>
-  </div>
-
-  <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" crossorigin=""></script>
-  <script src="js/tendencia.js"></script>
-  <script src="js/power.js"></script>
-  <script src="js/grafica.js"></script>
-  <script src="js/globo.js"></script>
-  <script src="js/app.js"></script>
-  <script type="module">
-    // Componente compartido de la Vía B. Si no carga (servido solo desde via-a/), queda la gráfica provisional.
-    import {dibujarSerieAnual} from '../compartido/serie-anual.js';
-    window.dibujarSerieCompartida = dibujarSerieAnual;
-    window.dispatchEvent(new Event('grafica-compartida'));
-  </script>
+  <sc-pie raiz="../" datos="NASA POWER, 1981-2025" metadatos="datos/metadatos.json">
+    <p>Datos: <a href="https://power.larc.nasa.gov/" rel="noopener">NASA POWER</a>, API mensual, modelo MERRA-2, 1981-2025. El detalle de procedencia describe las copias guardadas. Cálculo en tu navegador: Theil-Sen e intervalo del 95 % (Sen, 1968) y Mann-Kendall. Ciudades y siluetas: INEGI, Marco Geoestadístico (diciembre de 2025) y Censo 2020.</p>
+    <p>Fondo: NASA Earth Observatory (Blue Marble y Black Marble, por NASA GIBS); contiene datos modificados de Copernicus Sentinel (2026). Límites y caminos: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap.</p>
+  </sc-pie>
 </body>
 </html>

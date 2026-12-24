@@ -2,3 +2,6 @@ numpy
 scipy
 pymannkendall
 statsmodels
+pillow
+shapely>=2.1
+pyproj

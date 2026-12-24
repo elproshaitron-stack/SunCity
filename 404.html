@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Esta página se muestra en cualquier ruta que no existe, así que sus enlaces no pueden ser
+    relativos a ella: todos salen de la raíz del sitio. Si el sitio se publica en una subcarpeta
+    (por ejemplo /SunCity/), cambia este href a esa carpeta (tarea C15).
+  -->
+  <base href="/">
+  <title>SunCity · Página no encontrada</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070c11">
+  <link rel="icon" href="compartido/marca/icono-48.png" type="image/png">
+  <link rel="stylesheet" href="compartido/vendor/fuentes/fuentes.css">
+  <link rel="stylesheet" href="compartido/tokens.css">
+  <link rel="stylesheet" href="compartido/componentes.css">
+  <link rel="stylesheet" href="compartido/termico.css">
+  <script src="compartido/componentes.js" defer></script>
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    /* El planeta de la portada: la salida está a la vista */
+    main { flex: 1; display: grid; align-items: end; min-height: 100dvh; padding: 140px clamp(var(--e-4), 4vw, 64px) clamp(56px, 9vh, 104px); background: var(--velo-viaje), var(--pizarra-950) url(compartido/portada/planeta-ancha.webp) center / cover; }
+    .caja { max-width: 40rem; }
+    h1 { margin: 0; max-width: 8em; font-size: var(--t-heroe); line-height: .98; }
+    .caja > p { max-width: 48ch; margin-top: var(--e-5); font-size: var(--t-lg); line-height: 1.45; color: var(--pizarra-200); }
+    .ruta { color: var(--texto); word-break: break-all; }
+    .acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-6); }
+    .acciones .sc-boton { min-height: 52px; padding: 0 var(--e-5); }
+    @media (max-width: 899.98px) { main { background-image: var(--velo-viaje), url(compartido/portada/planeta.webp); background-position: center top; } }
+  </style>
+</head>
+<body class="tema-termico">
+  <sc-barra raiz="./" contenido="contenido" variante="cristal"><a href="./">SunCity</a></sc-barra>
+
+  <main id="contenido" tabindex="-1">
+    <div class="caja">
+      <h1>Esta página no existe</h1>
+      <p>No encontramos <span class="ruta" id="ruta">esa dirección</span>. Puede que el enlace esté incompleto o que la página haya cambiado de lugar.</p>
+      <div class="acciones">
+        <a class="sc-boton sc-boton--primario" href="./">Ir a la portada</a>
+        <a class="sc-boton sc-boton--secundario" href="via-a/">Elegir un lugar</a>
+      </div>
+    </div>
+  </main>
+
+  <sc-pie raiz="./"></sc-pie>
+
+  <script src="compartido/pagina-404.js"></script>
+</body>
+</html>

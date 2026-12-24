@@ -10,7 +10,7 @@ La versión 1.0 existe cuando se cumplen las diez condiciones. Cada una se compr
 
 | # | Condición | Cómo se comprueba |
 |---|---|---|
-| 1 | Las dos vías usan los mismos tokens y componentes; no queda un color, radio o tamaño suelto | `verificar.py` falla si encuentra un valor hexadecimal fuera de `compartido/tokens.css` |
+| 1 | Las dos vías usan los mismos tokens y componentes; no queda un color, radio o tamaño suelto | `verificar.py` falla si encuentra un color, un radio o un tamaño de letra escrito fuera de `compartido/tokens.css` |
 | 2 | Cada componente tiene todos sus estados dibujados | Catálogo vivo en `compartido/catalogo.html` |
 | 3 | Cada pantalla resuelve carga, vacío, error, sin red y datos parciales | Pruebas de punta a punta, una por estado |
 | 4 | Accesibilidad WCAG 2.2 nivel AA | axe sin infracciones; recorrido completo solo con teclado |
@@ -143,71 +143,71 @@ Tamaño: **C** medio día, **M** uno o dos días, **G** tres o cuatro días. Una
 
 ### Fase 1. Cimientos
 
-- [ ] **A1 · M** `compartido/tokens.css` con las tres capas y los dos temas; la Vía A lo consume. *Acepta:* la Vía A se ve igual, con diferencia de captura menor que 0.1 %.
-- [ ] **A2 · G** `compartido/componentes.css` con todos los componentes y estados de 4.2. *Depende:* A1.
-- [ ] **A3 · M** `compartido/catalogo.html`: cada componente, cada estado, en los dos temas, con el código que lo produce. *Depende:* A2. *Acepta:* es la referencia que usan B y las pruebas de C.
-- [ ] **A4 · M** `compartido/componentes.js`: hoja, diálogo, toast, segmento con flechas, barra y pie. *Depende:* A2. *Acepta:* cada uno se maneja completo con teclado.
-- [ ] **A5 · C** `compartido/iconos.svg` y su uso con `<use>`. *Acepta:* no queda un ícono dibujado en línea.
-- [ ] **C1 · M** `verificar.py`: todas las pruebas actuales, más la búsqueda de textos prohibidos y de colores fuera de los tokens. *Acepta:* código 0 en `main`; código 1 con cualquier fallo.
-- [ ] **C2 · C** Integración continua que corre `verificar.py` en cada PR. *Depende:* C1.
-- [ ] **C3 · M** Terceros servidos desde el sitio: MapLibre y las tres fuentes en `compartido/vendor/`, con su archivo de licencias. *Acepta:* cero peticiones a `unpkg.com` y a `fonts.googleapis.com`.
-- [ ] **C4 · C** Registrar en `DECISIONES.md` las decisiones técnicas nuevas: herramientas de prueba solo para desarrollo, terceros servidos localmente y MapLibre en la Vía B.
+- [x] **A1 · M** `compartido/tokens.css` con las tres capas y los dos temas; la Vía A lo consume. *Acepta:* la Vía A se ve igual, con diferencia de captura menor que 0.1 %. *Hecho en PR #9:* el globo se anima y la captura no es repetible, así que se compararon los estilos calculados de 331 elementos a 1366 y 375 px, sin diferencias.
+- [x] **A2 · G** `compartido/componentes.css` con todos los componentes y estados de 4.2. *Depende:* A1.
+- [x] **A3 · M** `compartido/catalogo.html`: cada componente, cada estado, en los dos temas, con el código que lo produce. *Depende:* A2. *Acepta:* es la referencia que usan B y las pruebas de C.
+- [x] **A4 · M** `compartido/componentes.js`: hoja, diálogo, toast, segmento con flechas, barra y pie. *Depende:* A2. *Acepta:* cada uno se maneja completo con teclado.
+- [x] **A5 · C** `compartido/iconos.svg` y su uso con `<use>`. *Acepta:* no queda un ícono dibujado en línea.
+- [x] **C1 · M** `verificar.py`: todas las pruebas actuales, más la búsqueda de textos prohibidos y de colores fuera de los tokens. *Acepta:* código 0 en `main`; código 1 con cualquier fallo. *Hecho por Claude a pedido de Navarrete:* reemplaza el borrador del PR #10. Las excepciones de color y de texto están en una lista dentro del script, cada una con su motivo; `aceptacion.py` sobre `datos/reales/` sale como aviso (D18). Al entrar daba código 1 por tres colores sueltos: dos en `via-a/js/globo.js` (recuadro de la celda) y el `rgb(` de `via-b/zoom-ecostress.js`.
+- [x] **C2 · C** Integración continua que corre `verificar.py` en cada PR. *Depende:* C1. *Hecho:* `.github/workflows/verificar.yml`, en cada PR y en cada push a `main`, con Python 3.12 y Node 20.
+- [x] **C3 · M** Terceros servidos desde el sitio: MapLibre y las tres fuentes en `compartido/vendor/`, con su archivo de licencias. *Acepta:* cero peticiones a `unpkg.com` y a `fonts.googleapis.com`.
+- [x] **C4 · C** Registrar en `DECISIONES.md` las decisiones técnicas nuevas: herramientas de prueba solo para desarrollo, terceros servidos localmente y MapLibre en la Vía B. *Hecho:* D19, D20 y D21.
 
 ### Fase 2. Plataforma
 
-- [ ] **A6 · M** Barra y pie en todas las rutas; portada en `/`. *Depende:* A4.
-- [ ] **A7 · M** `/metodo/` con método, glosario, fuentes y límites; sale de `docs/` sin duplicar. *Depende:* A6.
-- [ ] **A8 · C** `404.html`, ícono del sitio, metadatos para compartir y `manifest.webmanifest`.
-- [ ] **A9 · C** `compartido/mapa-estilo.js`: el estilo del mapa sale de `via-a/js/globo.js` para que la Vía B lo use. *Acepta:* el globo se ve igual.
-- [ ] **C5 · G** Pruebas de punta a punta con Playwright en `pruebas/e2e/`: los flujos de las dos vías en 375, 768 y 1366 px y en tres motores. *Depende:* C4. *Acepta:* corren en la integración continua.
-- [ ] **C6 · M** Capturas de referencia del catálogo; un cambio visual no declarado rompe el PR. *Depende:* A3, C5.
+- [x] **A6 · M** Barra y pie en todas las rutas; portada en `/`. *Depende:* A4. *Nota:* la Vía B pone `<sc-barra raiz="../" actual="via-b">` y `<sc-pie>` en B1, porque `via-b/` es de su carril.
+- [x] **A7 · M** `/metodo/` con método, glosario, fuentes y límites; sale de `docs/` sin duplicar. *Depende:* A6.
+- [x] **A8 · C** `404.html`, ícono del sitio, metadatos para compartir y `manifest.webmanifest`. *Nota:* la Vía B cambia su ícono propio por `compartido/marca/` en B1; la imagen para compartir y el `<base>` de `404.html` necesitan la dirección publicada (C15).
+- [x] **A9 · C** `compartido/mapa-estilo.js`: el estilo del mapa sale de `via-a/js/globo.js` para que la Vía B lo use. *Acepta:* el globo se ve igual.
+- [x] **C5 · G** Pruebas de punta a punta con Playwright en `pruebas/e2e/`: los flujos de las dos vías en 375, 768 y 1366 px y en tres motores. *Depende:* C4. *Evidencia:* 171 pruebas, 19 a cada tamaño y en cada motor, en las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks).
+- [x] **C6 · M** Capturas de referencia del catálogo; un cambio visual no declarado rompe el PR. *Depende:* A3, C5. El PR #43 compara 60 capturas de referencia, una por componente y por tema, en la imagen de Playwright.
 
 ### Fase 3. Pulido de cada vía
 
 Vía A:
 
-- [ ] **A10 · M** La Vía A usa solo componentes `sc-`; se borra lo propio de `via-a/css/estilos.css` que ya vive en compartido. *Depende:* A2.
-- [ ] **A11 · M** Todos los estados: esqueleto del veredicto y de la gráfica, error con botón "Reintentar descarga", sin red con el respaldo anunciado, punto sin datos. *Depende:* A10.
-- [ ] **A12 · G** Gráfica compartida 2: colores por tokens, ancho adaptable, punto enfocable, valor al pasar y "Ver datos en tabla". La firma de `dibujarSerieAnual` no cambia. *Depende:* A1.
-- [ ] **A13 · C** "Usar mi ubicación"; la ubicación no sale del navegador. *Acepta:* probado aceptando y negando el permiso.
-- [ ] **A14 · C** Resultado imprimible en una página.
+- [x] **A10 · M** La Vía A usa solo componentes `sc-`; se borra lo propio de `via-a/css/estilos.css` que ya vive en compartido. *Depende:* A2.
+- [x] **A11 · M** Todos los estados: esqueleto del veredicto y de la gráfica, error con botón "Reintentar descarga", sin red con el respaldo anunciado, punto sin datos. *Depende:* A10.
+- [x] **A12 · G** Gráfica compartida 2: colores por tokens, ancho adaptable, punto enfocable, valor al pasar y "Ver datos en tabla". La firma de `dibujarSerieAnual` no cambia. *Depende:* A1.
+- [x] **A13 · C** "Usar mi ubicación"; la ubicación no sale del navegador. *Acepta:* probado aceptando y negando el permiso.
+- [x] **A14 · C** Resultado imprimible en una página.
 
 Vía B:
 
-- [ ] **B1 · M** La Vía B usa tokens y componentes `sc-`: aviso de datos de prueba, botones con jerarquía, campos, expediente como `sc-hoja`. *Depende:* A2, A4. *Acepta:* `aceptacion.py` pasa y no queda un color suelto.
-- [ ] **B2 · G** Mapa de sectores con MapLibre y el estilo compartido; cada sector lleva color, patrón y etiqueta; foco y selección visibles. *Depende:* A9, C3.
-- [ ] **B3 · M** Tabla de sectores ordenable como alternativa al mapa: nombre, cambio por década, intervalo, p ajustado, población y estado. Abrir una fila abre su expediente. *Depende:* B1.
-- [ ] **B4 · G** Expediente rediseñado: insignia y lectura en lenguaje llano arriba; secciones con ancla; `ciclo-diario.js`, `variantes.js` y `zoom-ecostress.js` con tokens y tabla alternativa. *Depende:* B1, A12.
-- [ ] **B5 · M** Todos los estados: carga, CSV roto con mensaje claro, sector sin cálculo, datos parciales. *Depende:* B1.
-- [ ] **B6 · C** "Usar mi ubicación" abre el sector que contiene el punto o dice que queda fuera. *Depende:* B2.
-- [ ] **B7 · C** Edición de nombres con el patrón de diálogo, validación en línea y "Deshacer". *Depende:* B1.
-- [ ] **B8 · C** Estado en la dirección: sector y variante; el botón Atrás cierra el expediente.
-- [ ] **B9 · C** Ficha del sector imprimible en una página. *Depende:* B4.
+- [x] **B1 · M** La Vía B usa tokens y componentes `sc-`: aviso de datos de prueba, botones con jerarquía, campos, expediente como `sc-hoja`. *Depende:* A2, A4. *Acepta:* `aceptacion.py` pasa y no queda un color suelto. *Hecho por Claude a pedido de Navarrete (PR de B1):* `aceptacion.py` en 7 PASA; en `via-b/` solo quedan la meta `theme-color` y la escala de datos de `compartido/lst-noche.js`. La Vía B tiene ya barra y pie comunes y "Saltar al contenido".
+- [x] **B2 · G** Mapa de sectores con MapLibre y el estilo compartido; cada sector lleva color, patrón y etiqueta; foco y selección visibles. *Depende:* A9, C3. *Avance (Claude, a pedido de Navarrete):* MapLibre con el estilo compartido, selección visible y capa real de MODIS MOD11A2 nocturno desde NASA GIBS ya están; Leaflet se quitó. Falta el patrón y la etiqueta fija por sector. *Hecho por Claude:* cada sector lleva etiqueta fija (nombre y cambio por década), trama por estado (rayas si aumenta, puntos si disminuye, borde punteado sin cálculo) igual en la leyenda, y un anillo oscuro al seleccionarlo o al pasar por su fila de la tabla.
+- [x] **B3 · M** Tabla de sectores ordenable como alternativa al mapa: nombre, cambio por década, intervalo, p ajustado, población y estado. Abrir una fila abre su expediente. *Depende:* B1. *Hecho por Claude:* `sc-tabla--tarjetas` ordenable bajo el mapa; el nombre es un enlace `?sector=` que abre el expediente.
+- [x] **B4 · G** Expediente rediseñado: insignia y lectura en lenguaje llano arriba; secciones con ancla; `ciclo-diario.js`, `variantes.js` y `zoom-ecostress.js` con tokens y tabla alternativa. *Depende:* B1, A12. *Hecho por Claude:* insignia, lectura en lenguaje llano y cifras arriba; índice de secciones con ancla; ciclo diario, variantes y zoom con "Ver datos en tabla" (el zoom, como resumen de la rejilla).
+- [x] **B5 · M** Todos los estados: carga, CSV roto con mensaje claro, sector sin cálculo, datos parciales. *Depende:* B1. *Hecho por Claude:* esqueletos en la tabla y en la lectura de MODIS; CSV roto con aviso de error que nombra el archivo y "Reintentar"; sector sin cálculo con insignia propia; `ciclo_diario.csv` o `nivel.csv` ausentes dan "Datos parciales".
+- [x] **B6 · C** "Usar mi ubicación" abre el sector que contiene el punto o dice que queda fuera. *Depende:* B2. *Hecho por Claude:* redondeo a 0.01° (no 0.1°: los sectores miden 3 km y 0.1° los saltaría); fuera de los sectores dice cuál es el más cercano.
+- [x] **B7 · C** Edición de nombres con el patrón de diálogo, validación en línea y "Deshacer". *Depende:* B1. *Hecho por Claude:* diálogo `sc-dialogo`, error en línea para vacío y repetido, "Deshacer" en un `sc-toast`.
+- [x] **B8 · C** Estado en la dirección: sector y variante; el botón Atrás cierra el expediente. *Hecho por Claude:* `?sector=&variante=&anio=&periodo=`; abrir agrega una entrada al historial y Atrás cierra.
+- [x] **B9 · C** Ficha del sector imprimible en una página. *Depende:* B4. *Hecho por Claude:* botón "Imprimir ficha"; A4 en una página, probado con el PDF de Edge.
 
 ### Fase 4. Calidad
 
-- [ ] **C7 · M** axe en el catálogo y en cada ruta, dentro de las pruebas de punta a punta. *Acepta:* cero infracciones.
-- [ ] **C8 · M** Presupuestos de Lighthouse en la integración continua, con los umbrales de la sección 1.
-- [ ] **C9 · M** Seguridad: política de seguridad de contenido, el script en línea de `via-a/index.html` pasa a un archivo, y se revisan los nueve usos de `innerHTML`; los que reciben texto de la dirección, de un CSV o de un nombre editable pasan a `textContent`. *Acepta:* una prueba inyecta HTML en un nombre de sector y no se ejecuta.
-- [ ] **C10 · M** Sin red: con los dominios externos bloqueados, cada ruta abre, usa los respaldos y lo dice.
-- [ ] **A15 · M** Recorrido manual con teclado y lector de pantalla en las cinco rutas; correcciones. *Depende:* A11, B5.
-- [ ] **A16 · M** `docs/calidad/9241-110.md` y `docs/calidad/25010.md` llenos, con enlace a la evidencia de cada fila. *Depende:* C7, C8.
+- [x] **C7 · M** axe en el catálogo y en cada ruta, dentro de las pruebas de punta a punta. *Evidencia:* 36 escenarios de axe con cero infracciones y 15 recorridos automáticos con el tabulador. El recorrido con lector de pantalla se registra aparte.
+- [x] **C8 · M** Presupuestos de Lighthouse en integración continua. Las cuatro rutas pasan en las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks). Las medianas están en [la auditoría](calidad/condiciones.md). Con el diseño de D29 exigió que la escena 3D se encienda a pedido en pantallas angostas (D31).
+- [x] **C9 · M** Seguridad: política de seguridad de contenido, el script en línea de `via-a/index.html` pasa a un archivo, y se revisan los nueve usos de `innerHTML`; los que reciben texto de la dirección, de un CSV o de un nombre editable pasan a `textContent`. *Acepta:* una prueba inyecta HTML en un nombre de sector y no se ejecuta.
+- [x] **C10 · M** Sin red: con los dominios externos bloqueados, cada ruta abre, usa los respaldos y lo dice.
+- [x] **A15 · M** Recorrido manual con teclado y lector de pantalla en las cinco rutas; correcciones. *Depende:* A11, B5.
+- [x] **A16 · M** `docs/calidad/9241-110.md` y `docs/calidad/25010.md` llenos, con enlace a la evidencia de cada fila. *Depende:* C7, C8. *Nota:* puestos al día el 24 de diciembre de 2026 sobre la interfaz de D29, con lo medido en C5, C7 y C8.
 - [ ] **B10 · M** Revisión de la Vía B en celular real: hoja inferior, alcance del pulgar, objetivos de 44 px. *Depende:* B4.
 
 ### Fase 5. Datos y publicación
 
-- [ ] **C11 · M** `revisar_poligonos.py`: identificadores, tipos, referencias, área mínima y traslapes.
-- [ ] **C12 · M** `metadatos.json` por conjunto de datos: fuente, producto, fecha ISO 8601, versión y completitud. La barra o el pie lo muestran.
+- [x] **C11 · M** `revisar_poligonos.py`: identificadores, tipos, referencias, área mínima y traslapes.
+- [x] **C12 · M** El pie muestra la procedencia, el producto, la fecha, la versión y la regla de completitud de los metadatos disponibles. La Vía A identifica sus copias de respaldo. La Vía B usa los metadatos del conjunto seleccionado.
 - [ ] **C13 · M** Corrida con datos observados y pruebas de aceptación sobre `datos/reales/`. *Depende:* D15 cerrada y la exportación disponible.
-- [ ] **C14 · C** Pendiente mínima detectable por sector en `resumen.json`. *Depende:* C13.
-- [ ] **B11 · C** El aviso de datos de prueba aparece solo con `datos/prueba/`. *Depende:* C13.
+- [x] **C14 · C** Pendiente mínima detectable por sector en `resumen.json`. *Depende:* C13. Calculada sobre el export de GIBS con los polígonos esquemáticos; `procesar.py` la rehace cuando cierre D15.
+- [x] **B11 · C** El aviso de datos de prueba aparece solo con `datos/prueba/`. *Depende:* C13. *Verificado por Claude:* `datosDePrueba` sale de una expresión sobre `RUTA_DATOS`; con `datos/reales/` queda la advertencia de polígonos esquemáticos, no la de prueba.
 - [ ] **C15 · M** Publicación desde `main` con página 404 y caché correcta. *Depende:* C2, A6.
 
 ### Fase 6. Cierre
 
 - [ ] **C16 · C** `CHANGELOG.md` y etiqueta `v1.0.0`. *Depende:* todo lo anterior.
-- [ ] **A17 · C** Revisión final de documentación: ningún documento contradice al código.
-- [ ] **A18 · C** Las diez condiciones de la sección 1 marcadas, cada una con su evidencia.
+- [x] **A17 · C** Revisión final de documentación: ningún documento contradice al código.
+- [ ] **A18 · C** Las diez condiciones de la sección 1 marcadas, cada una con su evidencia. *Avance:* revisión hecha en `docs/calidad/condiciones.md` con evidencia por condición. Se marca cuando las diez cumplan.
 
 ## 7. Orden y dependencias
 
@@ -226,10 +226,20 @@ flowchart LR
     C5 --> C6
     B4 --> A15[A15 teclado y lector]
     C7 --> A16[A16 evidencia ISO]
+    C8[C8 Lighthouse] --> A16
     A16 --> A18[A18 cierre]
+    D15[D15 geometrías definitivas] --> C13[C13 aceptación observada]
+    C13 --> A18
+    C15[C15 publicación] --> C16[C16 versión]
+    C16 --> A18
 ```
 
-Camino crítico: A1, A2, B1, B4, A15, A16, A18. Mientras A hace los cimientos, C avanza con C1 a C4 y B con B8, que no depende de nadie.
+Al 24 de diciembre de 2026, dos frentes pueden avanzar en paralelo para cerrar A18:
+
+- **Calidad.** El [PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43) integra C5–C8 sobre el diseño de D29 y pasa la [matriz de navegadores, el catálogo, axe y Lighthouse](https://github.com/elproshaitron-stack/SunCity/pull/43/checks). Falta registrar el recorrido con lector de pantalla y la revisión en celular real (B10).
+- **Datos.** Los sectores (D22) y los productos MODIS originales (D25) ya están en `via-b/datos/reales/`. Navarrete y Mario aprueban o cambian D26 y D27, y Navarrete, D22. C13 termina cuando llegan Yale y ECOSTRESS, pasa la aceptación observada y quedan registradas la procedencia, la completitud y la revisión del procesamiento.
+
+Antes de ampliar a otra ciudad, se propone que otra persona reconstruya los resultados de Hermosillo a partir de insumos versionados y compare la pendiente, el intervalo y el estado de cada sector. La siguiente ciudad sería un piloto de portabilidad con cobertura y referencias desérticas revisadas localmente.
 
 Carga por persona: A 18 tareas, B 11, C 16. Si A se atrasa, A5, A8 y A14 pueden pasar a C sin tocar el camino crítico.
 
@@ -238,7 +248,7 @@ Carga por persona: A 18 tareas, B 11, C 16. Si A se atrasa, A5, A8 y A14 pueden 
 | Riesgo | Respuesta |
 |---|---|
 | Los componentes llegan tarde y B se queda esperando | A entrega A2 por partes: primero botón, campo, aviso e insignia, que es lo que pide B1 |
-| El cambio de mapa en la Vía B rompe algo que ya funciona | B2 va detrás de una opción en `config.js` hasta que pasen las pruebas; después se borra Leaflet |
+| El cambio de mapa en la Vía B rompe algo que ya funciona | Ya ocurrió el cambio (PR #20): Leaflet salió y `aceptacion.py` sigue en 7 PASA. El enlace `?sector=` se rompió y se arregló en el PR #23 |
 | Las pruebas de punta a punta fallan por el mapa | Las pruebas sirven mosaicos locales de `pruebas/e2e/`, no de internet |
 | Servir las fuentes y el mapa desde el sitio lo hace pesado | Fuentes en WOFF2 solo con los pesos usados; el mapa se carga después del primer dibujo |
-| Los datos observados no llegan | La 1.0 se publica con el aviso de datos de prueba visible y la condición 10 abierta; el resto del plan no depende de ella |
+| Los datos observados no llegan | La condición 10 permanece abierta y se pospone la etiqueta 1.0. El equipo puede seguir evaluando la versión 0.9 con sus límites a la vista: faltan Yale y ECOSTRESS, y D22, D26 y D27 esperan aprobación |

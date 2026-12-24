@@ -1,0 +1,258 @@
+{
+ "reparadas": [],
+ "avisos": [],
+ "topologia_agebs": {
+  "traslape_entre_agebs_m2": 0.0,
+  "huecos_interiores": 0,
+  "huecos_menores_a_1000_m2": 0,
+  "partes_de_la_mancha": 11
+ },
+ "reasignadas_por_contiguidad": 6,
+ "ajuste_vialidades": {
+  "agebs_movidas": 22,
+  "borde_entre_sectores_km": [
+   77.67,
+   71.72
+  ],
+  "borde_fuera_de_vialidad_km": [
+   52.7,
+   36.88
+  ]
+ },
+ "fusiones_por_tamano": [
+  {
+   "region": "E",
+   "area_km2": 0.24,
+   "se_une_a": "C"
+  }
+ ],
+ "topologia_sectores": {
+  "validos": true,
+  "traslapes_m2_mayores_a_1": [],
+  "diferencia_con_la_mancha_m2": 0.0,
+  "coverage_is_valid": true
+ },
+ "topologia_simplificada": {
+  "tolerancia_m": 12,
+  "validos": true,
+  "coverage_is_valid": true,
+  "vertices": [
+   6572,
+   2732
+  ]
+ },
+ "ciudad": "Hermosillo",
+ "generado": "2026-12-11",
+ "parametros": {
+  "ciudad": "Hermosillo",
+  "clave": "hermosillo",
+  "prefijo_id": "HMO",
+  "inegi": {
+   "entidad": "26",
+   "municipio": "030",
+   "localidad": "0001"
+  },
+  "epsg_proyectado": 32612,
+  "centro": {
+   "lon": -110.9559,
+   "lat": 29.0729,
+   "fuente": "Centro de la ciudad que ya usa el proyecto para nombrar sectores (via-b/datos/reales/nombres.json), junto a la Plaza Zaragoza"
+  },
+  "radio_centro_km": 2.5,
+  "caja_osm": [
+   28.95,
+   -111.12,
+   29.22,
+   -110.86
+  ],
+  "rio": {
+   "nombres": [
+    "Río Sonora",
+    "Rio Sonora"
+   ],
+   "nota": "Cauce del Río Sonora: separa la ciudad de norte a sur justo al sur del centro"
+  },
+  "vialidades_estructurantes": [
+   "motorway",
+   "trunk",
+   "primary"
+  ],
+  "tolerancia_vialidad_m": 40,
+  "tolerancia_rumbo_grados": 12,
+  "regiones_permitidas": {
+   "norte_del_rio": [
+    "NO",
+    "N",
+    "NE",
+    "E",
+    "O"
+   ],
+   "sur_del_rio": [
+    "SO",
+    "S",
+    "SE"
+   ]
+  },
+  "area_min_km2": 9.0,
+  "celdas_min": 9,
+  "simplificacion_m": 12,
+  "referencias": "via-b/datos/sectorizacion/hermosillo/referencias.geojson",
+  "modis": {
+   "tile_h": 8,
+   "tile_v": 6,
+   "ventana_1km": [
+    40,
+    220,
+    250,
+    480
+   ],
+   "nota": "Filas y columnas [inicio, fin) del tile h08v06 a 1 km que cubren la mancha y 35 km alrededor (D25, D27); a 250 m se multiplican por 4"
+  },
+  "referencias_objetivas": {
+   "decision": "D27 (congelada el 11 dic 2026 antes de recalcular; pendiente de aprobación)",
+   "distancia_km": [
+    5,
+    35
+   ],
+   "distancia_min_agebs_municipio_km": 2,
+   "clases_igbp": [
+    7,
+    10,
+    16
+   ],
+   "clases_agricolas": [
+    12,
+    14
+   ],
+   "radio_agricola_pixeles": 2,
+   "anios": [
+    2001,
+    2019
+   ],
+   "ndvi_max": 0.2,
+   "ndvi_pendiente_max_decada": 0.02,
+   "elevacion_tolerancia_m": 100,
+   "anios_lst_min": 17,
+   "obs_min_pixel": 3,
+   "pixeles_min_bloque": 9,
+   "vecindad": 4,
+   "bootstrap": {
+    "replicas": 4000,
+    "bloque_anios": 3,
+    "semilla": 2026
+   }
+  }
+ },
+ "territorio": {
+  "municipio_km2": 16936.1,
+  "mancha_urbana_km2": 205.02,
+  "agebs": 585,
+  "poblacion_2020_mancha": 855503,
+  "nota": "La mancha urbana es la unión de las AGEB urbanas de la localidad 0001. No es el municipio ni el centro de población del programa de desarrollo urbano"
+ },
+ "celda_modis_km2": 1.1385,
+ "sectores": [
+  {
+   "id": "HMO-C",
+   "nombre": "Centro",
+   "agebs": 27,
+   "area_km2": 14.95,
+   "celdas_modis_equivalentes": 13.1,
+   "poblacion_2020": 48175,
+   "agebs_sin_poblacion": 0,
+   "partes": 1,
+   "colonias_osm": 0
+  },
+  {
+   "id": "HMO-N",
+   "nombre": "Norte",
+   "agebs": 95,
+   "area_km2": 27.05,
+   "celdas_modis_equivalentes": 23.8,
+   "poblacion_2020": 162684,
+   "agebs_sin_poblacion": 1,
+   "partes": 2,
+   "colonias_osm": 14
+  },
+  {
+   "id": "HMO-NE",
+   "nombre": "Noreste",
+   "agebs": 25,
+   "area_km2": 15.39,
+   "celdas_modis_equivalentes": 13.5,
+   "poblacion_2020": 18901,
+   "agebs_sin_poblacion": 0,
+   "partes": 2,
+   "colonias_osm": 6
+  },
+  {
+   "id": "HMO-SE",
+   "nombre": "Sureste",
+   "agebs": 24,
+   "area_km2": 22.6,
+   "celdas_modis_equivalentes": 19.8,
+   "poblacion_2020": 18054,
+   "agebs_sin_poblacion": 0,
+   "partes": 1,
+   "colonias_osm": 0
+  },
+  {
+   "id": "HMO-S",
+   "nombre": "Sur",
+   "agebs": 81,
+   "area_km2": 25.79,
+   "celdas_modis_equivalentes": 22.7,
+   "poblacion_2020": 138230,
+   "agebs_sin_poblacion": 2,
+   "partes": 3,
+   "colonias_osm": 13
+  },
+  {
+   "id": "HMO-SO",
+   "nombre": "Suroeste",
+   "agebs": 111,
+   "area_km2": 23.02,
+   "celdas_modis_equivalentes": 20.2,
+   "poblacion_2020": 102074,
+   "agebs_sin_poblacion": 0,
+   "partes": 2,
+   "colonias_osm": 10
+  },
+  {
+   "id": "HMO-O",
+   "nombre": "Oeste",
+   "agebs": 39,
+   "area_km2": 24.04,
+   "celdas_modis_equivalentes": 21.1,
+   "poblacion_2020": 54260,
+   "agebs_sin_poblacion": 3,
+   "partes": 4,
+   "colonias_osm": 6
+  },
+  {
+   "id": "HMO-NO",
+   "nombre": "Noroeste",
+   "agebs": 183,
+   "area_km2": 52.19,
+   "celdas_modis_equivalentes": 45.8,
+   "poblacion_2020": 313125,
+   "agebs_sin_poblacion": 5,
+   "partes": 3,
+   "colonias_osm": 20
+  }
+ ],
+ "regiones_evaluadas": [
+  "C",
+  "N",
+  "NE",
+  "E",
+  "SE",
+  "S",
+  "SO",
+  "O",
+  "NO"
+ ],
+ "regiones_ausentes": [
+  "Este"
+ ]
+}

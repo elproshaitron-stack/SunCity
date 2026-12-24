@@ -1,0 +1,1693 @@
+{
+ "base": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  }
+ },
+ "radio_1.5": {
+  "n_sectores": 7,
+  "ids": [
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 1.0,
+  "pend_min": 0.253,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-N": {
+    "area": 27.38,
+    "pend": 0.315,
+    "ic": [
+     0.106,
+     0.703
+    ],
+    "q": 0.0181,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 20.38,
+    "pend": 0.375,
+    "ic": [
+     0.094,
+     0.611
+    ],
+    "q": 0.0271,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 29.62,
+    "pend": 0.253,
+    "ic": [
+     0.001,
+     0.451
+    ],
+    "q": 0.0412,
+    "sig": true
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0412,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 25.16,
+    "pend": 0.623,
+    "ic": [
+     0.422,
+     0.886
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 53.68,
+    "pend": 0.505,
+    "ic": [
+     0.266,
+     0.732
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.046,
+   "pob_cambia_estado": 0.021,
+   "cambio_pend_medio_ponderado_pob": 0.014,
+   "cambio_pend_max": 0.286
+  }
+ },
+ "radio_2.0": {
+  "n_sectores": 7,
+  "ids": [
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 6,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-N": {
+    "area": 27.38,
+    "pend": 0.315,
+    "ic": [
+     0.106,
+     0.703
+    ],
+    "q": 0.0145,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 30.01,
+    "pend": 0.417,
+    "ic": [
+     0.113,
+     0.59
+    ],
+    "q": 0.0145,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0481,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.046,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.005,
+   "cambio_pend_max": 0.079
+  }
+ },
+ "radio_3.0": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 17.96,
+    "pend": 0.329,
+    "ic": [
+     0.03,
+     0.645
+    ],
+    "q": 0.0381,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 25.5,
+    "pend": 0.326,
+    "ic": [
+     0.093,
+     0.76
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.031,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 23.82,
+    "pend": 0.597,
+    "ic": [
+     0.432,
+     0.874
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 50.94,
+    "pend": 0.54,
+    "ic": [
+     0.244,
+     0.753
+    ],
+    "q": 0.0003,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.012,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.011,
+   "cambio_pend_max": 0.271
+  }
+ },
+ "radio_3.5": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 26.75,
+    "pend": 0.339,
+    "ic": [
+     0.093,
+     0.625
+    ],
+    "q": 0.0378,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 22.76,
+    "pend": 0.366,
+    "ic": [
+     0.105,
+     0.798
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 11.86,
+    "pend": 0.36,
+    "ic": [
+     0.01,
+     0.682
+    ],
+    "q": 0.0459,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 22.16,
+    "pend": 0.598,
+    "ic": [
+     0.43,
+     0.86
+    ],
+    "q": 0.0001,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 50.08,
+    "pend": 0.536,
+    "ic": [
+     0.272,
+     0.772
+    ],
+    "q": 0.0003,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.046,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.021,
+   "cambio_pend_max": 0.261
+  }
+ },
+ "radio_4.0": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 29.9,
+    "pend": 0.372,
+    "ic": [
+     0.148,
+     0.655
+    ],
+    "q": 0.0081,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 22.76,
+    "pend": 0.366,
+    "ic": [
+     0.105,
+     0.798
+    ],
+    "q": 0.0132,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 11.86,
+    "pend": 0.36,
+    "ic": [
+     0.01,
+     0.682
+    ],
+    "q": 0.0459,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 19.33,
+    "pend": 0.583,
+    "ic": [
+     0.38,
+     0.885
+    ],
+    "q": 0.0001,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 49.77,
+    "pend": 0.536,
+    "ic": [
+     0.274,
+     0.78
+    ],
+    "q": 0.0003,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.051,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.024,
+   "cambio_pend_max": 0.228
+  }
+ },
+ "areamin_5": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.0,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.0,
+   "cambio_pend_max": 0.0
+  }
+ },
+ "areamin_15": {
+  "n_sectores": 7,
+  "ids": [
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 6,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0116,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 30.34,
+    "pend": 0.412,
+    "ic": [
+     0.112,
+     0.603
+    ],
+    "q": 0.0116,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0481,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.046,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.005,
+   "cambio_pend_max": 0.074
+  }
+ },
+ "areamin_25": {
+  "n_sectores": 4,
+  "ids": [
+   "HMO-N",
+   "HMO-NE",
+   "HMO-S",
+   "HMO-NO"
+  ],
+  "significativos": 4,
+  "pob_en_sector_significativo": 1.0,
+  "pend_min": 0.316,
+  "pend_max": 0.557,
+  "detalle": {
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0083,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 30.34,
+    "pend": 0.412,
+    "ic": [
+     0.112,
+     0.603
+    ],
+    "q": 0.0083,
+    "sig": true
+   },
+   "HMO-S": {
+    "area": 71.41,
+    "pend": 0.413,
+    "ic": [
+     0.149,
+     0.628
+    ],
+    "q": 0.0049,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 76.23,
+    "pend": 0.557,
+    "ic": [
+     0.349,
+     0.805
+    ],
+    "q": 0.0006,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.344,
+   "pob_cambia_estado": 0.021,
+   "cambio_pend_medio_ponderado_pob": 0.063,
+   "cambio_pend_max": 0.264
+  }
+ },
+ "rumbo_0": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 6,
+  "pob_en_sector_significativo": 0.824,
+  "pend_min": 0.239,
+  "pend_max": 0.675,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 25.7,
+    "pend": 0.306,
+    "ic": [
+     0.083,
+     0.739
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 14.99,
+    "pend": 0.387,
+    "ic": [
+     0.084,
+     0.62
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 23.8,
+    "pend": 0.239,
+    "ic": [
+     -0.05,
+     0.425
+    ],
+    "q": 0.1082,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 22.8,
+    "pend": 0.334,
+    "ic": [
+     -0.029,
+     0.579
+    ],
+    "q": 0.0915,
+    "sig": false
+   },
+   "HMO-SO": {
+    "area": 24.8,
+    "pend": 0.675,
+    "ic": [
+     0.466,
+     0.887
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 26.4,
+    "pend": 0.635,
+    "ic": [
+     0.441,
+     0.902
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 51.58,
+    "pend": 0.51,
+    "ic": [
+     0.236,
+     0.726
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.027,
+   "pob_cambia_estado": 0.155,
+   "cambio_pend_medio_ponderado_pob": 0.022,
+   "cambio_pend_max": 0.307
+  }
+ },
+ "rumbo_6": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 6,
+  "pob_en_sector_significativo": 0.829,
+  "pend_min": 0.23,
+  "pend_max": 0.672,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.93,
+    "pend": 0.23,
+    "ic": [
+     -0.06,
+     0.435
+    ],
+    "q": 0.1066,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 22.72,
+    "pend": 0.33,
+    "ic": [
+     -0.032,
+     0.584
+    ],
+    "q": 0.1082,
+    "sig": false
+   },
+   "HMO-SO": {
+    "area": 25.76,
+    "pend": 0.672,
+    "ic": [
+     0.444,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.009,
+   "pob_cambia_estado": 0.15,
+   "cambio_pend_medio_ponderado_pob": 0.01,
+   "cambio_pend_max": 0.304
+  }
+ },
+ "rumbo_22": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.975,
+  "pend_min": 0.242,
+  "pend_max": 0.689,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 23.3,
+    "pend": 0.242,
+    "ic": [
+     -0.062,
+     0.426
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 26.72,
+    "pend": 0.365,
+    "ic": [
+     0.014,
+     0.62
+    ],
+    "q": 0.0393,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 21.38,
+    "pend": 0.689,
+    "ic": [
+     0.524,
+     0.906
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.005,
+   "pob_cambia_estado": 0.003,
+   "cambio_pend_medio_ponderado_pob": 0.005,
+   "cambio_pend_max": 0.312
+  }
+ },
+ "vial_20": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.0,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.0,
+   "cambio_pend_max": 0.0
+  }
+ },
+ "vial_80": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.0,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.0,
+   "cambio_pend_max": 0.0
+  }
+ },
+ "vial_150": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 7,
+  "pob_en_sector_significativo": 0.979,
+  "pend_min": 0.231,
+  "pend_max": 0.677,
+  "detalle": {
+   "HMO-C": {
+    "area": 14.95,
+    "pend": 0.337,
+    "ic": [
+     0.049,
+     0.658
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 27.05,
+    "pend": 0.316,
+    "ic": [
+     0.104,
+     0.71
+    ],
+    "q": 0.0165,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 15.39,
+    "pend": 0.397,
+    "ic": [
+     0.093,
+     0.619
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 22.6,
+    "pend": 0.231,
+    "ic": [
+     -0.06,
+     0.432
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 25.79,
+    "pend": 0.367,
+    "ic": [
+     0.001,
+     0.609
+    ],
+    "q": 0.0471,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 23.02,
+    "pend": 0.677,
+    "ic": [
+     0.497,
+     0.895
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 24.04,
+    "pend": 0.6,
+    "ic": [
+     0.423,
+     0.877
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 52.19,
+    "pend": 0.521,
+    "ic": [
+     0.244,
+     0.778
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.0,
+   "pob_cambia_estado": 0.0,
+   "cambio_pend_medio_ponderado_pob": 0.0,
+   "cambio_pend_max": 0.0
+  }
+ },
+ "combo_r2_a5_t0": {
+  "n_sectores": 8,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-NE",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 6,
+  "pob_en_sector_significativo": 0.824,
+  "pend_min": 0.239,
+  "pend_max": 0.675,
+  "detalle": {
+   "HMO-C": {
+    "area": 10.39,
+    "pend": 0.33,
+    "ic": [
+     0.076,
+     0.703
+    ],
+    "q": 0.0259,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 26.64,
+    "pend": 0.303,
+    "ic": [
+     0.052,
+     0.732
+    ],
+    "q": 0.0253,
+    "sig": true
+   },
+   "HMO-NE": {
+    "area": 18.61,
+    "pend": 0.349,
+    "ic": [
+     0.121,
+     0.613
+    ],
+    "q": 0.0253,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 23.8,
+    "pend": 0.239,
+    "ic": [
+     -0.05,
+     0.425
+    ],
+    "q": 0.1082,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 22.8,
+    "pend": 0.334,
+    "ic": [
+     -0.029,
+     0.579
+    ],
+    "q": 0.0915,
+    "sig": false
+   },
+   "HMO-SO": {
+    "area": 24.8,
+    "pend": 0.675,
+    "ic": [
+     0.466,
+     0.887
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 26.4,
+    "pend": 0.635,
+    "ic": [
+     0.441,
+     0.902
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 51.58,
+    "pend": 0.51,
+    "ic": [
+     0.236,
+     0.726
+    ],
+    "q": 0.0004,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.041,
+   "pob_cambia_estado": 0.155,
+   "cambio_pend_medio_ponderado_pob": 0.024,
+   "cambio_pend_max": 0.307
+  }
+ },
+ "combo_r3_a15_t22": {
+  "n_sectores": 7,
+  "ids": [
+   "HMO-C",
+   "HMO-N",
+   "HMO-SE",
+   "HMO-S",
+   "HMO-SO",
+   "HMO-O",
+   "HMO-NO"
+  ],
+  "significativos": 6,
+  "pob_en_sector_significativo": 0.975,
+  "pend_min": 0.242,
+  "pend_max": 0.689,
+  "detalle": {
+   "HMO-C": {
+    "area": 33.35,
+    "pend": 0.377,
+    "ic": [
+     0.127,
+     0.61
+    ],
+    "q": 0.0116,
+    "sig": true
+   },
+   "HMO-N": {
+    "area": 25.5,
+    "pend": 0.326,
+    "ic": [
+     0.093,
+     0.76
+    ],
+    "q": 0.0116,
+    "sig": true
+   },
+   "HMO-SE": {
+    "area": 23.3,
+    "pend": 0.242,
+    "ic": [
+     -0.062,
+     0.426
+    ],
+    "q": 0.0933,
+    "sig": false
+   },
+   "HMO-S": {
+    "area": 26.72,
+    "pend": 0.365,
+    "ic": [
+     0.014,
+     0.62
+    ],
+    "q": 0.0402,
+    "sig": true
+   },
+   "HMO-SO": {
+    "area": 21.38,
+    "pend": 0.689,
+    "ic": [
+     0.524,
+     0.906
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-O": {
+    "area": 23.82,
+    "pend": 0.597,
+    "ic": [
+     0.432,
+     0.874
+    ],
+    "q": 0.0,
+    "sig": true
+   },
+   "HMO-NO": {
+    "area": 50.94,
+    "pend": 0.54,
+    "ic": [
+     0.244,
+     0.753
+    ],
+    "q": 0.0003,
+    "sig": true
+   }
+  },
+  "vs_base": {
+   "agebs_cambian_sector": 0.06,
+   "pob_cambia_estado": 0.003,
+   "cambio_pend_medio_ponderado_pob": 0.018,
+   "cambio_pend_max": 0.312
+  }
+ }
+}

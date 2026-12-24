@@ -1,0 +1,20 @@
+{
+  "portada": {
+    "via-a/datos/ciudades.json": "17e6b1cfbd4d0bdf01d9c40ab256a8bad83f3f040eaa672eaa5335860a0df6c0",
+    "via-a/datos/norte.json": "e91cebbec60cd4e80e997a1997694b5fd1141b812b7ba284a2ca9c4944a652f9",
+    "via-a/datos/siluetas.geojson": "a9e72e1e64cf8c950e44345d3b98c6a91569d95decc917c4b6556f44378cc818",
+    "via-b/datos/reales/nombres.json": "a33b7434d9d66f5a962fef7c44d0ddda18fe4833dffc02ed5ffa670ae8933494",
+    "via-b/datos/reales/resultados.csv": "278c608b15e42c55bf7e69d0428e1856918e0c3aeb8f66ff93fb7274c44264f9",
+    "via-b/datos/reales/sectores.geojson": "6f67074847c768562a81c4027d01faaadc60c29699513c5c593e45e673bc51f2"
+  },
+  "via-a": {
+    "via-a/datos/ciudades.json": "17e6b1cfbd4d0bdf01d9c40ab256a8bad83f3f040eaa672eaa5335860a0df6c0",
+    "via-a/datos/norte.json": "e91cebbec60cd4e80e997a1997694b5fd1141b812b7ba284a2ca9c4944a652f9",
+    "via-a/datos/siluetas.geojson": "a9e72e1e64cf8c950e44345d3b98c6a91569d95decc917c4b6556f44378cc818"
+  },
+  "via-b": {
+    "via-b/datos/reales/nombres.json": "a33b7434d9d66f5a962fef7c44d0ddda18fe4833dffc02ed5ffa670ae8933494",
+    "via-b/datos/reales/resultados.csv": "278c608b15e42c55bf7e69d0428e1856918e0c3aeb8f66ff93fb7274c44264f9",
+    "via-b/datos/reales/sectores.geojson": "6f67074847c768562a81c4027d01faaadc60c29699513c5c593e45e673bc51f2"
+  }
+}

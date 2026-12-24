@@ -17,6 +17,7 @@ Cada fila dice qué se comprobó el 14 de noviembre de 2026 contra la documentac
 | Vía A y respaldo de aire | NASA POWER, API mensual: `/api/temporal/monthly/point` | Meteorología MERRA-2 desde 1981; hasta 20 parámetros por punto; JSON o CSV; sin autenticación | Verificado con llamada real desde el navegador (14 nov) |
 | Estación de aire | Hermosillo, WMO 76160, en SMN o en Climate Data Online | Por confirmar | Un listado muestra los dos registros de Hermosillo terminando en octubre de 2013 |
 | Población | GPW v4.11 | 1 km | Sin verificar |
+| Mapa de la Vía B | NASA GIBS, capa `MODIS_Terra_L3_Land_Surface_Temp_8Day_Night` (MOD11A2 v6.1) y paleta `MODIS_Land_Surface_Temp.xml` | 8 días, nivel 7 (unos 1.1 km en Hermosillo) | Verificado en el navegador (15 nov): sin clave, con CORS, 252 colores de 0.6 K cada uno |
 
 ## 4.2 NASA POWER (Vía A)
 
@@ -54,6 +55,14 @@ Qué significa cada valor mensual:
 Ejemplo, Hermosillo 1981: `T2M_MIN` de enero = 6.22 °C con `T2M` de enero = 16.94 °C; `T2M_MIN` anual = 3.81 °C, igual al de febrero, el mes más frío.
 
 Desde el workspace de Claude la API no es accesible (red restringida); desde un navegador normal sí.
+
+## Origen de los datos de la Vía B (D18, D25)
+
+Las series y las tendencias salen de los productos MODIS v061 originales, MOD11A2 y MOD21A2 de Terra y MYD11A2 y MYD21A2 de Aqua, leídos de Microsoft Planetary Computer con `via-b/procesamiento/exportar_pc.py`, con el filtro de calidad por bits que se describe abajo (D25). Los sectores son analíticos (D22) y las referencias de desierto siguen criterios fijos que esperan aprobación (D27). Consulta los [metadatos y la completitud](../via-b/datos/reales/metadatos.json) y el [origen de la exportación](../via-b/datos/reales/export/origen.json).
+
+NASA GIBS (D18) fue la primera fuente: mosaicos de MOD11 decodificados con su paleta, en pasos de 0.6 K, sin bits de calidad y sin MOD21. Hoy solo da la temperatura de "Una semana", en la escena y en el expediente: sirve para mirar y no entra en las tendencias.
+
+POWER aporta series a escala de celda regional. MOD11A2 v6.1 aporta compuestos de ocho días a 1 km. El producto ECOSTRESS L2T de 70 m aporta observaciones instantáneas para el acercamiento, pendiente para Hermosillo en el conjunto vigente. [NASA POWER](https://power.larc.nasa.gov/docs/faqs/data/) · [NASA MOD11A2](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/MOD11A2) · [NASA/JPL ECOSTRESS](https://ecostress.jpl.nasa.gov/data/atbds-summary-table)
 
 ## 4.3 Filtro de calidad de MOD11A2
 
@@ -101,7 +110,19 @@ El periodo 2001-2019 queda limpio en ambos extremos, salvo el cruce a las 10:45 
 
 El producto de Yale se construyó con los mismos productos MODIS de 8 días de Terra y Aqua. Coteja el método, no el instrumento, y así se dice. Su banda `Daytime` sirve además como segundo cotejo del oasis: el signo de su valor diurno para Hermosillo se pone junto a las barras de 10:30 y 13:30.
 
-## 4.7 Fuentes
+## 4.7 Metadatos y revisión de cada conjunto
+
+Cada carpeta de datos lleva un `metadatos.json` con el mismo esquema: `fuente`, `productos`, `version`, `fechas` (ISO 8601) y `completitud`, que cuenta años y polígono-años válidos y descartados, con el motivo de cada descarte (`sin_dato`, `cobertura_menor_al_minimo` u `observaciones_insuficientes`, según D03).
+
+| Carpeta | Quién lo escribe | Qué dice |
+|---|---|---|
+| `via-b/datos/reales/` | `procesar.py`, en cada corrida | Fuente del export (GIBS por `export/origen.json`, o Earth Engine), productos MOD11 o MOD21 que llegaron y los que faltan, años completos, descartes por producto y años válidos por sector |
+| `via-b/datos/prueba/` | `via-b/procesamiento/metadatos.py` | Que los datos son inventados, la semilla y los polígonos esquemáticos |
+| `via-a/datos/` | `via-b/procesamiento/metadatos.py` | Versión de la API de POWER, punto, periodo y meses con valor de relleno por parámetro. El JSON de POWER no trae fecha de descarga: se toma la del último commit |
+
+Antes de procesar polígonos nuevos (D15) se corre `via-b/procesamiento/revisar_poligonos.py`: identificadores, tipos, `RA` y `RB`, geometría válida, 9 km² por sector y traslapes. `resumen.json` trae además, por sector, el ruido de la serie y la pendiente mínima detectable (sección 5.6 de [05-MODELOS.md](05-MODELOS.md)).
+
+## 4.8 Fuentes
 
 - NASA POWER, API mensual y resumen de servicios
 - Earth Engine: MOD11A2 v6.1

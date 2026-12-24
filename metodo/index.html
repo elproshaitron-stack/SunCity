@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SunCity · Método, glosario y fuentes</title>
+  <meta name="description" content="Cómo calcula SunCity: datos, Theil-Sen y Mann-Kendall, cómo leer un resultado, glosario, límites y fuentes.">
+  <meta name="theme-color" content="#0b1218">
+  <link rel="icon" href="../compartido/marca/icono-48.png" type="image/png">
+  <link rel="apple-touch-icon" href="../compartido/marca/icono-180.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <!-- Para compartir. La imagen debe ser una dirección completa en el sitio publicado (tarea C15). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SunCity">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="SunCity · Método, glosario y fuentes">
+  <meta property="og:description" content="Cómo calcula SunCity: datos, Theil-Sen y Mann-Kendall, cómo leer un resultado, glosario, límites y fuentes.">
+  <meta property="og:image" content="../compartido/marca/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de SunCity: un marcador de mapa con el sol, un saguaro y una ciudad al atardecer.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../docs/METODO.md" as="fetch" crossorigin>
+  <link rel="preload" href="../compartido/vendor/fuentes/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../compartido/vendor/fuentes/fuentes.css">
+  <link rel="stylesheet" href="../compartido/tokens.css">
+  <link rel="stylesheet" href="../compartido/componentes.css">
+  <link rel="stylesheet" href="../compartido/termico.css">
+  <script src="../compartido/componentes.js" defer></script>
+  <style>
+    .metodo { display: grid; grid-template-columns: 15rem minmax(0, 46rem); gap: clamp(var(--e-6), 6vw, 104px); width: min(76rem, 100% - 2 * clamp(var(--e-4), 5vw, 80px)); margin: 0 auto; padding: 150px 0 var(--e-8); }
+    .indice-doc { position: sticky; top: var(--e-6); align-self: start; font-size: var(--t-sm); }
+    .indice-doc p { margin: 0 0 var(--e-2); padding-left: var(--e-3); color: var(--texto-2); }
+    .indice-doc ol { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; }
+    .indice-doc a { display: flex; align-items: center; min-height: 36px; padding: var(--e-1) var(--e-3); border-radius: var(--r-pieza); color: var(--texto-2); line-height: 1.3; text-decoration: none; }
+    .indice-doc a:hover { background: var(--superficie-2); color: var(--texto); }
+    .indice-doc a[aria-current="true"] { background: var(--superficie-2); color: var(--texto); box-shadow: inset 0 0 0 1px var(--linea); }
+    .indice-doc a:focus-visible { outline-offset: -2px; border-radius: var(--r-pieza); }
+
+    /* Texto largo: anchos de lectura y ritmo vertical */
+    .doc { font-size: var(--t-lectura); line-height: 1.6; }
+    .doc h1 { margin: 0 0 var(--e-5) -.03em; font-size: var(--t-doc); line-height: .96; }
+    .doc h2 { margin: clamp(var(--e-7), 6vw, 88px) 0 var(--e-4); font-size: var(--t-doc-seccion); line-height: 1.05; scroll-margin-top: var(--e-6); }
+    .doc h3 { margin: var(--e-6) 0 var(--e-2); font-size: var(--t-xl); font-stretch: 116%; font-weight: 350; letter-spacing: -.015em; scroll-margin-top: var(--e-6); }
+    .doc p, .doc li { max-width: 66ch; color: var(--pizarra-200); text-wrap: pretty; }
+    .doc strong { font-weight: 560; color: var(--texto); }
+    .doc p { margin: 0 0 var(--e-4); }
+    .doc ul, .doc ol { display: grid; gap: var(--e-2); margin: 0 0 var(--e-4); padding-left: var(--e-5); }
+    .doc code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--superficie-2); }
+    .doc .sc-tabla-marco { margin: var(--e-3) 0 var(--e-5); }
+    .doc .sc-tabla { font-size: var(--t-panel); line-height: 1.5; }
+    .doc .sc-tabla :is(td, th) { min-width: 8rem; padding: var(--e-3) var(--e-4) var(--e-3) 0; }
+    .doc .sc-tabla thead th { white-space: normal; vertical-align: bottom; }
+    .doc .sc-tabla tbody th { font-weight: 500; color: var(--texto); }
+    .doc .sc-tabla td { color: var(--pizarra-200); }
+    .doc .sc-tabla tbody tr:hover { background: none; }
+    .doc .entrada { max-width: 34ch; font-size: var(--t-entrada); font-weight: 320; line-height: 1.38; color: var(--texto); }
+    .doc .sc-aviso { margin-top: var(--e-7); border-radius: var(--r-pieza); }
+
+    @media (max-width: 899.98px) {
+      .metodo { grid-template-columns: minmax(0, 1fr); gap: var(--e-6); padding-top: 104px; }
+      .indice-doc { position: static; min-width: 0; }
+      .indice-doc p { display: none; }
+      .indice-doc ol { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+      .indice-doc a { min-height: var(--tactil); white-space: nowrap; }
+      .doc { min-width: 0; overflow-wrap: anywhere; }
+      .doc .sc-tabla th { overflow-wrap: normal; }
+    }
+    /* Aquí las tablas ya son tarjetas (componentes.css) */
+    @media (max-width: 640px) { .doc .sc-tabla :is(td, th) { min-width: 0; padding: var(--e-1) 0; } }
+    @media print {
+      @page { size: A4; margin: 15mm; }
+      .metodo { display: block; width: auto; padding: 0; }
+      .indice-doc, sc-barra, .sc-saltar, sc-pie { display: none !important; }
+      .doc { font-size: var(--t-papel-doc); }
+      .doc h1 { font-size: var(--t-papel-grande); } .doc h2 { margin-top: 20pt; font-size: var(--t-papel-titulo); } .doc h3 { margin-top: 12pt; font-size: var(--t-papel-seccion); }
+      .doc .entrada { max-width: none; font-size: var(--t-papel-seccion); }
+      .doc :is(p, li) { max-width: none; }
+      .doc :is(h1, h2, h3) { break-after: avoid; }
+      .doc :is(tr, li, .sc-aviso) { break-inside: avoid; }
+      .doc .sc-tabla-marco { overflow: visible; }
+      .doc .sc-tabla { font-size: var(--t-papel); }
+      .doc .sc-tabla :is(td, th) { min-width: 6rem; padding: 4pt 10pt 4pt 0; }
+    }
+  </style>
+</head>
+<body class="tema-termico">
+  <sc-barra raiz="../" actual="metodo" contenido="contenido" variante="cristal"><a href="../">SunCity</a></sc-barra>
+
+  <div class="metodo">
+    <nav class="indice-doc" aria-labelledby="indice-t" hidden><p id="indice-t">En esta página</p><ol id="indice"></ol></nav>
+
+    <main id="contenido" class="doc" tabindex="-1" aria-busy="true">
+      <h1>Método</h1>
+      <div id="texto">
+        <span class="sc-esqueleto sc-esqueleto--linea" aria-hidden="true"></span>
+        <span class="sc-esqueleto sc-esqueleto--linea" aria-hidden="true"></span>
+        <span class="sc-esqueleto sc-esqueleto--bloque" aria-hidden="true"></span>
+      </div>
+      <noscript><p>Esta página muestra el archivo <a href="../docs/METODO.md">docs/METODO.md</a>. Sin JavaScript puedes leerlo ahí, como texto.</p></noscript>
+    </main>
+  </div>
+
+  <sc-pie raiz="../"><p>Este texto sale de <a href="../docs/METODO.md">docs/METODO.md</a>, la única fuente del método.</p></sc-pie>
+
+  <script src="metodo.js"></script>
+</body>
+</html>

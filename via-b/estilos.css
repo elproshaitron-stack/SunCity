@@ -1,6 +1,191 @@
-:root{font-family:system-ui,-apple-system,sans-serif;color:#223d35;background:#f3f5ef;font-synthesis:none;--verde:#225d4d}
-*{box-sizing:border-box}body{margin:0;padding-top:34px}button,select{font:inherit}button,select,a{-webkit-tap-highlight-color:transparent}button,select{min-height:44px;border:1px solid #adbdb4;border-radius:7px;background:white;color:#223d35;padding:8px 12px}button{cursor:pointer}:focus-visible{outline:3px solid #b56e22;outline-offset:3px}.banner{position:fixed;top:0;left:0;right:0;z-index:2000;height:34px;display:grid;place-items:center;background:#f4d28c;color:#523b16;font-size:13px;font-weight:750;letter-spacing:.04em}header{padding:18px 20px;border-bottom:1px solid #d6dfd5;display:flex;align-items:center;justify-content:space-between;gap:12px}.marca{font-weight:850;font-size:25px;color:var(--verde);text-decoration:none;letter-spacing:-1px}.marca span{display:block;font-size:11px;font-weight:500;letter-spacing:.06em;margin-top:2px}.fase{font-size:12px;color:#62746b}main{max-width:1600px;margin:auto;padding:24px 16px}.ceja{font-size:10px;font-weight:800;letter-spacing:.16em;color:#62746b;margin:0 0 10px}h1{font-size:clamp(27px,4vw,42px);line-height:1.12;letter-spacing:-.04em;margin:0 0 12px}p{font-size:14px;line-height:1.55;color:#52665c}.introduccion>p:last-child{max-width:660px}.herramientas{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 16px}.herramientas label{font-size:13px;font-weight:700}.herramientas select{flex:1;min-width:170px;max-width:300px}#estado{width:100%;margin:0;font-size:12px}.espacio{display:grid;gap:20px;align-items:start}.mapa-panel{border:1px solid #d4ded4;border-radius:12px;overflow:hidden;background:white}#mapa{height:52dvh;min-height:330px;background:#e5e8dc}.leyenda{display:flex;flex-wrap:wrap;gap:12px;padding:16px;font-size:11px}.leyenda span{display:flex;align-items:center;gap:6px}.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px}.rojo{background:#bd4b3e}.azul{background:#347baf}.gris{background:#8b9697}.referencia{border:2px dashed #7a693c;background:#f4ecd7}.pie-mapa{font-size:11px;margin:0;padding:0 16px 16px}#expediente{position:fixed;z-index:1100;bottom:0;left:0;right:0;background:#fffef9;max-height:72dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;box-shadow:0 -8px 32px #253d3533;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#expediente[hidden]{display:none}.cabecera-panel{display:flex;justify-content:space-between;align-items:start;gap:12px}h2{font-size:23px;margin:0}h3{font-size:15px;margin:0 0 12px}aside section{border-top:1px solid #dce3d9;margin-top:22px;padding-top:22px}.pendiente{padding:20px;border:1px dashed #c3cfc3;border-radius:8px;background:#f6f7f1;color:#607063}.estado-sector{display:inline-block;border-radius:5px;color:white;padding:5px 10px;font-weight:700}.estado-sector.gris{color:#172d28;background:#bdc6c6}dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}dt{color:#52665c}dd{margin:0;font-weight:650}.nota{border-left:3px solid #8b9697;padding-left:12px}#serie-anual p{font-size:12px}.leaflet-tooltip{font-family:inherit}
-@media(min-width:900px){header{padding:20px 32px}.marca span{display:inline;margin-left:18px}main{padding:32px}.espacio:has(#expediente:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(370px,440px)}#mapa{height:65dvh;min-height:470px}#expediente{position:sticky;top:50px;max-height:calc(100dvh - 70px);border-radius:12px;border:1px solid #d4ded4;box-shadow:none;padding:24px}.herramientas{flex-wrap:nowrap}#estado{width:auto;margin-left:auto}}
-.leyenda-calor{display:flex;align-items:center;gap:8px;max-width:420px;font-size:12px;margin-top:8px}.escala-calor{flex:1;height:14px;background:linear-gradient(to right,hsl(48 76% 84%),hsl(6 76% 44%));border:1px solid #9ba89f;border-radius:3px}
-.grupo-nombre{min-width:0;flex:1}.titulo-fila{display:flex;align-items:center;gap:8px;min-width:0}.titulo-fila h2{overflow-wrap:anywhere}.icono{display:grid;place-items:center;min-width:44px;padding:8px}.origen{font-size:11px;margin:6px 0}.grupo-nombre>#restaurar-nombre{min-height:32px;padding:4px 8px;font-size:12px}#form-nombre{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}#form-nombre[hidden]{display:none}#form-nombre label{width:100%;font-size:12px}#form-nombre input{font:inherit;min-width:0;flex:1 1 100%;min-height:44px;border:1px solid #adbdb4;border-radius:7px;padding:8px 10px}#editar-nombre[hidden]{display:none}
-.banner[hidden]{display:none}
+/*
+ * SunCity · Vía B
+ * La maqueta, la consola, la regla y las piezas de vidrio vienen de compartido/termico.css. Aquí queda lo propio de
+ * Hermosillo: las pistas de tiempo, el expediente, el reloj térmico, las variantes y la ficha en papel.
+ */
+
+@media (min-width: 900px) { .sin-mapa #mapa { background: url(datos/escena/cerca-1440.webp) center / cover; } }
+/* Con lo que abre el celular: la escena del cambio por década. En "Una semana", o sin datos, solo el suelo */
+@media (max-width: 899.98px) { #mapa { background-image: url(datos/escena/celular.webp); } }
+@media (min-width: 600px) and (max-width: 899.98px) { #mapa { background-image: url(datos/escena/tableta.webp); } }
+@media (max-width: 899.98px) and (min-aspect-ratio: 3/2) { #mapa { background-image: url(datos/escena/acostado.webp); } }
+.escenario:is([data-otra], .sin-datos) #mapa { background: url(datos/escena/cerca-1440.webp) center / cover; }
+
+/* ── Consola: una semana ───────────────────────────────────────── */
+
+.consola-semana, .consola-tendencia, .lectura-lst { grid-column: 1 / -1; }
+.consola-semana { grid-row: 2; display: grid; grid-template-columns: auto 9.2rem minmax(0, 1.75fr) minmax(170px, 1fr); gap: 0 var(--e-4); align-items: center; }
+.consola-tendencia { grid-row: 2; display: flex; align-items: center; min-height: 66px; max-width: 78ch; color: var(--pizarra-200); }
+.consola-tendencia[hidden] { display: none; }
+
+.reproducir {
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--accion); color: var(--sobre-accion); cursor: pointer; transition: background-color var(--dur) var(--curva), transform var(--dur) var(--curva);
+}
+.reproducir:hover { background: var(--accion-hover); }
+.reproducir:active { transform: scale(.95); }
+.reproducir .sc-icono { fill: currentColor; stroke-width: 1.5; }
+.reproducir[aria-pressed="true"] .sc-icono { stroke-width: 3; }
+.fecha { display: grid; }
+.fecha-anio { font-size: var(--t-titulo-l); font-stretch: 118%; font-weight: 250; line-height: 1; letter-spacing: -.03em; }
+.fecha-periodo { margin-top: 5px; font-size: var(--t-xs); color: var(--texto-2); white-space: nowrap; }
+
+/* Pistas: el dibujo va debajo y el control nativo, transparente, encima. La perilla enmarca lo elegido */
+.pista { --perilla: 28px; position: relative; height: 66px; }
+.pista-dibujo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-size: var(--t-2xs); }
+.pista-control { appearance: none; position: absolute; left: 0; top: 0; width: 100%; height: 49px; margin: 0; background: transparent; cursor: ew-resize; }
+.pista-control::-webkit-slider-runnable-track { height: 49px; background: transparent; }
+.pista-control::-moz-range-track { height: 49px; background: transparent; }
+.pista-control::-webkit-slider-thumb { appearance: none; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: var(--r-celda); background: var(--superficie-2); }
+.pista-control::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: var(--r-celda); background: var(--superficie-2); }
+.pista-control:focus-visible { outline: none; }
+.pista-control:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--foco); outline-offset: 2px; }
+.pista-control:focus-visible::-moz-range-thumb { outline: 2px solid var(--foco); outline-offset: 2px; }
+.pista-meses { position: absolute; inset: 0; }
+.pista-semana { position: absolute; left: calc(var(--perilla) / 2 + var(--t) * (100% - var(--perilla))); top: 16px; width: 2px; height: 17px; margin-left: -1px; border-radius: var(--r-2xs); background: var(--borde); transition: background-color var(--dur) var(--curva); }
+.pista-semana.en-curso { background: var(--luna); }
+.pista-mes { position: absolute; left: -2px; top: 36px; font-size: var(--t-2xs); line-height: 1; color: var(--texto-2); }
+
+@container consola (max-width: 700px) {
+  .consola-semana { grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3) var(--e-3); }
+  .pista { grid-column: 1 / -1; }
+  .pista--semanas { margin-top: calc(-1 * var(--e-2)); }
+}
+
+/* Donde el texto de la portada no cabe (900 a 1180 px), su reserva va junto a los resultados */
+.panel-reserva { display: none; margin-top: var(--e-3); font-size: var(--t-sm); line-height: 1.42; color: var(--pizarra-200); }
+@media (min-width: 900px) and (max-width: 1180px) { .panel-reserva:not([hidden]) { display: block; } }
+
+/* ── Expediente ────────────────────────────────────────────────── */
+
+#expediente { border: 0; }
+#expediente .sc-hoja__cabeza { align-items: flex-start; padding: var(--e-5) var(--e-4) var(--e-3) var(--e-5); border-bottom: 0; }
+#expediente .sc-hoja__titulo { font-size: var(--t-titulo-m); font-weight: 250; line-height: 1.05; letter-spacing: -.035em; overflow-wrap: anywhere; }
+#expediente .sc-hoja__titulo:focus { outline: none; }
+#expediente .sc-hoja__cuerpo { padding-top: 0; scrollbar-width: thin; }
+.grupo-nombre { flex: 1; min-width: 0; }
+.cabeza-acciones { display: flex; margin-top: -5px; }
+
+/* Índice: una cápsula que se queda arriba al bajar por el expediente */
+.indice { position: sticky; top: 0; z-index: 2; margin: var(--e-5) -10px 0; border-radius: var(--r-pill); background: var(--pizarra-800); box-shadow: inset 0 0 0 1px var(--linea), var(--sombra-1); overflow: hidden; }
+.indice ul { display: flex; gap: 0; margin: 0; padding: 4px; list-style: none; overflow-x: auto; scrollbar-width: none; mask: linear-gradient(90deg, transparent, black 14px calc(100% - 40px), transparent); }
+.indice a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--e-3); border-radius: var(--r-pill); color: var(--texto-2); font-size: var(--t-sm); text-decoration: none; white-space: nowrap; }
+.indice a:hover { background: var(--superficie-2); color: var(--texto); }
+.indice a:focus-visible { outline-offset: -2px; border-radius: var(--r-pill); }
+@media (pointer: coarse) { .indice a { min-height: var(--tactil); } }
+
+#expediente .sc-hoja__cuerpo > section:not(.resumen) { margin-top: var(--e-6); scroll-margin-top: 64px; }
+#expediente h3 { margin: 0 0 6px; font-size: var(--t-xl); font-stretch: 116%; font-weight: 350; letter-spacing: -.015em; }
+#expediente h3:focus { outline: none; }
+#expediente h3:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+#expediente section > p:not(.resumen-texto, .cifra-mayor), #expediente section > div > p { margin-bottom: var(--e-3); font-size: var(--t-sm); color: var(--texto-2); text-wrap: pretty; }
+#serie-anual { margin-top: var(--e-4); }
+#expediente #serie-anual > p:first-child { color: var(--texto); }
+#expediente :is(#serie-anual > p, .nota-ciclo) { font-size: var(--t-xs); margin-bottom: var(--e-1); }
+#expediente :is(.sc-tabla-marco, .sc-vacio) { margin-top: var(--e-2); }
+
+/* Reloj térmico */
+.reloj { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
+.reloj text { font-family: var(--f-dato); font-size: var(--t-sm); fill: var(--texto); font-variant-numeric: tabular-nums; }
+.reloj-noche { fill: var(--superficie-2); }
+.reloj-desierto { fill: none; stroke: var(--luna); stroke-width: 1.5; }
+.reloj-dia { fill: var(--graf-dia); }
+.reloj-calor { fill: var(--graf-noche); }
+.reloj-rango { fill-opacity: .34; }
+.reloj .reloj-hora { font-size: var(--t-lectura); font-weight: 500; }
+.reloj :is(.reloj-valor, .reloj-yale) { fill: var(--texto-2); }
+.reloj .reloj-rotulo { font-size: var(--t-rotulo); fill: var(--texto-2); }
+
+/* Variantes */
+.variantes { margin: var(--e-2) -10px 0; }
+.variantes .regla-fila { grid-template-columns: 7.2rem minmax(0, 1fr) 3.7rem; height: 38px; font-size: var(--t-sm); }
+.variantes .regla-escala { margin: 0 calc(3.7rem + var(--e-3) + 10px) 0 calc(7.2rem + var(--e-3) + 10px); }
+#expediente #curva-variantes > .variantes-cuenta { font-size: var(--t-base); color: var(--texto); }
+.campo-variante { margin: var(--e-3) 0 var(--e-2); }
+#expediente section > .variante-lectura { color: var(--texto); }
+
+.leyenda-calor { display: flex; align-items: center; gap: var(--e-2); max-width: 420px; margin: var(--e-2) 0; font-size: var(--t-xs); }
+.escala-calor { flex: 1; height: 8px; border-radius: var(--r-pill); }
+.campo-nombre { margin-top: var(--e-4); }
+
+/* ── Pantallas anchas: el expediente ocupa el lugar de la lista ── */
+
+@media (min-width: 900px) {
+  #expediente {
+    position: absolute; inset: var(--arriba) var(--margen) auto auto; z-index: 5;
+    width: var(--columna); height: calc(100dvh - var(--arriba) - var(--margen)); min-height: calc(620px - var(--arriba) - var(--margen));
+    border-radius: var(--r-panel);
+  }
+  #expediente[open] { animation: panel-entra 420ms var(--curva) both; }
+  /* La espera es solo al ocultarse: al volver, la lista ya puede recibir el foco */
+  .con-expediente .panel-sectores { opacity: 0; visibility: hidden; transition: opacity 260ms var(--curva), visibility 0s 260ms; }
+}
+@keyframes panel-entra { from { opacity: 0; transform: translateX(24px); } }
+
+@media (min-width: 900px) and (max-height: 760px) { .variantes .regla-fila { height: 36px; } }
+@media (max-width: 1180px) { .consola-semana, .consola-tendencia { grid-row: auto; } }
+@media (max-width: 899.98px) {
+  /* Al recorrer semanas, la consola queda pegada a la ciudad: el título cede su lugar */
+  .escenario[data-lente="semana"] .portada { display: none; }
+  #expediente { max-height: 90dvh; border-radius: var(--r-panel) var(--r-panel) 0 0; }
+  #expediente .sc-hoja__cabeza { padding-right: var(--e-3); }
+}
+@media (min-width: 641px) and (max-width: 899.98px) { #expediente { border-radius: var(--r-panel) 0 0 var(--r-panel); max-height: 100%; } }
+@media (prefers-reduced-motion: reduce) { #expediente[open] { animation: none; } .con-expediente .panel-sectores { transition: none; } }
+
+/* ── En papel (B9): con el expediente abierto se imprime solo la ficha, en una página; sin él, la tabla ── */
+@media print {
+  @page { size: A4; margin: 11mm; }
+  html { background: var(--blanco); }
+  body { background: none; font-size: var(--t-papel); line-height: 1.35; }
+  sc-barra, .sc-saltar, sc-pie, .sc-toasts, .escenario, .guia, .grafica-ver-tabla, .sc-tabla-marco:not(#marco-tabla), .sc-tabla__orden::after,
+  .cabeza-acciones, .indice, .texto-tabla, #exportar-nombres, .campo-variante, .sc-grafica__pie button { display: none !important; }
+  .lectura { display: block; padding: 0; background: none; }
+  .lectura h2 { font-size: var(--t-papel-titulo); }
+  .lectura .sc-tabla-marco { overflow: visible; }
+  .lectura .sc-tabla { font-size: var(--t-papel); }
+  .lectura .sc-tabla :is(th, td) { padding: 4pt 5pt; }
+  .lectura .sc-num, .sc-insignia { white-space: nowrap; }
+  .lectura .sc-insignia { font-size: var(--t-papel-chica); }
+  .enlace-sector { min-height: 0; font-size: var(--t-papel); text-decoration: none; }
+  .sc-insignia, .regla-eje *, .regla-eje::before, .reloj *, .variantes * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ficha-abierta .lectura { display: none !important; }
+  body:not(.ficha-abierta) #expediente { display: none; }
+  #expediente[open] {
+    position: static; display: block; width: auto; max-width: none; height: auto; max-height: none; min-height: 0;
+    border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; animation: none;
+  }
+  #expediente::before, #expediente::backdrop, #expediente .sc-hoja__cabeza::before { display: none; }
+  #expediente .sc-hoja__cabeza { padding: 0; }
+  #expediente .sc-hoja__titulo { font-size: var(--t-papel-titulo); }
+  /* Dos columnas que se reparten solas; arriba, a todo lo ancho, el resumen */
+  #expediente .sc-hoja__cuerpo { display: block; columns: 2; column-gap: 14pt; padding: 0; overflow: visible; }
+  .impresion { display: block; column-span: all; font-size: var(--t-papel-nota); color: var(--texto-2); word-break: break-all; }
+  #exp-resumen { column-span: all; grid-template-columns: auto minmax(0, 1fr); gap: 0 18pt; align-items: center; padding-bottom: 4pt; }
+  #resumen-insignia, .resumen-texto, .resumen .sc-cifras { grid-column: 1 / -1; }
+  #resumen-insignia { margin-top: 3pt; }
+  .cifra-mayor { margin-top: 2pt; }
+  .cifra-mayor-numero { font-size: var(--t-papel-grande); }
+  .regla-sector { margin: 0; }
+  .regla-punto { box-shadow: none !important; }
+  .resumen-texto { font-size: var(--t-papel); }
+  .resumen .sc-cifras { margin-top: 4pt; }
+  #exp-resumen .sc-cifra { padding: 2pt 6pt 2pt 0; }
+  #origen-nombre, #modis-lectura .nota, #exp-zoom { display: none; }
+  #expediente .sc-hoja__cuerpo > section:not(.resumen) { margin: 0 0 5pt; padding-top: 3pt; border-top: 1px solid var(--linea); break-inside: avoid; }
+  #expediente #exp-ficha { break-inside: auto; }
+  #expediente h3 { margin-bottom: 1pt; font-size: var(--t-papel-doc); }
+  #expediente section > p:not(.resumen-texto, .cifra-mayor), #expediente section > div > p, #expediente #curva-variantes > .variantes-cuenta,
+  #expediente :is(#serie-anual > p, .nota-ciclo), .ficha-datos { font-size: var(--t-papel-nota); margin-bottom: 1.5pt; }
+  #serie-anual { margin-top: 0; }
+  .ficha-datos { grid-template-columns: 74pt minmax(0, 1fr); margin-top: 0; }
+  .ficha-datos :is(dt, dd) { padding: 1pt 0; }
+  #expediente svg { width: 100%; max-height: 40mm; }
+  .variantes { margin: 0; }
+  .variantes .regla-fila { height: 11pt; padding: 0; font-size: var(--t-papel-nota); }
+  .variantes .regla-escala { height: 12pt; margin-inline: calc(7.2rem + var(--e-3)) calc(3.7rem + var(--e-3)); font-size: var(--t-papel-nota); }
+  .variantes .regla-marca { top: 1pt; }
+  .variantes .regla-banda { height: 6px; margin-top: -3px; }
+  .variantes .regla-punto { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+  .sc-vacio { padding: 4pt; }
+}

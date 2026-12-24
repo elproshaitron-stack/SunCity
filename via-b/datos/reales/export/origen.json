@@ -1,0 +1,105 @@
+{
+ "fuente": "Productos MODIS v061 originales de NASA LP DAAC (MOD11A2, MYD11A2, MOD21A2, MYD21A2; NDVI de MOD13Q1), COG de Microsoft Planetary Computer (D25)",
+ "catalogo": "https://planetarycomputer.microsoft.com/api/stac/v1",
+ "colecciones": [
+  "modis-11A2-061",
+  "modis-13Q1-061",
+  "modis-21A2-061"
+ ],
+ "tile": "h08v06",
+ "ventana_1km": [
+  40,
+  220,
+  250,
+  480
+ ],
+ "escala_lst": 0.02,
+ "filtro_qc": {
+  "MOD11": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K",
+  "MOD21": "bits 0-1 <= 1 (bueno o nominal)"
+ },
+ "qc_por_producto": {
+  "MOD11_Terra_noche": {
+   "con_valor": 152472,
+   "descartadas": 568,
+   "fraccion_descartada": 0.0037,
+   "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+  },
+  "MOD11_Terra_dia": {
+   "con_valor": 114496,
+   "descartadas": 3078,
+   "fraccion_descartada": 0.0269,
+   "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+  },
+  "MOD11_Aqua_noche": {
+   "con_valor": 108364,
+   "descartadas": 511,
+   "fraccion_descartada": 0.0047,
+   "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+  },
+  "MOD11_Aqua_dia": {
+   "con_valor": 114861,
+   "descartadas": 20955,
+   "fraccion_descartada": 0.1824,
+   "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+  },
+  "MOD21_Terra_noche": {
+   "con_valor": 118162,
+   "descartadas": 0,
+   "fraccion_descartada": 0.0,
+   "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+  },
+  "MOD21_Terra_dia": {
+   "con_valor": 113875,
+   "descartadas": 0,
+   "fraccion_descartada": 0.0,
+   "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+  },
+  "MOD21_Aqua_noche": {
+   "con_valor": 106825,
+   "descartadas": 0,
+   "fraccion_descartada": 0.0,
+   "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+  },
+  "MOD21_Aqua_dia": {
+   "con_valor": 113602,
+   "descartadas": 0,
+   "fraccion_descartada": 0.0,
+   "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+  }
+ },
+ "temporadas_incompletas": {
+  "MOD11_Terra_noche": [
+   {
+    "anio": 2025,
+    "compuestos": 4,
+    "ultimo": "2025-06-26"
+   }
+  ]
+ },
+ "items_por_producto": {
+  "MOD11_Terra_noche": 291,
+  "MOD11_Terra_dia": 204,
+  "MOD11_Aqua_noche": 204,
+  "MOD11_Aqua_dia": 204,
+  "MOD21_Terra_noche": 227,
+  "MOD21_Terra_dia": 204,
+  "MOD21_Aqua_noche": 204,
+  "MOD21_Aqua_dia": 204
+ },
+ "ponderacion": "área exacta píxel ∩ polígono en la proyección sinusoidal de MODIS (de área igual); pix_* en píxeles equivalentes",
+ "temporada_meses": [
+  6,
+  8
+ ],
+ "anios": [
+  2001,
+  2025
+ ],
+ "geojson": "via-b/datos/sectorizacion/hermosillo/sectores_completo.geojson",
+ "generado": "2026-12-11",
+ "limites": [
+  "sin población de GPW (se usa la del Censo 2020 del GeoJSON)",
+  "sin Yale"
+ ]
+}

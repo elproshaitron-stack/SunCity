@@ -1,7 +1,9 @@
 """Genera exportar_ee.js (para el Code Editor de Earth Engine) con los polígonos insertados.
 
 Uso:  python via-b/procesamiento/generar_script_ee.py [ruta/a/sectores.geojson]
-Por defecto usa via-b/datos/prueba/sectores.geojson (polígonos esquemáticos de Mario).
+Por defecto usa via-b/datos/sectorizacion/hermosillo/sectores_completo.geojson (sectores analíticos, D22),
+la misma geometría completa que usa exportar_gibs.py. reduceRegions con ee.Reducer.mean() pondera cada píxel
+por la fracción de su área dentro del polígono, como D23.
 Cada polígono necesita las propiedades "id" y "tipo" ("sector" o "referencia"),
 y las referencias deben llamarse RA y RB.
 """
@@ -15,7 +17,8 @@ import parametros as P  # noqa: E402
 
 
 def main():
-    origen = Path(sys.argv[1]) if len(sys.argv) > 1 else AQUI.parent / "datos" / "prueba" / "sectores.geojson"
+    origen = (Path(sys.argv[1]) if len(sys.argv) > 1
+              else AQUI.parent / "datos" / "sectorizacion" / "hermosillo" / "sectores_completo.geojson")
     geo = json.loads(origen.read_text(encoding="utf-8"))
     feats = []
     for f in geo["features"]:

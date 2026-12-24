@@ -1,0 +1,965 @@
+{
+ "generado": "2026-12-11T20:08:31",
+ "parametros": {
+  "temporada_meses": [
+   6,
+   8
+  ],
+  "cobertura_min": 0.5,
+  "obs_min": {
+   "MOD11": 3,
+   "MOD21": 3
+  },
+  "min_anios": 15,
+  "variantes": {
+   "primario": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "principal",
+    "anios": [
+     2001,
+     2019
+    ]
+   },
+   "con_deriva": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "principal",
+    "anios": [
+     2001,
+     2025
+    ]
+   },
+   "aqua": {
+    "producto": "MOD11_Aqua_noche",
+    "ref": "principal",
+    "anios": [
+     2003,
+     2019
+    ]
+   },
+   "ref_b": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "alterna",
+    "anios": [
+     2001,
+     2019
+    ]
+   },
+   "mod21": {
+    "producto": "MOD21_Terra_noche",
+    "ref": "principal",
+    "anios": [
+     2001,
+     2019
+    ]
+   },
+   "sin_2001_2002": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "principal",
+    "anios": [
+     2003,
+     2019
+    ]
+   }
+  }
+ },
+ "validez_por_producto": {
+  "MOD11_Terra_noche": {
+   "validos": 216,
+   "descartados": 9,
+   "motivos": {
+    "sin_dato": 9
+   },
+   "anios_descartados": {
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD11_Terra_dia": {
+   "validos": 153,
+   "descartados": 72,
+   "motivos": {
+    "sin_dato": 72
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD11_Aqua_noche": {
+   "validos": 153,
+   "descartados": 72,
+   "motivos": {
+    "sin_dato": 72
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD11_Aqua_dia": {
+   "validos": 153,
+   "descartados": 72,
+   "motivos": {
+    "sin_dato": 72
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD21_Terra_noche": {
+   "validos": 171,
+   "descartados": 54,
+   "motivos": {
+    "sin_dato": 54
+   },
+   "anios_descartados": {
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD21_Terra_dia": {
+   "validos": 153,
+   "descartados": 72,
+   "motivos": {
+    "sin_dato": 72
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD21_Aqua_noche": {
+   "validos": 153,
+   "descartados": 72,
+   "motivos": {
+    "sin_dato": 72
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  },
+  "MOD21_Aqua_dia": {
+   "validos": 153,
+   "descartados": 72,
+   "motivos": {
+    "sin_dato": 72
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2020": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2021": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2022": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2023": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2024": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ],
+    "2025": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-R01",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO"
+    ]
+   }
+  }
+ },
+ "primario": [
+  {
+   "sector": "HMO-C",
+   "pendiente_c_decada": 0.09581818181815875,
+   "p_fdr": 0.8337352412499333,
+   "n_anios": 19,
+   "ruido_c": 0.3209,
+   "pendiente_min_detectable_c_decada": 0.602
+  },
+  {
+   "sector": "HMO-N",
+   "pendiente_c_decada": 0.19674999999992338,
+   "p_fdr": 0.4157136069131733,
+   "n_anios": 19,
+   "ruido_c": 0.3579,
+   "pendiente_min_detectable_c_decada": 0.671
+  },
+  {
+   "sector": "HMO-NE",
+   "pendiente_c_decada": 0.11944444444446213,
+   "p_fdr": 0.8337352412499333,
+   "n_anios": 19,
+   "ruido_c": 0.3936,
+   "pendiente_min_detectable_c_decada": 0.738
+  },
+  {
+   "sector": "HMO-SE",
+   "pendiente_c_decada": -0.04409090909089999,
+   "p_fdr": 0.8337352412499333,
+   "n_anios": 19,
+   "ruido_c": 0.3524,
+   "pendiente_min_detectable_c_decada": 0.661
+  },
+  {
+   "sector": "HMO-S",
+   "pendiente_c_decada": 0.014214285714290651,
+   "p_fdr": 0.8337352412499333,
+   "n_anios": 19,
+   "ruido_c": 0.3414,
+   "pendiente_min_detectable_c_decada": 0.64
+  },
+  {
+   "sector": "HMO-SO",
+   "pendiente_c_decada": 0.27750000000003183,
+   "p_fdr": 0.03820198011495476,
+   "n_anios": 19,
+   "ruido_c": 0.2787,
+   "pendiente_min_detectable_c_decada": 0.523
+  },
+  {
+   "sector": "HMO-O",
+   "pendiente_c_decada": 0.24488888888887078,
+   "p_fdr": 0.010302836035371854,
+   "n_anios": 19,
+   "ruido_c": 0.2173,
+   "pendiente_min_detectable_c_decada": 0.407
+  },
+  {
+   "sector": "HMO-NO",
+   "pendiente_c_decada": 0.32287499999998914,
+   "p_fdr": 0.03820198011495476,
+   "n_anios": 19,
+   "ruido_c": 0.2606,
+   "pendiente_min_detectable_c_decada": 0.489
+  }
+ ],
+ "potencia": {
+  "metodo": "05-MODELOS.md 5.6: ruido = desviación estándar de los residuos de Theil-Sen de la serie primaria (n − 2); series simuladas con los mismos años válidos, ruido gaussiano sin autocorrelación y Mann-Kendall sin corrección; la pendiente mínima detectable es la más chica que da p < alfa con el signo correcto en al menos el objetivo de las simulaciones",
+  "objetivo_potencia": 0.8,
+  "alfa_fdr_mas_estricto": 0.00625,
+  "sectores_en_fdr": 8,
+  "simulaciones": 20000,
+  "semilla": 2026,
+  "nota": "Cota optimista: el semáforo usa p = máx(Mann-Kendall, Hamed-Rao) y pide IC 95 % sin cruzar cero (D16). Un sector gris con pendiente menor que esta cifra puede tener tendencia real"
+ },
+ "referencias": {
+  "principal": [
+   "HMO-R01"
+  ],
+  "alterna": [],
+  "regla": "D27: ensamble = media con el mismo peso de los miembros, solo en años en que todos tienen dato"
+ },
+ "incertidumbre_referencias": {
+  "HMO-C": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.0958
+   },
+   "pendiente_min": 0.0958,
+   "pendiente_max": 0.0958,
+   "ic95_bootstrap": [
+    -0.1633,
+    0.3547
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-N": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.1967
+   },
+   "pendiente_min": 0.1967,
+   "pendiente_max": 0.1967,
+   "ic95_bootstrap": [
+    -0.1096,
+    0.5255
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-NE": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.1194
+   },
+   "pendiente_min": 0.1194,
+   "pendiente_max": 0.1194,
+   "ic95_bootstrap": [
+    -0.2283,
+    0.4327
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-SE": {
+   "pendiente_por_referencia": {
+    "HMO-R01": -0.0441
+   },
+   "pendiente_min": -0.0441,
+   "pendiente_max": -0.0441,
+   "ic95_bootstrap": [
+    -0.3159,
+    0.232
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-S": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.0142
+   },
+   "pendiente_min": 0.0142,
+   "pendiente_max": 0.0142,
+   "ic95_bootstrap": [
+    -0.2692,
+    0.2641
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-SO": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.2775
+   },
+   "pendiente_min": 0.2775,
+   "pendiente_max": 0.2775,
+   "ic95_bootstrap": [
+    0.0882,
+    0.4457
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-O": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.2449
+   },
+   "pendiente_min": 0.2449,
+   "pendiente_max": 0.2449,
+   "ic95_bootstrap": [
+    0.1607,
+    0.3425
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  },
+  "HMO-NO": {
+   "pendiente_por_referencia": {
+    "HMO-R01": 0.3229
+   },
+   "pendiente_min": 0.3229,
+   "pendiente_max": 0.3229,
+   "ic95_bootstrap": [
+    0.1474,
+    0.5019
+   ],
+   "miembros": 1,
+   "replicas_validas": 4000,
+   "metodo": "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia"
+  }
+ },
+ "aire": {
+  "r_pearson": 0.169,
+  "n_anios": 19,
+  "nota": "T2M_MIN de POWER es el extremo mensual; se promedian los meses de la temporada"
+ },
+ "avisos": [
+  "MOD11_Aqua_dia: 72 de 225 polígono-años sin cobertura suficiente",
+  "MOD11_Aqua_noche: 72 de 225 polígono-años sin cobertura suficiente",
+  "MOD11_Terra_dia: 72 de 225 polígono-años sin cobertura suficiente",
+  "MOD11_Terra_noche: 9 de 225 polígono-años sin cobertura suficiente",
+  "MOD21_Aqua_dia: 72 de 225 polígono-años sin cobertura suficiente",
+  "MOD21_Aqua_noche: 72 de 225 polígono-años sin cobertura suficiente",
+  "MOD21_Terra_dia: 72 de 225 polígono-años sin cobertura suficiente",
+  "MOD21_Terra_noche: 54 de 225 polígono-años sin cobertura suficiente",
+  "Sin referencia alterna (D27: hace falta más de un bloque): la variante ref_b queda sin dato",
+  "HMO-C ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-N ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-NE ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-SE ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-S ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-SO ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-O ref_b: solo 0 años válidos (mínimo 15)",
+  "HMO-NO ref_b: solo 0 años válidos (mínimo 15)",
+  "Falta suncity_yale.csv: sin signo de Yale ni yale.csv"
+ ]
+}

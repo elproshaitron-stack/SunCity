@@ -1,0 +1,271 @@
+{
+ "generado": "2026-12-11T18:24:41",
+ "parametros": {
+  "temporada_meses": [
+   6,
+   8
+  ],
+  "cobertura_min": 0.5,
+  "obs_min": {
+   "MOD11": 3,
+   "MOD21": 10
+  },
+  "min_anios": 15,
+  "variantes": {
+   "primario": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "RA",
+    "anios": [
+     2001,
+     2019
+    ]
+   },
+   "con_deriva": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "RA",
+    "anios": [
+     2001,
+     2025
+    ]
+   },
+   "aqua": {
+    "producto": "MOD11_Aqua_noche",
+    "ref": "RA",
+    "anios": [
+     2003,
+     2019
+    ]
+   },
+   "ref_b": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "RB",
+    "anios": [
+     2001,
+     2019
+    ]
+   },
+   "mod21": {
+    "producto": "MOD21_Terra_noche",
+    "ref": "RA",
+    "anios": [
+     2001,
+     2019
+    ]
+   },
+   "sin_2001_2002": {
+    "producto": "MOD11_Terra_noche",
+    "ref": "RA",
+    "anios": [
+     2003,
+     2019
+    ]
+   }
+  }
+ },
+ "validez_por_producto": {
+  "MOD11_Terra_noche": {
+   "validos": 250,
+   "descartados": 0,
+   "motivos": {},
+   "anios_descartados": {}
+  },
+  "MOD11_Terra_dia": {
+   "validos": 250,
+   "descartados": 0,
+   "motivos": {},
+   "anios_descartados": {}
+  },
+  "MOD11_Aqua_noche": {
+   "validos": 230,
+   "descartados": 20,
+   "motivos": {
+    "sin_dato": 20
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO",
+     "RA",
+     "RB"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO",
+     "RA",
+     "RB"
+    ]
+   }
+  },
+  "MOD11_Aqua_dia": {
+   "validos": 230,
+   "descartados": 20,
+   "motivos": {
+    "sin_dato": 20
+   },
+   "anios_descartados": {
+    "2001": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO",
+     "RA",
+     "RB"
+    ],
+    "2002": [
+     "HMO-C",
+     "HMO-N",
+     "HMO-NE",
+     "HMO-NO",
+     "HMO-O",
+     "HMO-S",
+     "HMO-SE",
+     "HMO-SO",
+     "RA",
+     "RB"
+    ]
+   }
+  }
+ },
+ "primario": [
+  {
+   "sector": "HMO-C",
+   "pendiente_c_decada": 0.33740000000000236,
+   "p_fdr": 0.027921244898320968,
+   "n_anios": 19,
+   "ruido_c": 0.2975,
+   "pendiente_min_detectable_c_decada": 0.558
+  },
+  {
+   "sector": "HMO-N",
+   "pendiente_c_decada": 0.3159999999999999,
+   "p_fdr": 0.01925480478615782,
+   "n_anios": 19,
+   "ruido_c": 0.3525,
+   "pendiente_min_detectable_c_decada": 0.661
+  },
+  {
+   "sector": "HMO-NE",
+   "pendiente_c_decada": 0.396599999999997,
+   "p_fdr": 0.027921244898320968,
+   "n_anios": 19,
+   "ruido_c": 0.3053,
+   "pendiente_min_detectable_c_decada": 0.572
+  },
+  {
+   "sector": "HMO-SE",
+   "pendiente_c_decada": 0.23099999999999454,
+   "p_fdr": 0.09309214399370513,
+   "n_anios": 19,
+   "ruido_c": 0.2949,
+   "pendiente_min_detectable_c_decada": 0.553
+  },
+  {
+   "sector": "HMO-S",
+   "pendiente_c_decada": 0.3673333333333062,
+   "p_fdr": 0.048504772880012634,
+   "n_anios": 19,
+   "ruido_c": 0.3199,
+   "pendiente_min_detectable_c_decada": 0.6
+  },
+  {
+   "sector": "HMO-SO",
+   "pendiente_c_decada": 0.6769999999999641,
+   "p_fdr": 0.00011491784585082598,
+   "n_anios": 19,
+   "ruido_c": 0.2032,
+   "pendiente_min_detectable_c_decada": 0.381
+  },
+  {
+   "sector": "HMO-O",
+   "pendiente_c_decada": 0.600090909090909,
+   "p_fdr": 0.00014618367975849367,
+   "n_anios": 19,
+   "ruido_c": 0.2078,
+   "pendiente_min_detectable_c_decada": 0.39
+  },
+  {
+   "sector": "HMO-NO",
+   "pendiente_c_decada": 0.5206000000000017,
+   "p_fdr": 0.0009573122729851965,
+   "n_anios": 19,
+   "ruido_c": 0.2394,
+   "pendiente_min_detectable_c_decada": 0.449
+  }
+ ],
+ "potencia": {
+  "metodo": "05-MODELOS.md 5.6: ruido = desviación estándar de los residuos de Theil-Sen de la serie primaria (n − 2); series simuladas con los mismos años válidos, ruido gaussiano sin autocorrelación y Mann-Kendall sin corrección; la pendiente mínima detectable es la más chica que da p < alfa con el signo correcto en al menos el objetivo de las simulaciones",
+  "objetivo_potencia": 0.8,
+  "alfa_fdr_mas_estricto": 0.00625,
+  "sectores_en_fdr": 8,
+  "simulaciones": 20000,
+  "semilla": 2026,
+  "nota": "Cota optimista: el semáforo usa p = máx(Mann-Kendall, Hamed-Rao) y pide IC 95 % sin cruzar cero (D16). Un sector gris con pendiente menor que esta cifra puede tener tendencia real"
+ },
+ "aire": {
+  "r_pearson": 0.141,
+  "n_anios": 19,
+  "nota": "T2M_MIN de POWER es el extremo mensual; se promedian los meses de la temporada"
+ },
+ "avisos": [
+  "MOD11_Aqua_dia: 20 de 250 polígono-años sin cobertura suficiente",
+  "MOD11_Aqua_noche: 20 de 250 polígono-años sin cobertura suficiente",
+  "HMO-S ref_b: Hamed-Rao no calculable, se usa p de Mann-Kendall (D13)",
+  "HMO-C mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-N mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-NE mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-SE mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-S mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-SO mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-O mod21: solo 0 años válidos (mínimo 15)",
+  "HMO-NO mod21: solo 0 años válidos (mínimo 15)",
+  "Falta suncity_yale.csv: sin signo de Yale ni yale.csv",
+  "HMO-C terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-C aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-C terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-C aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-N terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-N aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-N terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-N aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NE terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NE aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NE terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NE aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SE terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SE aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SE terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SE aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-S terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-S aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-S terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-S aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SO terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SO aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SO terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-SO aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-O terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-O aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-O terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-O aqua_0130 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NO terra_1030 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NO aqua_1330 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NO terra_2230 MOD21: sin años válidos para el ciclo diario",
+  "HMO-NO aqua_0130 MOD21: sin años válidos para el ciclo diario"
+ ]
+}
