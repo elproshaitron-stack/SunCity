@@ -207,27 +207,28 @@ class LectorHTML(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.pila = []
         self.textos = []
+        self.atributos = []
         self.scripts = []
         self.en_script = None
 
     def oculto(self):
         return any(t in {'script', 'style', 'template'} for t in self.pila)
 
+    def guardar_atributos(self, attrs):
+        if not self.oculto():
+            visibles = [(self.getpos()[0], valor) for clave, valor in attrs if clave in ATRIBUTOS_VISIBLES and valor]
+            self.atributos += visibles
+            self.textos += visibles
+
     def handle_starttag(self, tag, attrs):
         if tag not in {'br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'wbr', 'area', 'col'}:
             self.pila.append(tag)
         if tag == 'script':
             self.en_script = self.getpos()[0]
-        if not self.oculto():
-            for clave, valor in attrs:
-                if clave in ATRIBUTOS_VISIBLES and valor:
-                    self.textos.append((self.getpos()[0], valor))
+        self.guardar_atributos(attrs)
 
     def handle_startendtag(self, tag, attrs):
-        if not self.oculto():
-            for clave, valor in attrs:
-                if clave in ATRIBUTOS_VISIBLES and valor:
-                    self.textos.append((self.getpos()[0], valor))
+        self.guardar_atributos(attrs)
 
     def handle_endtag(self, tag):
         if tag in self.pila:
@@ -378,28 +379,24 @@ def afirmaciones_en(texto):
         inicio = fin
 
 
+def afirmaciones_de(sufijo, texto):
+    """Las de un archivo completo, según su tipo. Devuelve (línea, frase)."""
+    if sufijo == '.js':
+        partes = [(linea_de(texto, p), texto_de_html(cadena)) for p, cadena in cadenas_js(texto)]
+    elif sufijo == '.md':
+        partes = [(1, texto_de_md(texto))]
+    else:
+        lector = LectorHTML()
+        lector.feed(texto)
+        lector.close()
+        partes = [(1, texto_de_html(texto)), *lector.atributos]
+    return [(linea + linea_de(parte, posicion) - 1, frase) for linea, parte in partes for posicion, frase in afirmaciones_en(parte)]
+
+
 def revisar_afirmaciones(raiz, rutas):
-    hallazgos = []
-    for ruta in rutas:
-        sufijo = Path(ruta).suffix
-        if ruta not in PUBLICADOS_MD and (sufijo not in {'.html', '.js'} or en(ruta, TEXTOS_EXCLUIDOS)):
-            continue
-        texto = (raiz / ruta).read_text(encoding='utf-8-sig')
-        if sufijo == '.js':
-            partes = [(linea_de(texto, p), cadena) for p, cadena in cadenas_js(texto)]
-        elif sufijo == '.md':
-            partes = [(1, texto_de_md(texto))]
-        else:
-            lector = LectorHTML()
-            lector.feed(texto)
-            lector.close()
-            partes = [(1, texto_de_html(texto)), *lector.textos]   # los atributos visibles van en lector.textos
-        for linea, parte in partes:
-            for posicion, frase in afirmaciones_en(parte):
-                hallazgo = f'{ruta}:{linea + linea_de(parte, posicion) - 1}: {frase[:140]}'
-                if hallazgo not in hallazgos:
-                    hallazgos.append(hallazgo)
-    return hallazgos
+    return [f'{ruta}:{linea}: {frase[:140]}' for ruta in rutas
+            if ruta in PUBLICADOS_MD or (Path(ruta).suffix in {'.html', '.js'} and not en(ruta, TEXTOS_EXCLUIDOS))
+            for linea, frase in afirmaciones_de(Path(ruta).suffix, (raiz / ruta).read_text(encoding='utf-8-sig'))]
 
 
 def revisar_textos(raiz, rutas):
@@ -457,10 +454,14 @@ def autoprueba():
                                     'Las variantes son pruebas independientes. Yale es otro sensor. El aumento es causado por el asfalto.'), 5)
     esperar('afirmaciones negadas', cuantas('No se afirma que Hermosillo sea un oasis. Las variantes no son pruebas independientes. '
                                             'No se afirma que Yale sea otro sensor. Tendencia no es causa. Vale 0.32 °C.'), 0)
-    esperar('afirmación con énfasis', cuantas(texto_de_html('<p>Hermosillo es un\n <b>oasis</b> de día.</p><script>// Yale es otro sensor</script>')), 1)
-    esperar('la negación no cruza párrafos', cuantas(texto_de_html('<p>No se afirma que</p><p>Hermosillo es un oasis.</p>')), 1)
-    esperar('afirmaciones en Markdown', [linea_de(t, p) for t in [texto_de_md('# Uno\n\n- **No se afirma que**\n- [Yale](x) es *otro sensor*.\n')]
-                                         for p, _ in afirmaciones_en(t)], [4])
+    def lineas(sufijo, texto):
+        return [linea for linea, _ in afirmaciones_de(sufijo, texto)]
+    esperar('afirmaciones en HTML', lineas('.html', '<p>Hermosillo es un\n <b>oasis</b>.</p>\n<b title="Yale es otro sensor">a</b>'
+                                                    '<script>// Yale es otro sensor</script>'), [1, 3])
+    esperar('afirmaciones negadas en HTML', lineas('.html', '<p><b>No se afirma que</b> Hermosillo es un oasis.</p>'), [])
+    esperar('la negación no cruza párrafos', lineas('.html', '<p>No se afirma que</p>\n<p>Hermosillo es un oasis.</p>'), [2])
+    esperar('afirmaciones en JavaScript', lineas('.js', '// Yale es otro sensor\nconst t = `<b>Yale</b> es otro sensor`;\n'), [2])
+    esperar('afirmaciones en Markdown', lineas('.md', '# Uno\n\n- **No se afirma que**\n- [Yale](x) es *otro sensor*.\n'), [4])
     lector = LectorHTML()
     lector.feed('<p title="¡Hola">a</p><script>var s = "salud";</script><style>p{}</style>')
     esperar('HTML visible', [t for _, t in lector.textos], ['¡Hola', 'a'])
