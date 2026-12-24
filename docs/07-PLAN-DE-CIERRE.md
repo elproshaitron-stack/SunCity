@@ -10,7 +10,7 @@ La versión 1.0 existe cuando se cumplen las diez condiciones. Cada una se compr
 
 | # | Condición | Cómo se comprueba |
 |---|---|---|
-| 1 | Las dos vías usan los mismos tokens y componentes; no queda un color, radio o tamaño suelto | `verificar.py` falla si encuentra un valor hexadecimal fuera de `compartido/tokens.css` |
+| 1 | Las dos vías usan los mismos tokens y componentes; no queda un color, radio o tamaño suelto | `verificar.py` falla si encuentra un color, un radio o un tamaño de letra escrito fuera de `compartido/tokens.css` |
 | 2 | Cada componente tiene todos sus estados dibujados | Catálogo vivo en `compartido/catalogo.html` |
 | 3 | Cada pantalla resuelve carga, vacío, error, sin red y datos parciales | Pruebas de punta a punta, una por estado |
 | 4 | Accesibilidad WCAG 2.2 nivel AA | axe sin infracciones; recorrido completo solo con teclado |

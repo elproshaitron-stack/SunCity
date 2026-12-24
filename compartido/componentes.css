@@ -327,7 +327,7 @@ textarea.sc-campo__control { min-height: calc(var(--tactil) * 2); padding: var(-
 .sc-aviso--exito { --sc-tono: var(--exito); --sc-fondo: var(--exito-fondo); }
 .sc-aviso--exito::before { content: "✓"; }
 .sc-aviso--advertencia { --sc-tono: var(--aviso); --sc-fondo: var(--aviso-fondo); }
-.sc-aviso--advertencia::before { content: "!"; border-radius: 3px; }
+.sc-aviso--advertencia::before { content: "!"; border-radius: var(--r-xs); }
 .sc-aviso--error { --sc-tono: var(--error); --sc-fondo: var(--error-fondo); }
 .sc-aviso--error::before { content: "!"; }
 /* Datos de prueba: franjas, para que se note aunque se imprima en gris */
@@ -584,9 +584,9 @@ textarea.sc-campo__control { min-height: calc(var(--tactil) * 2); padding: var(-
 .sc-leyenda > li { display: inline-flex; align-items: center; gap: var(--e-2); }
 .sc-leyenda--vertical { flex-direction: column; align-items: flex-start; }
 .sc-muestra { --sc-color: var(--texto-2); flex: none; display: inline-block; width: 18px; height: 10px; }
-.sc-muestra--trazo { height: 3px; border-radius: 2px; background: var(--sc-color); }
+.sc-muestra--trazo { height: 3px; border-radius: var(--r-2xs); background: var(--sc-color); }
 .sc-muestra--discontinuo { height: 0; border-top: 2px dashed var(--sc-color); }
-.sc-muestra--relleno { border-radius: 2px; background: var(--sc-color); opacity: .3; }
+.sc-muestra--relleno { border-radius: var(--r-2xs); background: var(--sc-color); opacity: .3; }
 .sc-muestra--punto { width: 8px; height: 8px; border-radius: 50%; background: var(--sc-color); }
 .sc-muestra--patron {
   border: 1px solid var(--sc-color);

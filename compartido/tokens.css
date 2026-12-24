@@ -90,16 +90,33 @@
   --f-texto: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-dato: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  /* Tamaños de texto */
-  --t-2xs: .6875rem;  /* 11 px: créditos de mapa */
-  --t-xs: .75rem;     /* 12 px: etiquetas, notas */
-  --t-sm: .875rem;    /* 14 px: ayudas, chips */
-  --t-base: 1rem;     /* 16 px: cuerpo */
-  --t-lg: 1.125rem;   /* 18 px: preguntas */
-  --t-xl: 1.25rem;    /* 20 px: títulos de sección */
-  --t-cifra: 1.2rem;  /* cifras destacadas */
+  /* Tamaños de texto. Todo tamaño de la interfaz sale de aquí: verificar.py falla si encuentra uno escrito en otro archivo */
+  --t-2xs: .6875rem;       /* 11 px: créditos, ejes y nombres del mapa */
+  --t-xs: .75rem;          /* 12 px: etiquetas, notas */
+  --t-rotulo: .8125rem;    /* 13 px: nombres sobre la escena */
+  --t-sm: .875rem;         /* 14 px: ayudas, chips */
+  --t-panel: .9375rem;     /* 15 px: listas, tablas y campos dentro de un panel */
+  --t-base: 1rem;          /* 16 px: cuerpo */
+  --t-lectura: 1.0625rem;  /* 17 px: texto corrido de Método, botones de la portada */
+  --t-lg: 1.125rem;        /* 18 px: preguntas */
+  --t-cifra: 1.2rem;       /* cifras destacadas */
+  --t-xl: 1.25rem;         /* 20 px: títulos de sección */
+  --t-titulo-s: 1.625rem;  /* 26 px: título de una lista */
+  --t-titulo-m: 1.875rem;  /* 30 px: título de un panel o de un expediente */
+  --t-titulo-l: 2.1rem;    /* 34 px: título con poco lugar, año de la consola */
+  --t-titulo-xl: 2.5rem;   /* 40 px: título en ventanas bajas */
+  --t-codigo: .9em;        /* código dentro de un texto: sigue al tamaño que lo rodea */
   --t-2xl: clamp(2rem, 1.2rem + 2.2vw, 3rem);      /* veredicto */
   --t-3xl: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);   /* título de página */
+  /* En papel, en puntos */
+  --t-papel-nota: 7pt;
+  --t-papel-chica: 8pt;
+  --t-papel: 9pt;
+  --t-papel-doc: 10pt;
+  --t-papel-seccion: 12pt;
+  --t-papel-titulo: 18pt;
+  --t-papel-grande: 30pt;  /* la cifra del expediente, el título de Método */
+  --t-papel-mayor: 40pt;   /* la cifra de Región */
 
   /* Interlineado */
   --lh-titulo: 1.04;
@@ -116,7 +133,9 @@
   --e-7: 48px;
   --e-8: 64px;
 
-  /* Radios */
+  /* Radios, con la misma regla que los tamaños de texto */
+  --r-2xs: 2px;   /* muestras de leyenda, marcas de una pista */
+  --r-xs: 3px;    /* barras y sellos chicos */
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 16px;
@@ -281,6 +300,14 @@
   --t-2xl: clamp(2.1rem, 1.2rem + 2.6vw, 3.6rem);
   --t-3xl: clamp(2.5rem, 1.3rem + 2.35vw, 4.25rem);
   --t-4xl: clamp(4.25rem, 2.6rem + 3.2vw, 6rem);   /* la cifra del expediente */
+  /* Títulos y textos de cada página, que crecen con la ventana */
+  --t-heroe: clamp(2.6rem, 1.2rem + 3.6vw, 5.4rem);         /* portada y 404 */
+  --t-heroe-paso: clamp(2.3rem, 1.2rem + 2.9vw, 4.5rem);    /* cada paso de la portada */
+  --t-heroe-texto: clamp(1.125rem, .98rem + .5vw, 1.5rem);  /* el texto de cada paso */
+  --t-region: clamp(2.1rem, 1.1rem + 1.6vw, 3.4rem);        /* Región: el título comparte columna con la consola */
+  --t-doc: clamp(3rem, 1.6rem + 5vw, 6rem);                 /* Método: título */
+  --t-doc-seccion: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);   /* Método: cada sección */
+  --t-entrada: clamp(1.25rem, 1.1rem + .5vw, 1.6rem);       /* párrafo de entrada, límites de la portada */
 
   --superficie: var(--pizarra-900);
   --superficie-2: rgba(203, 216, 222, .08);
@@ -344,7 +371,9 @@
 
   /* Radios del tema: cuanto más grande la pieza, más abierta la curva */
   --r-panel: 30px;
+  --r-renglon: 26px;  /* una pieza de 52 px de alto, que puede crecer a dos renglones */
   --r-pieza: 16px;
+  --r-celda: 13px;    /* renglones de una lista, meses, perillas */
 
   /* La escala de calor como degradado, para leyendas */
   --escala-calor: linear-gradient(90deg, #24404f, #47505f, #84505e, #c95a49, #f58550, #ffbc85, #fff0df);

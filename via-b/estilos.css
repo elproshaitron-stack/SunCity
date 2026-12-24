@@ -27,24 +27,24 @@
 .reproducir .sc-icono { fill: currentColor; stroke-width: 1.5; }
 .reproducir[aria-pressed="true"] .sc-icono { stroke-width: 3; }
 .fecha { display: grid; }
-.fecha-anio { font-size: 2.1rem; font-stretch: 118%; font-weight: 250; line-height: 1; letter-spacing: -.03em; }
+.fecha-anio { font-size: var(--t-titulo-l); font-stretch: 118%; font-weight: 250; line-height: 1; letter-spacing: -.03em; }
 .fecha-periodo { margin-top: 5px; font-size: var(--t-xs); color: var(--texto-2); white-space: nowrap; }
 
 /* Pistas: el dibujo va debajo y el control nativo, transparente, encima. La perilla enmarca lo elegido */
 .pista { --perilla: 28px; position: relative; height: 66px; }
-.pista-dibujo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-size: 11px; }
+.pista-dibujo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-size: var(--t-2xs); }
 .pista-control { appearance: none; position: absolute; left: 0; top: 0; width: 100%; height: 49px; margin: 0; background: transparent; cursor: ew-resize; }
 .pista-control::-webkit-slider-runnable-track { height: 49px; background: transparent; }
 .pista-control::-moz-range-track { height: 49px; background: transparent; }
-.pista-control::-webkit-slider-thumb { appearance: none; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: 12px; background: var(--superficie-2); }
-.pista-control::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: 12px; background: var(--superficie-2); }
+.pista-control::-webkit-slider-thumb { appearance: none; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: var(--r-celda); background: var(--superficie-2); }
+.pista-control::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 49px; border: 1px solid var(--luna); border-radius: var(--r-celda); background: var(--superficie-2); }
 .pista-control:focus-visible { outline: none; }
 .pista-control:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--foco); outline-offset: 2px; }
 .pista-control:focus-visible::-moz-range-thumb { outline: 2px solid var(--foco); outline-offset: 2px; }
 .pista-meses { position: absolute; inset: 0; }
-.pista-semana { position: absolute; left: calc(var(--perilla) / 2 + var(--t) * (100% - var(--perilla))); top: 16px; width: 2px; height: 17px; margin-left: -1px; border-radius: 1px; background: var(--borde); transition: background-color var(--dur) var(--curva); }
+.pista-semana { position: absolute; left: calc(var(--perilla) / 2 + var(--t) * (100% - var(--perilla))); top: 16px; width: 2px; height: 17px; margin-left: -1px; border-radius: var(--r-2xs); background: var(--borde); transition: background-color var(--dur) var(--curva); }
 .pista-semana.en-curso { background: var(--luna); }
-.pista-mes { position: absolute; left: -2px; top: 36px; font-size: 11px; line-height: 1; color: var(--texto-2); }
+.pista-mes { position: absolute; left: -2px; top: 36px; font-size: var(--t-2xs); line-height: 1; color: var(--texto-2); }
 
 @container consola (max-width: 700px) {
   .consola-semana { grid-template-columns: auto minmax(0, 1fr); gap: var(--e-3) var(--e-3); }
@@ -60,7 +60,7 @@
 
 #expediente { border: 0; }
 #expediente .sc-hoja__cabeza { align-items: flex-start; padding: var(--e-5) var(--e-4) var(--e-3) var(--e-5); border-bottom: 0; }
-#expediente .sc-hoja__titulo { font-size: 1.875rem; font-weight: 250; line-height: 1.05; letter-spacing: -.035em; overflow-wrap: anywhere; }
+#expediente .sc-hoja__titulo { font-size: var(--t-titulo-m); font-weight: 250; line-height: 1.05; letter-spacing: -.035em; overflow-wrap: anywhere; }
 #expediente .sc-hoja__titulo:focus { outline: none; }
 #expediente .sc-hoja__cuerpo { padding-top: 0; scrollbar-width: thin; }
 .grupo-nombre { flex: 1; min-width: 0; }
@@ -86,15 +86,15 @@
 
 /* Reloj térmico */
 .reloj { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
-.reloj text { font-family: var(--f-dato); font-size: 14px; fill: var(--texto); font-variant-numeric: tabular-nums; }
+.reloj text { font-family: var(--f-dato); font-size: var(--t-sm); fill: var(--texto); font-variant-numeric: tabular-nums; }
 .reloj-noche { fill: var(--superficie-2); }
 .reloj-desierto { fill: none; stroke: var(--luna); stroke-width: 1.5; }
 .reloj-dia { fill: var(--graf-dia); }
 .reloj-calor { fill: var(--graf-noche); }
 .reloj-rango { fill-opacity: .34; }
-.reloj .reloj-hora { font-size: 17px; font-weight: 500; }
+.reloj .reloj-hora { font-size: var(--t-lectura); font-weight: 500; }
 .reloj :is(.reloj-valor, .reloj-yale) { fill: var(--texto-2); }
-.reloj .reloj-rotulo { font-size: 12.5px; fill: var(--texto-2); }
+.reloj .reloj-rotulo { font-size: var(--t-rotulo); fill: var(--texto-2); }
 
 /* Variantes */
 .variantes { margin: var(--e-2) -10px 0; }
@@ -137,17 +137,17 @@
 @media print {
   @page { size: A4; margin: 11mm; }
   html { background: var(--blanco); }
-  body { background: none; font-size: 9pt; line-height: 1.35; }
+  body { background: none; font-size: var(--t-papel); line-height: 1.35; }
   sc-barra, .sc-saltar, sc-pie, .sc-toasts, .escenario, .guia, .grafica-ver-tabla, .sc-tabla-marco:not(#marco-tabla), .sc-tabla__orden::after,
   .cabeza-acciones, .indice, .texto-tabla, #exportar-nombres, .campo-variante, .sc-grafica__pie button { display: none !important; }
   .lectura { display: block; padding: 0; background: none; }
-  .lectura h2 { font-size: 18pt; }
+  .lectura h2 { font-size: var(--t-papel-titulo); }
   .lectura .sc-tabla-marco { overflow: visible; }
-  .lectura .sc-tabla { font-size: 8.5pt; }
+  .lectura .sc-tabla { font-size: var(--t-papel); }
   .lectura .sc-tabla :is(th, td) { padding: 4pt 5pt; }
   .lectura .sc-num, .sc-insignia { white-space: nowrap; }
-  .lectura .sc-insignia { font-size: 8pt; }
-  .enlace-sector { min-height: 0; font-size: 9pt; text-decoration: none; }
+  .lectura .sc-insignia { font-size: var(--t-papel-chica); }
+  .enlace-sector { min-height: 0; font-size: var(--t-papel); text-decoration: none; }
   .sc-insignia, .regla-eje *, .regla-eje::before, .reloj *, .variantes * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ficha-abierta .lectura { display: none !important; }
   body:not(.ficha-abierta) #expediente { display: none; }
@@ -157,33 +157,33 @@
   }
   #expediente::before, #expediente::backdrop, #expediente .sc-hoja__cabeza::before { display: none; }
   #expediente .sc-hoja__cabeza { padding: 0; }
-  #expediente .sc-hoja__titulo { font-size: 18pt; }
+  #expediente .sc-hoja__titulo { font-size: var(--t-papel-titulo); }
   /* Dos columnas que se reparten solas; arriba, a todo lo ancho, el resumen */
   #expediente .sc-hoja__cuerpo { display: block; columns: 2; column-gap: 14pt; padding: 0; overflow: visible; }
-  .impresion { display: block; column-span: all; font-size: 7pt; color: var(--texto-2); word-break: break-all; }
+  .impresion { display: block; column-span: all; font-size: var(--t-papel-nota); color: var(--texto-2); word-break: break-all; }
   #exp-resumen { column-span: all; grid-template-columns: auto minmax(0, 1fr); gap: 0 18pt; align-items: center; padding-bottom: 4pt; }
   #resumen-insignia, .resumen-texto, .resumen .sc-cifras { grid-column: 1 / -1; }
   #resumen-insignia { margin-top: 3pt; }
   .cifra-mayor { margin-top: 2pt; }
-  .cifra-mayor-numero { font-size: 30pt; }
+  .cifra-mayor-numero { font-size: var(--t-papel-grande); }
   .regla-sector { margin: 0; }
   .regla-punto { box-shadow: none !important; }
-  .resumen-texto { font-size: 9pt; }
+  .resumen-texto { font-size: var(--t-papel); }
   .resumen .sc-cifras { margin-top: 4pt; }
   #exp-resumen .sc-cifra { padding: 2pt 6pt 2pt 0; }
   #origen-nombre, #modis-lectura .nota, #exp-zoom { display: none; }
   #expediente .sc-hoja__cuerpo > section:not(.resumen) { margin: 0 0 5pt; padding-top: 3pt; border-top: 1px solid var(--linea); break-inside: avoid; }
   #expediente #exp-ficha { break-inside: auto; }
-  #expediente h3 { margin-bottom: 1pt; font-size: 10pt; }
+  #expediente h3 { margin-bottom: 1pt; font-size: var(--t-papel-doc); }
   #expediente section > p:not(.resumen-texto, .cifra-mayor), #expediente section > div > p, #expediente #curva-variantes > .variantes-cuenta,
-  #expediente :is(#serie-anual > p, .nota-ciclo), .ficha-datos { font-size: 7pt; margin-bottom: 1.5pt; }
+  #expediente :is(#serie-anual > p, .nota-ciclo), .ficha-datos { font-size: var(--t-papel-nota); margin-bottom: 1.5pt; }
   #serie-anual { margin-top: 0; }
   .ficha-datos { grid-template-columns: 74pt minmax(0, 1fr); margin-top: 0; }
   .ficha-datos :is(dt, dd) { padding: 1pt 0; }
   #expediente svg { width: 100%; max-height: 40mm; }
   .variantes { margin: 0; }
-  .variantes .regla-fila { height: 11pt; padding: 0; font-size: 7pt; }
-  .variantes .regla-escala { height: 12pt; margin-inline: calc(7.2rem + var(--e-3)) calc(3.7rem + var(--e-3)); font-size: 6.5pt; }
+  .variantes .regla-fila { height: 11pt; padding: 0; font-size: var(--t-papel-nota); }
+  .variantes .regla-escala { height: 12pt; margin-inline: calc(7.2rem + var(--e-3)) calc(3.7rem + var(--e-3)); font-size: var(--t-papel-nota); }
   .variantes .regla-marca { top: 1pt; }
   .variantes .regla-banda { height: 6px; margin-top: -3px; }
   .variantes .regla-punto { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }

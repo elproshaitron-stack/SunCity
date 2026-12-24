@@ -61,7 +61,7 @@ export function dibujarSerieAnual(contenedor, opciones) {
   svg.setAttribute('role', 'img');
   svg.setAttribute('tabindex', '0');
   svg.setAttribute('aria-label', `Serie anual en ${unidad}. ${resumen.textContent}. ${nota.textContent} Usa las flechas para recorrer los años.`);
-  svg.style.cssText = 'display:block;width:100%;height:auto;font:12px var(--f-dato, ui-monospace, monospace);font-variant-numeric:tabular-nums;overflow:visible';
+  svg.style.cssText = 'display:block;width:100%;height:auto;font:var(--t-xs, .75rem) var(--f-dato, ui-monospace, monospace);font-variant-numeric:tabular-nums;overflow:visible';
   const el = (tag, attrs, contenido, padre = svg) => {
     const nodo = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -123,7 +123,7 @@ export function dibujarSerieAnual(contenedor, opciones) {
   const globo = document.createElement('div');
   globo.setAttribute('aria-hidden', 'true');
   globo.style.cssText = `position:absolute;z-index:3;display:none;pointer-events:none;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));
-    padding:4px 8px;border-radius:6px;font:12px var(--f-dato, ui-monospace, monospace);background:${C.accion};color:${C.sobreAccion}`;
+    padding:4px 8px;border-radius:var(--r-sm, 6px);font:var(--t-xs, .75rem) var(--f-dato, ui-monospace, monospace);background:${C.accion};color:${C.sobreAccion}`;
   const lectura = document.createElement('p');
   lectura.className = 'sc-grafica__lectura sc-solo-lector';
   lectura.setAttribute('aria-live', 'polite');

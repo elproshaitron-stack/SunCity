@@ -2,11 +2,11 @@
 
 Revisión del 24 de diciembre de 2026 sobre la rama del [PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43), con `main` (`07849d5`) integrado, versión 0.9.0. De las diez condiciones del [plan de cierre](../07-PLAN-DE-CIERRE.md), 7 se cumplen, 2 se cumplen en parte y 1 sigue pendiente.
 
-`python verificar.py` termina con **10 PASA, 1 AVISO, 0 FALLA y código 0**. La paridad de tendencia entre Python y JavaScript pasa los 119 casos. Los datos de prueba pasan 7 de 7 comprobaciones de aceptación y los observados, 5 de 7: faltan Yale y ECOSTRESS. La evidencia de las condiciones 2 a 6 son las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks): cada una guarda su informe.
+`python verificar.py` termina con **11 PASA, 1 AVISO, 0 FALLA y código 0**. La paridad de tendencia entre Python y JavaScript pasa los 119 casos. Los datos de prueba pasan 7 de 7 comprobaciones de aceptación y los observados, 5 de 7: faltan Yale y ECOSTRESS. La evidencia de las condiciones 2 a 6 son las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks): cada una guarda su informe.
 
 | # | Condición | Estado | Evidencia hoy | Qué falta y de quién |
 |---|---|---|---|---|
-| 1 | Las dos vías usan los mismos tokens y componentes | **Cumple** | Las cinco rutas usan componentes `sc-` y el tema térmico de `tokens.css` (D29). La revisión de colores de `verificar.py` pasa con las excepciones justificadas en el verificador | — |
+| 1 | Las dos vías usan los mismos tokens y componentes | **Cumple** | Las cinco rutas usan componentes `sc-` y el tema térmico de `tokens.css` (D29). Cada color, radio y tamaño de letra sale de un token: `verificar.py` falla si encuentra uno suelto, con las excepciones justificadas en el verificador | — |
 | 2 | Cada componente tiene todos sus estados dibujados | **Cumple** | `compartido/catalogo.html`: 20 componentes, cada estado en los tres temas, con su código; cursor, foco y presionado fijados desde el CSS real. La integración continua compara 60 capturas, una por componente y por tema | — |
 | 3 | Cada pantalla resuelve carga, vacío, error, sin red y datos parciales según corresponda | **Cumple** | Playwright cubre carga, serie vacía, respaldo y error de POWER, semana sin NASA GIBS, escena 3D que no se descarga, recuperación de CSV dañado, sector sin cálculo, datos parciales y reintento de Método. La condición 7 recoge la prueba de red externa bloqueada | — |
 | 4 | Accesibilidad WCAG 2.2 AA | Parcial | 36 escenarios de axe a tres tamaños sin infracciones, con la escena encendida y sin encender. 15 recorridos automáticos con el tabulador: en cada parada el foco está a la vista, nada lo tapa y al final se sale de la página. El [recorrido A15](recorrido-a15.md) registra el orden del foco y las correcciones | Revisión con NVDA o VoiceOver y prueba en celular real (B10) |
@@ -37,6 +37,10 @@ Antes de D31, con la escena 3D encendida al abrir, una medición local daba 61 e
 - **10.** Navarrete y Mario aprueban o cambian D26 y D27, y Navarrete, D22. El carril C integra Yale y ECOSTRESS cuando lleguen, comprueba los siete criterios de aceptación y guarda la evidencia de C13.
 
 A18 se marca cuando las diez condiciones estén verificadas.
+
+## Corrección registrada el 24 de diciembre
+
+La primera versión de esta revisión dio por cumplida la condición 1 con evidencia solo de los colores, y el plan pide además que no quede "un radio o tamaño suelto". Quedaban 82 valores escritos a mano: 18 radios y 64 tamaños de letra. Pasaron a tokens y `verificar.py` los vigila. La observación venía de la revisión automática del PR #41.
 
 ## Corrección registrada el 15 de noviembre
 
