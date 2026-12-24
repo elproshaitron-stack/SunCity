@@ -441,7 +441,7 @@ textarea.sc-campo__control { min-height: calc(var(--tactil) * 2); padding: var(-
 .sc-tabla th.sc-num .sc-tabla__orden { flex-direction: row-reverse; }
 
 @media (max-width: 640px) {
-  .sc-tabla--tarjetas thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sc-tabla--tarjetas thead:not(:has(.sc-tabla__orden)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .sc-tabla--tarjetas, .sc-tabla--tarjetas caption, .sc-tabla--tarjetas tbody, .sc-tabla--tarjetas tr { display: block; }
   .sc-tabla--tarjetas tr {
     margin-bottom: var(--e-3); padding: var(--e-2) var(--e-3);
@@ -452,6 +452,12 @@ textarea.sc-campo__control { min-height: calc(var(--tactil) * 2); padding: var(-
     padding: var(--e-1) 0; border: 0; text-align: left;
   }
   .sc-tabla--tarjetas tbody th { display: block; }
+  /* Si la tabla se ordena, sus botones quedan a la vista en una fila que se desliza: sirven con el dedo y no hay foco escondido */
+  .sc-tabla--tarjetas thead:has(.sc-tabla__orden) { display: block; margin-bottom: var(--e-3); }
+  .sc-tabla--tarjetas thead:has(.sc-tabla__orden) tr { display: flex; gap: var(--e-2); margin: 0; padding: 3px; border: 0; overflow-x: auto; scrollbar-width: none; }
+  .sc-tabla--tarjetas thead th:has(.sc-tabla__orden) { flex: none; display: block; padding: 0; border: 0; }
+  .sc-tabla--tarjetas thead:has(.sc-tabla__orden) th:not(:has(.sc-tabla__orden)) { display: none; }
+  .sc-tabla--tarjetas .sc-tabla__orden { min-height: var(--tactil); margin: 0; padding: 0 var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-pill); white-space: nowrap; }
   .sc-tabla--tarjetas td.sc-num { text-align: right; }
   .sc-tabla--tarjetas tbody th { font-size: var(--t-base); text-align: left; padding-bottom: var(--e-2); }
   .sc-tabla--tarjetas td::before {

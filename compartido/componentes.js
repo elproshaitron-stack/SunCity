@@ -10,7 +10,7 @@
  *   SC.toast(texto, {tipo, accion, duracion})         tipo: exito | deshacer | error
  *   SC.cargando(boton, siONo)             estado cargando de un sc-boton
  *   SC.errorCampo(control, mensaje|null)  muestra o quita el error de un sc-campo
- *   SC.ordenarTabla(tabla)                activa el orden de una sc-tabla (automático con data-sc-ordenable)
+ *   SC.ordenarTabla(tabla)                activa el orden de una sc-tabla (automático con data-sc-ordenable); si ya lo estaba, lo reaplica
  *   SC.marcosTabla()                      vuelve enfocable cada .sc-tabla-marco que desborda (automático)
  *
  * Y dos elementos propios, en DOM normal para que los estilen tokens y componentes:
@@ -239,27 +239,32 @@
     return isNaN(n) ? -Infinity : n;
   }
 
+  function aplicarOrden(tabla) {
+    var th = tabla.querySelector('thead th[aria-sort="ascending"], thead th[aria-sort="descending"]'), cuerpo = tabla.tBodies[0];
+    if (!th || !cuerpo) return;
+    var i = Array.prototype.indexOf.call(th.parentElement.children, th);
+    var numero = th.classList.contains("sc-num"), sube = th.getAttribute("aria-sort") === "ascending";
+    var filas = Array.prototype.slice.call(cuerpo.rows);
+    filas.sort(function (a, b) {
+      var x = valorCelda(a, i, numero), y = valorCelda(b, i, numero);
+      var r = numero ? x - y : String(x).localeCompare(String(y), "es", { numeric: true });
+      return sube ? r : -r;
+    });
+    filas.forEach(function (f) { cuerpo.appendChild(f); });
+  }
   SC.ordenarTabla = function (tabla) {
     tabla = porId(tabla);
-    if (!tabla || tabla.dataset.scOrden) return;
+    if (!tabla) return;
+    // Ya activa: llegaron filas nuevas, y quedan en el orden que la persona haya elegido
+    if (tabla.dataset.scOrden) { aplicarOrden(tabla); return; }
     tabla.dataset.scOrden = "1";
     tabla.addEventListener("click", function (e) {
       var b = e.target.closest(".sc-tabla__orden");
       if (!b) return;
-      var th = b.closest("th"), fila = th.parentElement;
-      var i = Array.prototype.indexOf.call(fila.children, th);
-      var numero = th.classList.contains("sc-num");
-      var sube = th.getAttribute("aria-sort") !== "ascending";
-      Array.prototype.forEach.call(fila.children, function (h) { if (h !== th) h.removeAttribute("aria-sort"); });
+      var th = b.closest("th"), sube = th.getAttribute("aria-sort") !== "ascending";
+      Array.prototype.forEach.call(th.parentElement.children, function (h) { if (h !== th) h.removeAttribute("aria-sort"); });
       th.setAttribute("aria-sort", sube ? "ascending" : "descending");
-      var cuerpo = tabla.tBodies[0];
-      var filas = Array.prototype.slice.call(cuerpo.rows);
-      filas.sort(function (a, b2) {
-        var x = valorCelda(a, i, numero), y = valorCelda(b2, i, numero);
-        var r = numero ? x - y : String(x).localeCompare(String(y), "es", { numeric: true });
-        return sube ? r : -r;
-      });
-      filas.forEach(function (f) { cuerpo.appendChild(f); });
+      aplicarOrden(tabla);
     });
   };
 
@@ -453,6 +458,21 @@
   function revisarMarcos() {
     if (turnoMarcos) return;
     turnoMarcos = raiz.requestAnimationFrame(function () { turnoMarcos = 0; SC.marcosTabla(); });
+  }
+
+  /* ── Filas que se deslizan ────────────────────────────────────────
+     Si lo que recibe el foco solo asoma en una fila con desplazamiento horizontal, el navegador lo deja así. Aquí se trae
+     completo, con lugar para el desvanecido de las orillas (WCAG 2.4.11). Con el dedo o el ratón se espera al clic: moverlo
+     al bajar el dedo haría que el toque cayera en otra parte. */
+  doc.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) traerEnSuFila(e.target.closest("label") || e.target); });
+  doc.addEventListener("click", function (e) { var opcion = e.target.closest("label"); if (opcion) traerEnSuFila(opcion); });
+  function traerEnSuFila(pieza) {
+    for (var fila = pieza.parentElement; fila && fila !== doc.body; fila = fila.parentElement) {
+      if (fila.scrollWidth <= fila.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(fila).overflowX)) continue;
+      var p = pieza.getBoundingClientRect(), f = fila.getBoundingClientRect();
+      if (p.left < f.left + 14 || p.right > f.right - 40) fila.scrollBy({ left: (p.left + p.right - f.left - f.right) / 2 });
+      return;
+    }
   }
 
   /* ── Arranque ─────────────────────────────────────────────────── */

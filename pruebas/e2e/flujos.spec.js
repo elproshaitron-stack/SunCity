@@ -1,6 +1,6 @@
 // C5: flujos de punta a punta. Usa roles y textos visibles, no clases ni ids de maquetación,
 // para que sobrevivan a los cambios de interfaz de cada vía.
-const { test, expect, SECTOR, leerJSON, angosta, botonEscena, escena } = require('./ayuda');
+const { test, expect, SECTOR, leerJSON, angosta, botonEscena, escena, CON_ESCENA } = require('./ayuda');
 
 const veredicto = (page) => page.getByRole('article').filter({ hasText: 'Cambio por década' });
 
@@ -135,11 +135,26 @@ test.describe('Vía B', () => {
     await expect(expediente.getByRole('heading', { level: 2 })).toHaveText(nombre);
   });
 
+  test('la tabla de sectores se ordena a cualquier tamaño', async ({ page }) => {
+    await page.goto('/via-b/');
+    const boton = page.getByRole('button', { name: 'Superficie' });
+    // Las celdas, por CSS: con dos consultas seguidas por rol en la misma región, el Firefox de Playwright 1.65 se cae
+    const celdas = page.locator('#tabla-sectores [data-etiqueta="Superficie"]');
+    const areas = async () => (await celdas.allTextContents()).map(parseFloat);
+    await boton.click();   // puede ser antes de que lleguen las filas: también deben quedar en orden
+    await expect(celdas.first()).toBeVisible();
+    const subiendo = await areas();
+    expect(subiendo.length).toBeGreaterThan(1);
+    expect(subiendo).toEqual([...subiendo].sort((a, b) => a - b));
+    await boton.click();
+    expect(await areas()).toEqual([...subiendo].reverse());
+  });
+
   test('sin NASA GIBS, la semana lo dice y el cambio por década sigue', async ({ page }) => {
     await page.goto('/via-b/');
     await page.getByRole('radio', { name: 'Una semana' }).check();
     const aviso = page.getByText(/No se pudo leer la temperatura de NASA GIBS en la semana del/);
-    await expect(aviso).toBeVisible();
+    await expect(aviso).toBeVisible(CON_ESCENA);
     await expect(aviso.getByRole('button', { name: 'Reintentar' })).toBeVisible();
     await expect(page).toHaveURL(/periodo=\d{4}-\d\d-\d\d/);
     await page.getByRole('radio', { name: 'Cambio por década' }).check();
@@ -160,8 +175,8 @@ test.describe('Escena 3D', () => {
         expect(pedidos).toEqual([]);
         await botonEscena(page).click();
       }
-      await expect(escena(page)).toBeVisible();
-      await expect(botonEscena(page)).toBeHidden();
+      await expect(escena(page)).toBeVisible(CON_ESCENA);
+      await expect(botonEscena(page)).toBeHidden(CON_ESCENA);
     });
   }
 
@@ -175,16 +190,16 @@ test.describe('Escena 3D', () => {
 
     await page.unroute('**/maplibre-gl.js');
     await botonEscena(page).click();
-    await expect(escena(page)).toBeVisible();
+    await expect(escena(page)).toBeVisible(CON_ESCENA);
     await expect(aviso).toBeHidden();
-    await expect(botonEscena(page)).toBeHidden();
+    await expect(botonEscena(page)).toBeHidden(CON_ESCENA);
   });
 
   test('Vía A: elegir una ciudad la enciende también en el celular', async ({ page }) => {
     await page.goto('/via-a/');
     await page.getByRole('combobox', { name: 'Ciudad' }).selectOption({ label: 'Monterrey' });
     await expect(veredicto(page)).toContainText('Monterrey, Nuevo León');
-    await expect(escena(page)).toBeVisible();
+    await expect(escena(page)).toBeVisible(CON_ESCENA);
   });
 });
 
@@ -211,6 +226,8 @@ test('las dos vías muestran la procedencia de sus datos', async ({ page }) => {
     const producto = leerJSON(archivo).productos.map((p) => p.producto).join(', ');
     expect(producto).not.toBe('');
     await page.goto(ruta);
+    // Con la página ya completa: mientras crece, el pie se mueve bajo el cursor
+    await expect(ruta === '/via-a/' ? veredicto(page) : page.locator('#sector:enabled')).toBeVisible();
     const pie = page.locator('sc-pie');
     await pie.getByText('Procedencia de los datos', { exact: true }).click();
     await expect(pie.getByText(`Producto: ${producto}`, { exact: true })).toBeVisible();

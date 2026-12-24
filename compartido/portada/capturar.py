@@ -5,11 +5,13 @@ movimiento usa estas capturas de esa misma escena, sin retoques. Las dos vías a
 fotografía de su escena (datos/escena/celular.webp, acostado.webp y tableta.webp), hasta que alguien la enciende
 (compartido/vista.js, diferir).
 
+    pip install playwright pillow      (solo para capturar; no hacen falta para verificar ni para usar el sitio)
     python servir.py 8000
     python compartido/portada/capturar.py http://localhost:8000/
 
-Las capturas muestran cifras, así que se rehacen cuando cambian los datos: capturas.json guarda la huella de los que tenía
-cada grupo, y verificar.py falla si ya no coinciden. Para revisarlo sin navegador:
+Usa el Microsoft Edge instalado, con tarjeta gráfica. Las capturas muestran cifras, así que se rehacen cuando cambian los
+datos: capturas.json guarda la huella de los que tenía cada grupo, y verificar.py falla si ya no coinciden. Para revisarlo
+sin navegador:
 
     python compartido/portada/capturar.py --revisar
 """

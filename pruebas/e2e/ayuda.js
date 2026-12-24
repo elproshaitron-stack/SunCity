@@ -38,4 +38,7 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect, RAIZ, SECTOR, leerJSON, angosta, botonEscena, escena };
+// Crear la escena sin tarjeta gráfica, como en la integración continua, toma varios segundos
+const CON_ESCENA = { timeout: 25_000 };
+
+module.exports = { test, expect: base.expect, RAIZ, SECTOR, leerJSON, angosta, botonEscena, escena, CON_ESCENA };

@@ -31,6 +31,8 @@ test.describe('Catálogo @visual', () => {
   for (const id of SECCIONES) {
     for (const tema of TEMAS) {
       test(`${id} · ${tema}`, async ({ page }) => {
+        // Sola en la página: su captura no se mueve un píxel porque otra sección haya cambiado de alto
+        await page.evaluate((sola) => document.querySelectorAll('section.cat-sec').forEach((s) => { s.hidden = s.id !== sola; }), id);
         const caja = page.locator(`section#${id} .cat-tema.tema-${tema}`);
         await caja.scrollIntoViewIfNeeded();
         await expect(caja).toHaveScreenshot(`${id}-${tema}.png`);
