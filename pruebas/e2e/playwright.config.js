@@ -33,10 +33,11 @@ for (const [ancho, viewport] of Object.entries(anchos)) {
   });
 }
 
+// Ventana alta: ninguna sección del catálogo se desplaza, y la barra fija no tapa la captura
 proyectos.push({
   name: 'visual',
   testMatch: 'catalogo-visual.spec.js',
-  use: { ...motores.chromium, viewport: anchos.escritorio, deviceScaleFactor: 1 },
+  use: { ...motores.chromium, viewport: { width: 1366, height: 2000 }, deviceScaleFactor: 1 },
 });
 
 module.exports = defineConfig({
