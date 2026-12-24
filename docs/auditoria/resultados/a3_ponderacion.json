@@ -1,0 +1,585 @@
+{
+ "metodos": {
+  "area_D23": {
+   "HMO-C": {
+    "pend": 0.337,
+    "lo": 0.049,
+    "hi": 0.658,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.316,
+    "lo": 0.104,
+    "hi": 0.71,
+    "p": 0.0083,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.397,
+    "lo": 0.093,
+    "hi": 0.619,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.231,
+    "lo": -0.06,
+    "hi": 0.432,
+    "p": 0.0933,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.367,
+    "lo": 0.001,
+    "hi": 0.609,
+    "p": 0.0412,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.677,
+    "lo": 0.497,
+    "hi": 0.895,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.6,
+    "lo": 0.423,
+    "hi": 0.877,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.521,
+    "lo": 0.244,
+    "hi": 0.778,
+    "p": 0.0002,
+    "n": 19
+   }
+  },
+  "centro_anterior": {
+   "HMO-C": {
+    "pend": 0.295,
+    "lo": 0.023,
+    "hi": 0.622,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.305,
+    "lo": 0.057,
+    "hi": 0.68,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.369,
+    "lo": 0.084,
+    "hi": 0.617,
+    "p": 0.0236,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.208,
+    "lo": -0.053,
+    "hi": 0.403,
+    "p": 0.0933,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.291,
+    "lo": -0.054,
+    "hi": 0.578,
+    "p": 0.0933,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.658,
+    "lo": 0.455,
+    "hi": 0.869,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.646,
+    "lo": 0.465,
+    "hi": 0.915,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.539,
+    "lo": 0.269,
+    "hi": 0.778,
+    "p": 0.0001,
+    "n": 19
+   }
+  },
+  "tocadas_sin_peso": {
+   "HMO-C": {
+    "pend": 0.344,
+    "lo": 0.079,
+    "hi": 0.643,
+    "p": 0.0286,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.312,
+    "lo": 0.099,
+    "hi": 0.727,
+    "p": 0.0158,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.398,
+    "lo": 0.101,
+    "hi": 0.671,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.212,
+    "lo": -0.081,
+    "hi": 0.447,
+    "p": 0.1248,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.344,
+    "lo": -0.009,
+    "hi": 0.596,
+    "p": 0.0684,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.61,
+    "lo": 0.451,
+    "hi": 0.883,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.554,
+    "lo": 0.337,
+    "hi": 0.811,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.471,
+    "lo": 0.208,
+    "hi": 0.743,
+    "p": 0.0004,
+    "n": 19
+   }
+  },
+  "solo_interiores": {
+   "HMO-C": {
+    "pend": 0.359,
+    "lo": 0.089,
+    "hi": 0.803,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.36,
+    "lo": 0.156,
+    "hi": 0.647,
+    "p": 0.0014,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.406,
+    "lo": 0.158,
+    "hi": 0.6,
+    "p": 0.0032,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.189,
+    "lo": -0.058,
+    "hi": 0.439,
+    "p": 0.0801,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.349,
+    "lo": -0.067,
+    "hi": 0.684,
+    "p": 0.0933,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.741,
+    "lo": 0.52,
+    "hi": 1.053,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 1.006,
+    "lo": 0.745,
+    "hi": 1.294,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.653,
+    "lo": 0.397,
+    "hi": 0.947,
+    "p": 0.0002,
+    "n": 19
+   }
+  },
+  "obs_px_ge3_D03": {
+   "HMO-C": {
+    "pend": 0.337,
+    "lo": 0.049,
+    "hi": 0.658,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.316,
+    "lo": 0.104,
+    "hi": 0.71,
+    "p": 0.0083,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.397,
+    "lo": 0.093,
+    "hi": 0.619,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.231,
+    "lo": -0.06,
+    "hi": 0.432,
+    "p": 0.0933,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.367,
+    "lo": 0.001,
+    "hi": 0.609,
+    "p": 0.0412,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.677,
+    "lo": 0.497,
+    "hi": 0.895,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.6,
+    "lo": 0.423,
+    "hi": 0.877,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.521,
+    "lo": 0.244,
+    "hi": 0.778,
+    "p": 0.0002,
+    "n": 19
+   }
+  },
+  "espacial_primero": {
+   "HMO-C": {
+    "pend": 0.344,
+    "lo": 0.076,
+    "hi": 0.705,
+    "p": 0.0103,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.284,
+    "lo": 0.034,
+    "hi": 0.728,
+    "p": 0.0128,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.403,
+    "lo": 0.099,
+    "hi": 0.633,
+    "p": 0.0194,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.255,
+    "lo": -0.122,
+    "hi": 0.486,
+    "p": 0.1863,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.301,
+    "lo": -0.004,
+    "hi": 0.617,
+    "p": 0.0581,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.661,
+    "lo": 0.475,
+    "hi": 0.894,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.578,
+    "lo": 0.383,
+    "hi": 0.872,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.491,
+    "lo": 0.219,
+    "hi": 0.797,
+    "p": 0.0032,
+    "n": 19
+   }
+  },
+  "anomalia": {
+   "HMO-C": {
+    "pend": 0.316,
+    "lo": 0.06,
+    "hi": 0.572,
+    "p": 0.0158,
+    "n": 19
+   },
+   "HMO-N": {
+    "pend": 0.362,
+    "lo": 0.044,
+    "hi": 0.686,
+    "p": 0.0344,
+    "n": 19
+   },
+   "HMO-NE": {
+    "pend": 0.339,
+    "lo": 0.049,
+    "hi": 0.576,
+    "p": 0.0236,
+    "n": 19
+   },
+   "HMO-SE": {
+    "pend": 0.147,
+    "lo": -0.084,
+    "hi": 0.403,
+    "p": 0.2983,
+    "n": 19
+   },
+   "HMO-S": {
+    "pend": 0.264,
+    "lo": -0.042,
+    "hi": 0.597,
+    "p": 0.0801,
+    "n": 19
+   },
+   "HMO-SO": {
+    "pend": 0.625,
+    "lo": 0.47,
+    "hi": 0.821,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-O": {
+    "pend": 0.602,
+    "lo": 0.391,
+    "hi": 0.836,
+    "p": 0.0,
+    "n": 19
+   },
+   "HMO-NO": {
+    "pend": 0.47,
+    "lo": 0.223,
+    "hi": 0.721,
+    "p": 0.0003,
+    "n": 19
+   }
+  }
+ },
+ "borde": {
+  "HMO-C": {
+   "celdas": 25,
+   "equivalentes": 13.1,
+   "peso_en_celdas_parciales": 0.619,
+   "celdas_parciales": 20
+  },
+  "HMO-N": {
+   "celdas": 45,
+   "equivalentes": 23.8,
+   "peso_en_celdas_parciales": 0.58,
+   "celdas_parciales": 35
+  },
+  "HMO-NE": {
+   "celdas": 34,
+   "equivalentes": 13.5,
+   "peso_en_celdas_parciales": 0.853,
+   "celdas_parciales": 32
+  },
+  "HMO-SE": {
+   "celdas": 35,
+   "equivalentes": 19.8,
+   "peso_en_celdas_parciales": 0.648,
+   "celdas_parciales": 28
+  },
+  "HMO-S": {
+   "celdas": 47,
+   "equivalentes": 22.6,
+   "peso_en_celdas_parciales": 0.735,
+   "celdas_parciales": 41
+  },
+  "HMO-SO": {
+   "celdas": 41,
+   "equivalentes": 20.2,
+   "peso_en_celdas_parciales": 0.605,
+   "celdas_parciales": 33
+  },
+  "HMO-O": {
+   "celdas": 51,
+   "equivalentes": 21.1,
+   "peso_en_celdas_parciales": 0.953,
+   "celdas_parciales": 50
+  },
+  "HMO-NO": {
+   "celdas": 75,
+   "equivalentes": 45.9,
+   "peso_en_celdas_parciales": 0.477,
+   "celdas_parciales": 51
+  }
+ },
+ "faltantes": {
+  "2001": {
+   "compuestos": 11,
+   "frac_sin_dato": 0.098,
+   "min_obs_celda": 9,
+   "celdas_con_menos_de_3": 0
+  },
+  "2002": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.014,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2003": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.059,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2004": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.014,
+   "min_obs_celda": 11,
+   "celdas_con_menos_de_3": 0
+  },
+  "2005": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.045,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2006": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.218,
+   "min_obs_celda": 8,
+   "celdas_con_menos_de_3": 0
+  },
+  "2007": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.068,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2008": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.084,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2009": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.045,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2010": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.071,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2011": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.069,
+   "min_obs_celda": 11,
+   "celdas_con_menos_de_3": 0
+  },
+  "2012": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.0,
+   "min_obs_celda": 12,
+   "celdas_con_menos_de_3": 0
+  },
+  "2013": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.135,
+   "min_obs_celda": 9,
+   "celdas_con_menos_de_3": 0
+  },
+  "2014": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.055,
+   "min_obs_celda": 11,
+   "celdas_con_menos_de_3": 0
+  },
+  "2015": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.083,
+   "min_obs_celda": 11,
+   "celdas_con_menos_de_3": 0
+  },
+  "2016": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.097,
+   "min_obs_celda": 10,
+   "celdas_con_menos_de_3": 0
+  },
+  "2017": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.181,
+   "min_obs_celda": 9,
+   "celdas_con_menos_de_3": 0
+  },
+  "2018": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.186,
+   "min_obs_celda": 8,
+   "celdas_con_menos_de_3": 0
+  },
+  "2019": {
+   "compuestos": 12,
+   "frac_sin_dato": 0.001,
+   "min_obs_celda": 11,
+   "celdas_con_menos_de_3": 0
+  }
+ },
+ "cuantizacion": {
+  "paleta_min_k": 100.01,
+  "paleta_max_k": 501.01,
+  "paso_k": 0.6000000000000227,
+  "obs_min_k": 288.5,
+  "obs_max_k": 309.5,
+  "frac_en_extremos": 0.0,
+  "sigma_cuantizacion_k": 0.173
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "decision": "D27 (congelada el 11 dic 2026 antes de recalcular; pendiente de aprobación)",
+ "generado": "2026-12-11",
+ "ventana_1km": [
+  40,
+  220,
+  250,
+  480
+ ],
+ "pixeles_en_ventana": 41400,
+ "embudo": [
+  {
+   "criterio": "1 distancia",
+   "pixeles_que_cumplen_solo_este": 6763,
+   "pixeles_acumulados": 6763
+  },
+  {
+   "criterio": "2 cobertura estable",
+   "pixeles_que_cumplen_solo_este": 1952,
+   "pixeles_acumulados": 1952
+  },
+  {
+   "criterio": "3 lejos de agricultura",
+   "pixeles_que_cumplen_solo_este": 4961,
+   "pixeles_acumulados": 1654
+  },
+  {
+   "criterio": "4 NDVI bajo y estable",
+   "pixeles_que_cumplen_solo_este": 285,
+   "pixeles_acumulados": 285
+  },
+  {
+   "criterio": "5 elevación",
+   "pixeles_que_cumplen_solo_este": 3630,
+   "pixeles_acumulados": 171
+  },
+  {
+   "criterio": "6 disponibilidad de LST",
+   "pixeles_que_cumplen_solo_este": 6763,
+   "pixeles_acumulados": 171
+  }
+ ],
+ "elevacion_media_mancha_m": 225.8,
+ "bloques": 1,
+ "bloques_descartados_por_tamano": 50,
+ "detalle": [
+  {
+   "id": "HMO-R01",
+   "tipo": "referencia",
+   "clase": "referencia_desierto_objetiva",
+   "nombre": "Desierto R1 (14 km al O)",
+   "ensamble": true,
+   "alterna": false,
+   "pixeles_modis": 66,
+   "area_km2": 56.6,
+   "distancia_a_la_mancha_km": 14.25,
+   "rumbo": "O",
+   "rumbo_grados": 277.7,
+   "elevacion_m": 154,
+   "ndvi_temporada_2001_2019": 0.185,
+   "ndvi_pendiente_decada": 0.0077,
+   "clase_igbp": 7,
+   "clase_igbp_nombre": "matorral abierto",
+   "anios_lst_min": 19,
+   "etiqueta": [
+    -111.34027,
+    29.09921
+   ],
+   "fuente_cartografica": "Bloque de píxeles de MODIS que cumple los criterios congelados de D27: MCD12Q1 (GIBS), MOD13Q1 y Copernicus DEM GLO-90 (Planetary Computer), AGEB de INEGI"
+  }
+ ],
+ "fuentes": {
+  "IGBP": "MODIS_Combined_L3_IGBP_Land_Cover_Type_Annual (NASA GIBS, nivel 8, paleta https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_IGBP_Land_Cover_Type.xml)",
+  "NDVI": "MOD13Q1 v061 (Planetary Computer, modis-13Q1-061)",
+  "elevacion": "Copernicus DEM GLO-90 (Planetary Computer, cop-dem-glo-90)",
+  "LST": "MOD11A2 v061 Terra de noche (Planetary Computer), solo disponibilidad",
+  "AGEB": "INEGI wscatgeo v2, localidad y municipio"
+ }
+}

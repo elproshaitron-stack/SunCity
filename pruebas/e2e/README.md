@@ -12,11 +12,13 @@ Playwright inicia el servidor local. Los flujos se ejecutan a 375, 768 y 1366 px
 
 La integración continua ejecuta los tres motores por separado y guarda sus informes en GitHub Actions.
 
+El sector y los productos que buscan las pruebas salen de `via-b/datos/reales/` y de los `metadatos.json`, no de textos fijos. La escena 3D se enciende sola a 1366 px; a 375 y 768 px la página abre con su fotografía y la enciende el botón "Explorar en 3D" o elegir algo que la fotografía no muestra. Las pruebas comprueban los dos caminos, y aceptan el aviso de "necesita WebGL" en un equipo que no lo tenga.
+
 ## Catálogo y accesibilidad
 
 `npm run axe` analiza las rutas y estados a los tres tamaños en Chromium. Cualquier infracción de las reglas seleccionadas hace fallar la prueba.
 
-`npm run visual` compara las capturas del catálogo usando la imagen de Docker de Playwright que usa CI. Usa `npm run visual:actualizar` tras un cambio visual aprobado y revisa las diferencias antes de subir las capturas.
+`npm run visual` compara las capturas del catálogo, una por componente y por tema, usando la imagen de Docker de Playwright que usa CI. Usa `npm run visual:actualizar` tras un cambio visual aprobado y revisa las diferencias antes de subir las capturas. Sin Docker, sube el cambio: la corrida falla y guarda en `capturas-nuevas` las que no coinciden; revísalas y cópialas a `capturas/` con el nombre que ya llevan.
 
 ## Rendimiento móvil
 

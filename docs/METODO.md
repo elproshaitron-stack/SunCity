@@ -6,8 +6,10 @@ Esta es la explicación pública de cómo calcula SunCity. Es la única fuente d
 
 SunCity toma una serie de valores por año y responde tres cosas: cuánto cambia por década, en qué rango es creíble ese cambio y si es significativo. Usa el mismo cálculo en sus dos vías:
 
-- **Región:** cualquier punto del planeta, con datos de NASA POWER de 1981 a 2025.
+- **Región:** cualquier punto del planeta, con datos de NASA POWER de 1981 a 2025. Para empezar, están las 22 ciudades más grandes del norte de México.
 - **Hermosillo:** sectores de la ciudad comparados con su desierto, con temperatura de la superficie medida por satélite.
+
+Las dos se leen igual. En la escena, en las reglas y en las cifras, lo **lleno** es significativo y lo **hueco** no se distingue de cero. Lo **cálido** es más calor (o menos lluvia) y lo **azul**, menos calor (o más lluvia). Todo lo demás va sin color.
 
 ## Qué datos usa
 
@@ -18,8 +20,8 @@ SunCity toma una serie de valores por año y responde tres cosas: cuánto cambia
 | Fuente | NASA POWER, API mensual, sin clave |
 | Modelo | MERRA-2, un reanálisis de la NASA que reconstruye el clima del planeta combinando observaciones |
 | Periodo | 1981 a 2025: 45 años |
-| Escala | Celdas de unas decenas de kilómetros (rejilla de 0.5° de latitud por 0.625° de longitud) |
-| Si la API falla | Hermosillo y Mexicali tienen una copia guardada de la misma serie |
+| Escala | Celdas de unas decenas de kilómetros (rejilla de 0.5° de latitud por 0.625° de longitud). POWER responde con la celda que contiene el punto, sin interpolar; es el contorno punteado que aparece al acercarte |
+| Si la API falla o tarda más de 8 segundos | Las 22 ciudades usan una copia guardada de la misma serie, y la página lo avisa |
 
 Las cinco variables:
 
@@ -33,23 +35,29 @@ Las cinco variables:
 
 **Temporada.** Si eliges un mes, se usa ese mes de cada año. Si eliges el año completo, se usa el valor anual que publica POWER: para la mínima y la máxima es el extremo del año, no un promedio. Comparar siempre la misma época quita el ciclo de las estaciones.
 
+**Las ciudades.** Están todas las manchas urbanas de 250 mil habitantes o más en los nueve estados del norte: Baja California, Baja California Sur, Sonora, Chihuahua, Coahuila, Durango, Nuevo León, Tamaulipas y Sinaloa. La lista sale del Censo 2020, no de sus resultados: elegir las ciudades por su tendencia habría sido hacer trampa. Una mancha es el conjunto de AGEB urbanas de INEGI separadas menos de 300 metros, aunque cruce un límite municipal o estatal, y lleva el nombre de su localidad más poblada: Torreón incluye Gómez Palacio y Lerdo. Las ciudades fronterizas muestran solo su lado mexicano.
+
+**La silueta es de la ciudad; el dato, de su región.** Cada ciudad se dibuja completa, con su contorno real, y se levanta según el cambio de la celda que contiene su centro. La celda no sigue a la ciudad: 6 de las 22 caben enteras en la suya, las demás se reparten entre dos o más, y en Torreón, Mazatlán y Tampico la mayor parte queda en la celda de junto. Cada resultado dice qué parte de la mancha cae en la suya. De lejos la silueta se agranda para que se reconozca; de cerca queda en su tamaño.
+
 ### Hermosillo
 
 | Dato | Detalle |
 |---|---|
-| Temperatura de la superficie de noche | MODIS (satélites Terra y Aqua), productos MOD11 y MOD21, a 1 km |
-| Periodo principal | 2001 a 2019. De 2020 a 2025 se dibuja punteado y no entra al cálculo, porque las órbitas de Terra y Aqua empezaron a derivar |
+| Temperatura de la superficie de noche | MODIS (satélites Terra y Aqua), productos originales MOD11A2, MYD11A2, MOD21A2 y MYD21A2 v061, a 1 km, en compuestos de 8 días y con filtro de calidad |
+| Periodo principal | 2001 a 2019. De 2020 a 2024 se dibuja punteado y no entra al cálculo, porque las órbitas de Terra y Aqua empezaron a derivar. La temporada de 2025 no está: el catálogo solo llega al 26 de junio |
 | Temporada | Junio a agosto: las noches más cálidas |
-| Sector | Un área de la ciudad de 9 km² o más |
-| Referencia | Un área de desierto cercano con poca vegetación (NDVI menor que 0.2) |
-| Acercamiento | ECOSTRESS a 70 m, escenas nocturnas despejadas, solo en el sector prioritario |
-| Mapa | El compuesto de 8 días de MODIS Terra (MOD11A2) que publica NASA GIBS, leído píxel por píxel en tu navegador |
+| Sector | Ocho sectores analíticos: AGEB urbanas completas de INEGI agrupadas por rumbo desde el centro, con el Río Sonora como barrera. No son colonias ni una división oficial |
+| Referencia | Un bloque de desierto al oeste de la ciudad, elegido con criterios fijos de vegetación (NDVI menor que 0.2), uso de suelo, elevación y distancia, sin mirar su temperatura. Falta que el equipo lo apruebe |
+| Acercamiento | ECOSTRESS a 70 m: preparado, todavía sin datos |
+| Escena semanal | El compuesto de 8 días de MODIS Terra (MOD11A2) que publica NASA GIBS, leído píxel por píxel en tu navegador |
 
-**El mapa muestra datos reales.** Para el año y el periodo de 8 días que elijas, la capa es la temperatura de la superficie de noche que midió MODIS Terra, tal como la publica NASA GIBS. Cada color de esas imágenes equivale a un intervalo de 0.6 °C, así que se puede leer el valor de cada píxel de 1 km y promediarlo dentro de un sector. Es la foto de un periodo, no una tendencia: no lleva los filtros de calidad del cálculo, y desde 2020 la hora de paso de Terra cambia.
+**La escena muestra datos reales.** Cada bloque de la vista "Una semana" es una celda de MODIS de 1 km, recortada por el borde de su sector. Su altura y su color dicen cuántos grados estuvo por encima del desierto durante esos 8 días: el desierto es el cero. El valor es el que midió MODIS Terra de noche, tal como lo publica NASA GIBS. Cada color de esas imágenes equivale a un intervalo de 0.6 °C, así que se puede leer el valor de cada celda y promediarlo dentro de un sector. Un sector se compara solo si él y el desierto tienen dato en al menos la mitad de su área, la misma regla de las temporadas (D03). Es la foto de una semana, no una tendencia: no lleva los filtros de calidad del cálculo, y desde 2020 la hora de paso de Terra cambia.
 
 La serie de cada sector es la diferencia, año por año, entre la temperatura nocturna del sector y la de su desierto. Así se quita lo que le pasa a toda la región y queda lo propio de la ciudad.
 
-**De dónde salen hoy los números de Hermosillo.** Las series y las tendencias salen de MODIS MOD11, Terra y Aqua, tal como los publica NASA GIBS (D18). Todavía no llevan el filtro fino de calidad ni el producto MOD21, que llegarán con el export de Earth Engine. Y los sectores siguen siendo **cuadros esquemáticos** de unos 3 km por lado: cuando se definan los polígonos reales (D15), los números van a cambiar.
+**De dónde salen hoy los números de Hermosillo.** Las series y las tendencias salen de los productos originales de MODIS de la NASA, servidos por Microsoft Planetary Computer, con su filtro de calidad (D25 y D26). Los sectores son analíticos (D22) y la referencia de desierto es una propuesta con criterios fijos (D27). D26 y D27 esperan la aprobación del equipo; si cambian, los números pueden cambiar.
+
+**Qué tan firme es.** En 3 de los 8 sectores la diferencia con el desierto crece de forma significativa entre 2001 y 2019. Ese resultado depende de decisiones razonables: con el producto MOD21, o empezando la serie en 2003, ninguno alcanza a ser significativo. Por eso la página lo dice junto a la cifra y muestra todas las variantes.
 
 ## Cómo se calcula la tendencia
 
@@ -74,13 +82,15 @@ Se cuentan los pares de años en que el valor sube y los pares en que baja. Si h
 
 La versión en JavaScript y la de Python dan la misma pendiente y el mismo valor p: se compararon en 119 series, con diferencia máxima de 0.00000008.
 
-### El color de un sector
+### Cuándo se enciende un sector
 
-Un sector se pinta de rojo si su valor p ajustado es menor que 0.05, su pendiente es positiva y todo su rango del 95 % está arriba de cero. Azul si pasa lo mismo hacia abajo. Gris en cualquier otro caso. Gris no quiere decir "sin cambio": quiere decir que los datos no alcanzan para afirmarlo.
+Un sector se enciende en cálido si su valor p ajustado es menor que 0.05, su pendiente es positiva y todo su rango del 95 % está arriba de cero. En azul si pasa lo mismo hacia abajo. En cualquier otro caso queda hueco. Hueco no quiere decir "sin cambio": quiere decir que los datos no alcanzan para afirmarlo.
+
+En Región la regla es más simple: una ciudad se enciende si Mann-Kendall da un valor p menor que 0.05. Son 22 pruebas a la vez y el valor p no está ajustado, así que alrededor de una puede salir significativa por azar.
 
 ### Variantes
 
-En Hermosillo el cálculo se repite cambiando un supuesto a la vez: con los años de deriva, con el satélite Aqua, con otra referencia de desierto, con el producto MOD21 y sin 2001 y 2002. La curva de variantes muestra si la tendencia depende de una elección. Las variantes no son pruebas independientes, porque usan datos que se traslapan, y no cuentan para el color.
+En Hermosillo el cálculo se repite cambiando un supuesto a la vez: con los años de deriva, con el satélite Aqua, con otra referencia de desierto, con el producto MOD21 y sin 2001 y 2002. La curva de variantes muestra si la tendencia depende de una elección. Las variantes no son pruebas independientes, porque usan datos que se traslapan, y no cuentan para el color. Hoy hay un solo bloque de desierto que cumple los criterios, así que la variante con otra referencia no tiene datos.
 
 ## Qué tan fuerte debe ser la señal
 
@@ -105,10 +115,12 @@ Con pocos años, una tendencia chica puede ser real y aun así no salir signific
 | Término | Qué significa |
 |---|---|
 | Cambio por década | Cuánto sube o baja la variable cada 10 años, según la tendencia de toda la serie |
+| AGEB | Área geoestadística básica: la unidad de INEGI con la que se arma el Censo dentro de una ciudad |
 | Celda | El cuadro de la rejilla de MERRA-2 que contiene el punto elegido. Todo lo que está dentro recibe el mismo valor |
 | FDR | Tasa de falsos descubrimientos. El ajuste de Benjamini-Hochberg sube los valores p cuando se prueban varios sectores a la vez |
 | Hamed-Rao | Versión de Mann-Kendall que corrige cuando un año se parece al anterior |
 | LST | Temperatura de la superficie medida por satélite: el suelo, techos y calles, no el aire |
+| Mancha urbana | Las AGEB urbanas contiguas de una ciudad, sin importar el municipio. Es la silueta que se dibuja |
 | Mann-Kendall | Prueba que cuenta cuántos pares de años suben y cuántos bajan para decidir si hay tendencia |
 | MERRA-2 | Reanálisis de la NASA que reconstruye el clima de todo el planeta desde 1980 combinando observaciones |
 | NDVI | Índice de vegetación. Menos de 0.2 es suelo casi sin plantas |
@@ -121,7 +133,7 @@ Con pocos años, una tendencia chica puede ser real y aun así no salir signific
 
 ## Lo que la herramienta no puede ver
 
-- **Región no es ciudad.** Una celda de MERRA-2 cubre Hermosillo y su desierto juntos. La Vía A ve regiones, no ciudades.
+- **Región no es ciudad.** Una celda de MERRA-2 mezcla calles, campo, desierto o mar. La Vía A ve regiones, no ciudades: la silueta que se levanta muestra el resultado de la región donde está la ciudad, no el calor propio de sus calles.
 - **Tendencia no es causa.** Un cambio significativo dice que algo cambió, no por qué, ni el efecto de ninguna medida urbana.
 - **Superficie no es aire.** La temperatura de la superficie no es la que siente una persona, ni mide salud.
 - **Las variantes no son pruebas independientes.** Repiten el cálculo sobre datos que se traslapan.
@@ -133,10 +145,19 @@ Con pocos años, una tendencia chica puede ser real y aun así no salir signific
 ### Datos
 
 - [NASA POWER](https://power.larc.nasa.gov/), API mensual, modelo MERRA-2.
-- [MODIS MOD11A2 v6.1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) y [MOD21A1N v6.1](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD21A1N), en Earth Engine.
-- [ECOSTRESS ECO_L2T_LSTE v002](https://appeears.earthdatacloud.nasa.gov/), descargado con AppEEARS.
-- [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/), capa `MODIS_Terra_L3_Land_Surface_Temp_8Day_Night` y su paleta, para el mapa de Hermosillo.
-- [Islas de calor de Yale, v4](https://developers.google.com/earth-engine/datasets/catalog/YALE_YCEO_UHI_UHI_yearly_averaged_v4), en Earth Engine, solo como cotejo.
+- MODIS v061 de NASA LP DAAC, servido por Microsoft Planetary Computer: [MOD11A2 y MYD11A2](https://planetarycomputer.microsoft.com/dataset/modis-11A2-061), [MOD21A2 y MYD21A2](https://planetarycomputer.microsoft.com/dataset/modis-21A2-061).
+- [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/), capa `MODIS_Terra_L3_Land_Surface_Temp_8Day_Night` y su paleta, para la escena semanal de Hermosillo.
+- INEGI: [Marco Geoestadístico](https://www.inegi.org.mx/temas/mg/), diciembre de 2025, y [Censo de Población y Vivienda 2020](https://www.inegi.org.mx/programas/ccpv/2020/), para las ciudades, los sectores y su población.
+- [ECOSTRESS ECO_L2T_LSTE v002](https://appeears.earthdatacloud.nasa.gov/), con AppEEARS: pendiente.
+- [Islas de calor de Yale, v4](https://developers.google.com/earth-engine/datasets/catalog/YALE_YCEO_UHI_UHI_yearly_averaged_v4), en Earth Engine, solo como cotejo: pendiente.
+
+### Imágenes de fondo
+
+No son datos: ninguna cifra sale de ellas. Son fotografías reales a las que solo se les cambió el tono.
+
+- [Sentinel-2 L2A](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a) del programa Copernicus, para las ciudades. Contiene datos modificados de Copernicus Sentinel (2026).
+- Blue Marble y [Black Marble](https://earthobservatory.nasa.gov/features/NightLights) de NASA Earth Observatory, para el planeta y el norte de México de noche.
+- Límites, caminos y nombres: [OpenFreeMap](https://openfreemap.org) y [OpenStreetMap](https://www.openstreetmap.org/copyright).
 
 ### Métodos
 
@@ -150,7 +171,7 @@ Con pocos años, una tendencia chica puede ser real y aun así no salir signific
 
 | Vía | Datos |
 |---|---|
-| Región | NASA POWER en vivo, serie 1981-2025. Copia guardada de Hermosillo y Mexicali para cuando la API no responde |
-| Hermosillo | MODIS MOD11A2 y MYD11A2 desde NASA GIBS, junio a agosto de 2001 a 2025 (D18), sobre polígonos esquemáticos (D15). Los datos sintéticos de prueba siguen en `via-b/datos/prueba/` |
+| Región | NASA POWER en vivo, serie 1981-2025. Copia guardada de las 22 ciudades para compararlas y para cuando la API no responde |
+| Hermosillo | MODIS MOD11A2, MYD11A2, MOD21A2 y MYD21A2 v061, junio a agosto de 2001 a 2024, sobre sectores analíticos de AGEB de INEGI. Los datos sintéticos de prueba siguen en `via-b/datos/prueba/` y nunca se muestran como resultados |
 
 La versión del software aparece en el pie de cada página.

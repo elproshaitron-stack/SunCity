@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: https://power.larc.nasa.gov https://gibs.earthdata.nasa.gov https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SunCity · Qué cambia en el clima de tu región</title>
-  <meta name="description" content="Mira cuánto cambia por década una variable del clima en cualquier lugar desde 1981, y si el cambio es significativo. Y dentro de Hermosillo, qué sectores se calientan de noche más que su desierto.">
-  <meta name="theme-color" content="#fbf6ec">
+  <meta name="description" content="Mira cuánto cambia por década el clima en la región de 22 ciudades del norte de México, o de cualquier lugar, desde 1981, y si el cambio es significativo. Y dentro de Hermosillo, qué sectores se calientan de noche más que su desierto.">
+  <meta name="theme-color" content="#070c11">
   <link rel="icon" href="compartido/marca/icono-48.png" type="image/png">
   <link rel="apple-touch-icon" href="compartido/marca/icono-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,116 +15,77 @@
   <meta property="og:site_name" content="SunCity">
   <meta property="og:locale" content="es_MX">
   <meta property="og:title" content="SunCity · Qué cambia en el clima de tu región">
-  <meta property="og:description" content="Mira cuánto cambia por década una variable del clima en cualquier lugar desde 1981, y si el cambio es significativo. Y dentro de Hermosillo, qué sectores se calientan de noche más que su desierto.">
+  <meta property="og:description" content="Mira cuánto cambia por década el clima en la región de 22 ciudades del norte de México, o de cualquier lugar, desde 1981, y si el cambio es significativo. Y dentro de Hermosillo, qué sectores se calientan de noche más que su desierto.">
   <meta property="og:image" content="compartido/marca/compartir.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Logo de SunCity: un marcador de mapa con el sol, un saguaro y una ciudad al atardecer.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="compartido/vendor/fuentes/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="compartido/vendor/fuentes/fuentes.css">
   <link rel="stylesheet" href="compartido/tokens.css">
   <link rel="stylesheet" href="compartido/componentes.css">
+  <link rel="stylesheet" href="compartido/termico.css">
+  <link rel="stylesheet" href="compartido/portada/portada.css">
   <script src="compartido/componentes.js" defer></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: var(--f-texto); font-size: var(--t-base); line-height: var(--lh-texto);
-      color: var(--texto); background: var(--superficie); font-synthesis: none;
-    }
-    main:focus { outline: none; }
-    .ancho { width: min(72rem, 100% - 2 * clamp(var(--e-4), 4vw, var(--e-7))); margin-inline: auto; }
-
-    /* Portada: el titular sobre la noche */
-    .portada { padding: var(--e-8) 0 var(--e-7); background: var(--fondo-escenario); background-color: var(--superficie); color: var(--texto); }
-    .portada-logo { display: block; width: 112px; height: 112px; margin-bottom: var(--e-4); }
-    .portada h1 {
-      margin: 0 0 var(--e-4); max-width: 18ch;
-      font-family: var(--f-titulo); font-weight: 500; font-size: var(--t-3xl);
-      line-height: var(--lh-titulo); letter-spacing: -.02em; text-wrap: balance;
-    }
-    .portada p { margin: 0 0 var(--e-3); max-width: 58ch; color: var(--texto-2); font-size: var(--t-lg); }
-    .portada .acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-5); }
-
-    /* Las dos vías */
-    .vias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-5); padding: var(--e-7) 0 var(--e-6); }
-    .via { display: grid; align-content: start; gap: var(--e-3); }
-    .via .sc-insignia { justify-self: start; }
-    .via h2 { margin: 0; font-family: var(--f-titulo); font-weight: 600; font-size: var(--t-xl); letter-spacing: -.01em; }
-    .via p { margin: 0; color: var(--texto-2); max-width: 52ch; }
-    .via .sc-cifras { margin: var(--e-2) 0; }
-    .via .sc-boton { justify-self: start; margin-top: var(--e-2); }
-
-    /* Límites */
-    .limites { padding: 0 0 var(--e-7); }
-    .limites h2 { margin: 0 0 var(--e-3); font-family: var(--f-titulo); font-weight: 600; font-size: var(--t-xl); letter-spacing: -.01em; }
-    .limites ul { margin: 0; padding-left: var(--e-5); display: grid; gap: var(--e-2); max-width: 62ch; color: var(--texto-2); }
-    .limites strong { color: var(--texto); }
-
-    @media (max-width: 760px) {
-      .portada { padding: var(--e-7) 0 var(--e-6); }
-      .vias { grid-template-columns: minmax(0, 1fr); padding-top: var(--e-6); }
-    }
-  </style>
+  <script type="module" src="compartido/portada/portada.js"></script>
 </head>
-<body>
-  <sc-barra raiz="./" contenido="contenido"><a href="./">SunCity</a></sc-barra>
+<body class="tema-termico">
+  <sc-barra raiz="./" contenido="contenido" variante="cristal"><a href="./">SunCity</a></sc-barra>
 
   <main id="contenido" tabindex="-1">
-    <section class="portada tema-noche" aria-labelledby="titulo">
-      <div class="ancho">
-        <img class="portada-logo" src="compartido/marca/logo-512.png" alt="" width="112" height="112">
+    <!-- Un solo descenso: el planeta, el norte de México y Hermosillo. En pantallas anchas la escena es la de las dos vías, en vivo;
+         en celular, sin WebGL o con menos movimiento, son tres capturas de esa misma escena (compartido/portada/capturar.py) -->
+    <div class="viaje" id="viaje">
+      <div class="viaje-escena" aria-hidden="true">
+        <picture class="viaje-foto" data-activa><source media="(min-width: 900px)" srcset="compartido/portada/planeta-ancha.webp"><img src="compartido/portada/planeta.webp" alt="" fetchpriority="high"></picture>
+        <picture class="viaje-foto"><source media="(min-width: 900px)" srcset="compartido/portada/norte-ancha.webp"><img src="compartido/portada/norte.webp" alt="" loading="lazy"></picture>
+        <picture class="viaje-foto"><source media="(min-width: 900px)" srcset="compartido/portada/hermosillo-ancha.webp"><img src="compartido/portada/hermosillo.webp" alt="" loading="lazy"></picture>
+        <div id="viva" class="viaje-viva sc-mapa"></div>
+        <canvas id="resplandor" class="resplandor" width="1" height="1"></canvas>
+        <div class="velo-viaje"></div>
+        <div id="rotulos-norte" class="rotulos"></div>
+        <div id="rotulos-ciudad" class="rotulos"></div>
+      </div>
+
+      <section class="paso" aria-labelledby="titulo">
         <h1 id="titulo">¿Qué cambia en el clima de tu región?</h1>
-        <p>Elige un lugar y una variable: SunCity calcula cuánto ha cambiado por década desde 1981 y si ese cambio es significativo.</p>
-        <p>En Hermosillo baja al detalle de la ciudad: qué sectores se calientan de noche más rápido que el desierto que los rodea.</p>
-        <p>Todo el cálculo es abierto y se explica paso a paso, con lo que el dato puede y no puede decir.</p>
-        <div class="acciones">
-          <a class="sc-boton sc-boton--primario" href="via-a/">Elegir un lugar
-            <svg class="sc-icono" aria-hidden="true"><use href="compartido/iconos.svg#flecha-derecha"/></svg>
-          </a>
+        <p class="paso-texto">Elige un lugar y una variable. SunCity calcula cuánto ha cambiado por década desde 1981 y si ese cambio es significativo o todavía no se puede afirmar.</p>
+        <div class="paso-acciones">
+          <a class="sc-boton sc-boton--primario" href="via-a/">Elegir un lugar</a>
           <a class="sc-boton sc-boton--secundario" href="via-b/">Ver Hermosillo por sectores</a>
         </div>
-      </div>
-    </section>
-
-    <div class="ancho vias">
-      <section class="via sc-tarjeta" aria-labelledby="via-a-t">
-        <span class="sc-insignia sc-insignia--neutro">Cualquier lugar del planeta</span>
-        <h2 id="via-a-t">Región</h2>
-        <p>Una serie de 45 años de NASA POWER para el punto que elijas. Ves la tendencia por década, su rango del 95 % y si es significativa, y puedes descargar los datos.</p>
-        <dl class="sc-cifras">
-          <div class="sc-cifra"><dt>Datos</dt><dd>MERRA-2</dd></div>
-          <div class="sc-cifra"><dt>Periodo</dt><dd>1981-2025</dd></div>
-        </dl>
-        <a class="sc-boton sc-boton--secundario" href="via-a/">Abrir Región
-          <svg class="sc-icono" aria-hidden="true"><use href="compartido/iconos.svg#flecha-derecha"/></svg>
-        </a>
       </section>
 
-      <section class="via sc-tarjeta" aria-labelledby="via-b-t">
-        <span class="sc-insignia sc-insignia--exploratorio">Polígonos esquemáticos por ahora</span>
-        <h2 id="via-b-t">Hermosillo</h2>
-        <p>Sectores de la ciudad comparados con su desierto, con temperatura de la superficie por satélite. Cada sector tiene su expediente: ciclo del día, serie de noches y qué tan sólido es el resultado.</p>
-        <dl class="sc-cifras">
-          <div class="sc-cifra"><dt>Datos</dt><dd>Satélite</dd></div>
-          <div class="sc-cifra"><dt>Detalle</dt><dd>1 km y 70 m</dd></div>
-        </dl>
-        <a class="sc-boton sc-boton--secundario" href="via-b/">Abrir Hermosillo
-          <svg class="sc-icono" aria-hidden="true"><use href="compartido/iconos.svg#flecha-derecha"/></svg>
-        </a>
+      <section class="paso" aria-labelledby="t-norte">
+        <h2 id="t-norte">El norte y sus ciudades</h2>
+        <p id="dato-norte" class="paso-texto">En la región de 20 de las 22 ciudades más grandes del norte de México, la temperatura media del aire sube de forma significativa desde 1981. En la de 7, llueve menos.</p>
+        <p class="paso-nota">Cada silueta es la mancha urbana real. Su altura es el cambio por década de su región; hueca, si todavía no se distingue de cero.</p>
+        <div class="paso-acciones"><a class="sc-boton sc-boton--secundario" href="via-a/">Abrir Región</a></div>
+      </section>
+
+      <section class="paso" aria-labelledby="t-hermosillo">
+        <h2 id="t-hermosillo">Hermosillo, sector por sector</h2>
+        <p id="dato-hermosillo" class="paso-texto">De noche, 3 de 8 sectores se calientan más rápido que su desierto de referencia, aunque no todas las variantes del cálculo lo confirman.</p>
+        <p class="paso-nota">Aquí la temperatura la mide un satélite, con 1 km de detalle, y todo se compara contra el desierto.</p>
+        <div class="paso-acciones"><a class="sc-boton sc-boton--secundario" href="via-b/">Abrir Hermosillo</a></div>
       </section>
     </div>
 
-    <section class="ancho limites" aria-labelledby="limites-t">
-      <h2 id="limites-t">Lo que esta herramienta no puede ver</h2>
-      <ul>
-        <li><strong>Región no es ciudad.</strong> MERRA-2 trabaja en celdas de decenas de kilómetros: una ciudad y su desierto quedan en la misma celda.</li>
-        <li><strong>Tendencia no es causa.</strong> Un cambio significativo dice que algo cambió, no por qué.</li>
-        <li><strong>Exploratorio.</strong> Tú eliges qué probar, así que el valor p no está ajustado por todas las combinaciones posibles.</li>
-        <li><strong>Hermosillo usa sectores esquemáticos.</strong> Las temperaturas y tendencias son de MODIS, pero los sectores aún son cuadros de unos 3 km; los números cambiarán con los polígonos definitivos.</li>
-      </ul>
-    </section>
+    <div class="lectura">
+      <section class="limites" aria-labelledby="limites-t">
+        <h2 id="limites-t">Lo que SunCity no puede ver</h2>
+        <dl>
+          <div><dt>Región no es ciudad</dt><dd>Región trabaja con celdas de decenas de kilómetros. Cada una mezcla calles, campo, desierto o mar, y una ciudad grande puede repartirse entre varias.</dd></div>
+          <div><dt>Tendencia no es causa</dt><dd>Un cambio significativo dice que algo cambió y cuánto. No dice por qué.</dd></div>
+          <div><dt>Es exploratorio</dt><dd>En Región tú eliges qué probar, así que el valor p no está ajustado por todas las combinaciones posibles.</dd></div>
+          <div><dt>Los sectores son analíticos</dt><dd>En Hermosillo agrupan AGEB urbanas de INEGI para poder compararlas. No son colonias ni una división oficial, y su desierto de referencia sigue en revisión.</dd></div>
+        </dl>
+        <p class="limites-metodo">Todo el cálculo es abierto y se explica paso a paso en <a href="metodo/">Método</a>.</p>
+      </section>
+    </div>
   </main>
 
-  <sc-pie raiz="./"></sc-pie>
+  <sc-pie raiz="./"><p>Datos: NASA POWER (MERRA-2), MODIS y NASA GIBS. Ciudades y sectores: INEGI, Marco Geoestadístico y Censo 2020.</p><p>Fondo: NASA Earth Observatory (Blue Marble y Black Marble); contiene datos modificados de Copernicus Sentinel (2026).</p></sc-pie>
 </body>
 </html>

@@ -3,3 +3,6 @@ __pycache__/
 via-a/pruebas/casos.json
 .DS_Store
 .claude/
+docs/auditoria/trabajo/
+via-b/procesamiento/cache/
+via-a/procesamiento/cache/

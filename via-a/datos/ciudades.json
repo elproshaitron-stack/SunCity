@@ -1,0 +1,448 @@
+{
+ "que_es": "Manchas urbanas de 250 mil habitantes o más en los nueve estados del norte de México (D30)",
+ "regla": {
+  "poblacion_minima": 250000,
+  "censo": 2020,
+  "estados": [
+   "Baja California",
+   "Baja California Sur",
+   "Sonora",
+   "Chihuahua",
+   "Coahuila",
+   "Durango",
+   "Nuevo León",
+   "Tamaulipas",
+   "Sinaloa"
+  ],
+  "separacion_maxima_m": 300,
+  "simplificacion_m": 60,
+  "no_usa": "ninguna variable ni tendencia del clima"
+ },
+ "fuente": {
+  "productor": "Instituto Nacional de Estadística y Geografía (INEGI)",
+  "servicio": "https://gaia.inegi.org.mx/wscatgeo/v2 (Catálogo Único de Claves Geoestadísticas)",
+  "geometria": "INEGI. Marco Geoestadístico, diciembre de 2025",
+  "poblacion": "INEGI. Censo de Población y Vivienda, 2020",
+  "licencia": "Términos de libre uso de la información del INEGI (https://www.inegi.org.mx/inegi/terminos.html)",
+  "descargado": "2026-12-24T04:45:50+00:00"
+ },
+ "siluetas": {
+  "archivo": "siluetas.geojson",
+  "bytes": 221504,
+  "sha256": "a9e72e1e64cf8c950e44345d3b98c6a91569d95decc917c4b6556f44378cc818"
+ },
+ "ciudades": [
+  {
+   "id": "monterrey",
+   "nombre": "Monterrey",
+   "estado": "Nuevo León",
+   "lat": 25.66,
+   "lon": -100.31,
+   "poblacion": 4552031,
+   "area_km2": 844.8,
+   "en_celda": 0.49,
+   "altitud_m": 530,
+   "clave_inegi": "190390001",
+   "agebs": 1854,
+   "localidades": [
+    "Monterrey",
+    "Guadalupe",
+    "Ciudad Apodaca",
+    "Ciudad General Escobedo",
+    "San Nicolás de los Garza",
+    "Ciudad Benito Juárez",
+    "Ciudad Santa Catarina",
+    "San Pedro Garza García",
+    "Jardines de la Silla (Jardines)",
+    "Mitras Poniente",
+    "Arboledas de San Roque",
+    "Santiago",
+    "Parque Industrial Ciudad Mitras",
+    "Valle de Santa María",
+    "Valle de Lincoln",
+    "Pesquería",
+    "El Jaral",
+    "Buena Vista",
+    "Ex-Hacienda Santa Rosa",
+    "Villas del Arco",
+    "Santa Rosa",
+    "Prados de Santa Rosa",
+    "Los Parques",
+    "Misión San Pablo",
+    "Alianza Real",
+    "Monte Kristal",
+    "Santa María",
+    "Loma la Paz",
+    "Fraccionamiento Misión de San Javier",
+    "Triana",
+    "Campestre Huinalá",
+    "Héctor Caballero",
+    "Los Rehiletes",
+    "Anzures",
+    "Las Escobas",
+    "Palmiras",
+    "Fraccionamiento Cosmópolis Octavo Sector",
+    "Valle de Vaquerías",
+    "Bello Amanecer",
+    "Simeprodeso (Colectivo Nuevo)"
+   ]
+  },
+  {
+   "id": "tijuana",
+   "nombre": "Tijuana",
+   "estado": "Baja California",
+   "lat": 32.53,
+   "lon": -117.02,
+   "poblacion": 1911305,
+   "area_km2": 349.4,
+   "en_celda": 1.0,
+   "altitud_m": 22,
+   "clave_inegi": "020040001",
+   "agebs": 768,
+   "localidades": [
+    "Tijuana",
+    "Playas de Rosarito"
+   ]
+  },
+  {
+   "id": "ciudad-juarez",
+   "nombre": "Ciudad Juárez",
+   "estado": "Chihuahua",
+   "lat": 31.74,
+   "lon": -106.49,
+   "poblacion": 1501551,
+   "area_km2": 354.5,
+   "en_celda": 0.93,
+   "altitud_m": 1131,
+   "clave_inegi": "080370001",
+   "agebs": 662,
+   "localidades": [
+    "Juárez"
+   ]
+  },
+  {
+   "id": "torreon",
+   "nombre": "Torreón",
+   "estado": "Coahuila",
+   "lat": 25.54,
+   "lon": -103.45,
+   "poblacion": 1158140,
+   "area_km2": 259.0,
+   "en_celda": 0.4,
+   "altitud_m": 1110,
+   "clave_inegi": "050350001",
+   "agebs": 636,
+   "localidades": [
+    "Torreón",
+    "Gómez Palacio",
+    "Lerdo",
+    "Matamoros",
+    "La Concha",
+    "Villa de Guadalupe",
+    "El Huarache (El Guarache)",
+    "La Paz"
+   ]
+  },
+  {
+   "id": "saltillo",
+   "nombre": "Saltillo",
+   "estado": "Coahuila",
+   "lat": 25.42,
+   "lon": -101.0,
+   "poblacion": 993975,
+   "area_km2": 253.6,
+   "en_celda": 0.74,
+   "altitud_m": 1600,
+   "clave_inegi": "050300001",
+   "agebs": 433,
+   "localidades": [
+    "Saltillo",
+    "Ramos Arizpe",
+    "Arteaga"
+   ]
+  },
+  {
+   "id": "chihuahua",
+   "nombre": "Chihuahua",
+   "estado": "Chihuahua",
+   "lat": 28.64,
+   "lon": -106.08,
+   "poblacion": 928507,
+   "area_km2": 283.7,
+   "en_celda": 0.94,
+   "altitud_m": 1424,
+   "clave_inegi": "080190001",
+   "agebs": 690,
+   "localidades": [
+    "Chihuahua",
+    "Santa Eulalia"
+   ]
+  },
+  {
+   "id": "hermosillo",
+   "nombre": "Hermosillo",
+   "estado": "Sonora",
+   "lat": 29.07,
+   "lon": -110.97,
+   "poblacion": 855563,
+   "area_km2": 200.6,
+   "en_celda": 0.81,
+   "altitud_m": 200,
+   "clave_inegi": "260300001",
+   "agebs": 581,
+   "localidades": [
+    "Hermosillo"
+   ]
+  },
+  {
+   "id": "mexicali",
+   "nombre": "Mexicali",
+   "estado": "Baja California",
+   "lat": 32.62,
+   "lon": -115.45,
+   "poblacion": 854186,
+   "area_km2": 204.6,
+   "en_celda": 0.99,
+   "altitud_m": 1,
+   "clave_inegi": "020020001",
+   "agebs": 420,
+   "localidades": [
+    "Mexicali"
+   ]
+  },
+  {
+   "id": "culiacan",
+   "nombre": "Culiacán",
+   "estado": "Sinaloa",
+   "lat": 24.81,
+   "lon": -107.39,
+   "poblacion": 816843,
+   "area_km2": 145.7,
+   "en_celda": 0.92,
+   "altitud_m": 57,
+   "clave_inegi": "250060001",
+   "agebs": 573,
+   "localidades": [
+    "Culiacán Rosales",
+    "El Diez"
+   ]
+  },
+  {
+   "id": "tampico",
+   "nombre": "Tampico",
+   "estado": "Tamaulipas",
+   "lat": 22.22,
+   "lon": -97.86,
+   "poblacion": 744950,
+   "area_km2": 162.2,
+   "en_celda": 0.16,
+   "altitud_m": 9,
+   "clave_inegi": "280380001",
+   "agebs": 358,
+   "localidades": [
+    "Tampico",
+    "Ciudad Madero",
+    "Miramar",
+    "Altamira"
+   ]
+  },
+  {
+   "id": "reynosa",
+   "nombre": "Reynosa",
+   "estado": "Tamaulipas",
+   "lat": 26.09,
+   "lon": -98.28,
+   "poblacion": 691557,
+   "area_km2": 169.1,
+   "en_celda": 1.0,
+   "altitud_m": 32,
+   "clave_inegi": "280320001",
+   "agebs": 389,
+   "localidades": [
+    "Reynosa"
+   ]
+  },
+  {
+   "id": "durango",
+   "nombre": "Durango",
+   "estado": "Durango",
+   "lat": 24.02,
+   "lon": -104.67,
+   "poblacion": 623992,
+   "area_km2": 122.0,
+   "en_celda": 0.8,
+   "altitud_m": 1890,
+   "clave_inegi": "100050001",
+   "agebs": 487,
+   "localidades": [
+    "Victoria de Durango",
+    "El Nayar",
+    "Cinco de Mayo"
+   ]
+  },
+  {
+   "id": "matamoros",
+   "nombre": "Matamoros",
+   "estado": "Tamaulipas",
+   "lat": 25.88,
+   "lon": -97.5,
+   "poblacion": 510739,
+   "area_km2": 118.4,
+   "en_celda": 1.0,
+   "altitud_m": 9,
+   "clave_inegi": "280220001",
+   "agebs": 335,
+   "localidades": [
+    "Heroica Matamoros"
+   ]
+  },
+  {
+   "id": "mazatlan",
+   "nombre": "Mazatlán",
+   "estado": "Sinaloa",
+   "lat": 23.2,
+   "lon": -106.42,
+   "poblacion": 441975,
+   "area_km2": 84.2,
+   "en_celda": 0.45,
+   "altitud_m": 10,
+   "clave_inegi": "250120001",
+   "agebs": 292,
+   "localidades": [
+    "Mazatlán"
+   ]
+  },
+  {
+   "id": "nuevo-laredo",
+   "nombre": "Nuevo Laredo",
+   "estado": "Tamaulipas",
+   "lat": 27.49,
+   "lon": -99.51,
+   "poblacion": 416055,
+   "area_km2": 127.5,
+   "en_celda": 1.0,
+   "altitud_m": 126,
+   "clave_inegi": "280270001",
+   "agebs": 264,
+   "localidades": [
+    "Nuevo Laredo"
+   ]
+  },
+  {
+   "id": "ensenada",
+   "nombre": "Ensenada",
+   "estado": "Baja California",
+   "lat": 31.81,
+   "lon": -116.6,
+   "poblacion": 342023,
+   "area_km2": 87.0,
+   "en_celda": 0.92,
+   "altitud_m": 18,
+   "clave_inegi": "020010001",
+   "agebs": 229,
+   "localidades": [
+    "Ensenada",
+    "El Sauzal de Rodríguez"
+   ]
+  },
+  {
+   "id": "monclova",
+   "nombre": "Monclova",
+   "estado": "Coahuila",
+   "lat": 26.9,
+   "lon": -101.42,
+   "poblacion": 339725,
+   "area_km2": 114.5,
+   "en_celda": 1.0,
+   "altitud_m": 606,
+   "clave_inegi": "050180001",
+   "agebs": 213,
+   "localidades": [
+    "Monclova",
+    "Frontera",
+    "Castaños"
+   ]
+  },
+  {
+   "id": "ciudad-obregon",
+   "nombre": "Ciudad Obregón",
+   "estado": "Sonora",
+   "lat": 27.5,
+   "lon": -109.93,
+   "poblacion": 333550,
+   "area_km2": 68.9,
+   "en_celda": 1.0,
+   "altitud_m": 36,
+   "clave_inegi": "260180001",
+   "agebs": 263,
+   "localidades": [
+    "Ciudad Obregón",
+    "Providencia"
+   ]
+  },
+  {
+   "id": "ciudad-victoria",
+   "nombre": "Ciudad Victoria",
+   "estado": "Tamaulipas",
+   "lat": 23.73,
+   "lon": -99.15,
+   "poblacion": 332100,
+   "area_km2": 71.1,
+   "en_celda": 0.62,
+   "altitud_m": 323,
+   "clave_inegi": "280410001",
+   "agebs": 230,
+   "localidades": [
+    "Ciudad Victoria"
+   ]
+  },
+  {
+   "id": "los-mochis",
+   "nombre": "Los Mochis",
+   "estado": "Sinaloa",
+   "lat": 25.78,
+   "lon": -108.99,
+   "poblacion": 298009,
+   "area_km2": 58.4,
+   "en_celda": 0.96,
+   "altitud_m": 9,
+   "clave_inegi": "250010001",
+   "agebs": 246,
+   "localidades": [
+    "Los Mochis"
+   ]
+  },
+  {
+   "id": "nogales",
+   "nombre": "Nogales",
+   "estado": "Sonora",
+   "lat": 31.33,
+   "lon": -110.95,
+   "poblacion": 261137,
+   "area_km2": 49.8,
+   "en_celda": 0.6,
+   "altitud_m": 1199,
+   "clave_inegi": "260430001",
+   "agebs": 211,
+   "localidades": [
+    "Heroica Nogales"
+   ]
+  },
+  {
+   "id": "la-paz",
+   "nombre": "La Paz",
+   "estado": "Baja California Sur",
+   "lat": 24.15,
+   "lon": -110.31,
+   "poblacion": 250141,
+   "area_km2": 72.1,
+   "en_celda": 0.55,
+   "altitud_m": 27,
+   "clave_inegi": "030030001",
+   "agebs": 303,
+   "localidades": [
+    "La Paz"
+   ]
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: https://power.larc.nasa.gov https://gibs.earthdata.nasa.gov https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!--
     Esta página se muestra en cualquier ruta que no existe, así que sus enlaces no pueden ser
@@ -12,42 +12,35 @@
   <base href="/">
   <title>SunCity · Página no encontrada</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0a1024">
+  <meta name="theme-color" content="#070c11">
   <link rel="icon" href="compartido/marca/icono-48.png" type="image/png">
   <link rel="stylesheet" href="compartido/vendor/fuentes/fuentes.css">
   <link rel="stylesheet" href="compartido/tokens.css">
   <link rel="stylesheet" href="compartido/componentes.css">
+  <link rel="stylesheet" href="compartido/termico.css">
   <script src="compartido/componentes.js" defer></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
-      font-family: var(--f-texto); font-size: var(--t-base); line-height: var(--lh-texto);
-      color: var(--texto); background: var(--superficie); font-synthesis: none;
-    }
-    main { flex: 1; display: grid; place-items: center; padding: var(--e-7) clamp(var(--e-4), 4vw, var(--e-7)); background: var(--fondo-escenario); background-color: var(--superficie); color: var(--texto); }
-    main:focus { outline: none; }
-    .caja { max-width: 34rem; }
-    .codigo { margin: 0 0 var(--e-3); font-family: var(--f-dato); font-size: var(--t-sm); letter-spacing: .08em; color: var(--texto-2); }
-    h1 { margin: 0 0 var(--e-3); font-family: var(--f-titulo); font-weight: 500; font-size: var(--t-3xl); line-height: var(--lh-titulo); letter-spacing: -.02em; text-wrap: balance; }
-    .caja > p { margin: 0 0 var(--e-3); color: var(--texto-2); }
-    .ruta { font-family: var(--f-dato); font-size: var(--t-sm); color: var(--texto); word-break: break-all; }
-    .acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-5); }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    /* El planeta de la portada: la salida está a la vista */
+    main { flex: 1; display: grid; align-items: end; min-height: 100dvh; padding: 140px clamp(var(--e-4), 4vw, 64px) clamp(56px, 9vh, 104px); background: var(--velo-viaje), var(--pizarra-950) url(compartido/portada/planeta-ancha.webp) center / cover; }
+    .caja { max-width: 40rem; }
+    h1 { margin: 0; max-width: 8em; font-size: clamp(2.6rem, 1.2rem + 3.6vw, 5.4rem); line-height: .98; }
+    .caja > p { max-width: 48ch; margin-top: var(--e-5); font-size: var(--t-lg); line-height: 1.45; color: var(--pizarra-200); }
+    .ruta { color: var(--texto); word-break: break-all; }
+    .acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-6); }
+    .acciones .sc-boton { min-height: 52px; padding: 0 var(--e-5); }
+    @media (max-width: 899.98px) { main { background-image: var(--velo-viaje), url(compartido/portada/planeta.webp); background-position: center top; } }
   </style>
 </head>
-<body>
-  <sc-barra raiz="./" contenido="contenido"><a href="./">SunCity</a></sc-barra>
+<body class="tema-termico">
+  <sc-barra raiz="./" contenido="contenido" variante="cristal"><a href="./">SunCity</a></sc-barra>
 
-  <main id="contenido" class="tema-noche" tabindex="-1">
+  <main id="contenido" tabindex="-1">
     <div class="caja">
-      <img src="compartido/marca/logo-96.png" alt="" width="72" height="72">
-      <p class="codigo">Error 404</p>
       <h1>Esta página no existe</h1>
       <p>No encontramos <span class="ruta" id="ruta">esa dirección</span>. Puede que el enlace esté incompleto o que la página haya cambiado de lugar.</p>
       <div class="acciones">
-        <a class="sc-boton sc-boton--primario" href="./">Ir a la portada
-          <svg class="sc-icono" aria-hidden="true"><use href="compartido/iconos.svg#flecha-derecha"/></svg>
-        </a>
+        <a class="sc-boton sc-boton--primario" href="./">Ir a la portada</a>
         <a class="sc-boton sc-boton--secundario" href="via-a/">Elegir un lugar</a>
       </div>
     </div>

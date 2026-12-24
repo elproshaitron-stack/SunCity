@@ -1,4 +1,4 @@
-const { test, expect } = require('./ayuda');
+const { test, expect, SECTOR, angosta, botonEscena, escena } = require('./ayuda');
 const AxeBuilder = require('@axe-core/playwright').default;
 
 const ETIQUETAS_WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa', 'best-practice'];
@@ -11,11 +11,13 @@ const RUTAS = [
   { nombre: 'vía A con error de descarga', url: '/via-a/#lat=10.00&lon=10.00&var=T2M&mes=0', sinPower: true,
     listo: (p) => p.getByRole('button', { name: 'Reintentar descarga' }) },
   { nombre: 'vía B', url: '/via-b/', listo: (p) => p.getByRole('combobox', { name: 'Explorar un sector' }).and(p.locator(':enabled')) },
-  { nombre: 'vía B con expediente', url: '/via-b/?sector=S01', listo: (p) => p.getByRole('dialog') },
-  { nombre: 'vía A con globo', url: '/via-a/', mapa: 'Abrir globo',
-    listo: (p) => p.locator('.maplibregl-canvas') },
-  { nombre: 'vía B con mapa', url: '/via-b/', mapa: 'Abrir mapa',
-    listo: (p) => p.locator('.maplibregl-canvas') },
+  { nombre: 'vía B con expediente', url: `/via-b/?sector=${SECTOR}`, listo: (p) => p.getByRole('dialog') },
+  { nombre: 'vía A con la escena encendida', url: '/via-a/', encender: true, listo: escena },
+  { nombre: 'vía B con la escena encendida', url: '/via-b/', encender: true, listo: escena },
+  { nombre: 'vía A en otra ciudad, con lluvia', url: '/via-a/#lat=25.66&lon=-100.31&var=PRECTOTCORR&mes=7',
+    listo: (p) => p.getByRole('article').getByRole('button', { name: 'Ver datos en tabla' }) },
+  { nombre: 'vía B en una semana, sin NASA GIBS', url: '/via-b/?anio=2019&periodo=2019-06-02',
+    listo: (p) => p.getByText(/No se pudo leer la temperatura de NASA GIBS/) },
   { nombre: 'método', url: '/metodo/', listo: (p) => p.getByRole('heading', { level: 1, name: 'Método' }) },
   { nombre: '404', url: '/no-existe.html', listo: (p) => p.getByRole('heading', { level: 1, name: 'Esta página no existe' }) },
   { nombre: 'catálogo', url: '/compartido/catalogo.html', listo: (p) => p.getByRole('heading', { level: 2, name: /Íconos/ }) },
@@ -29,15 +31,10 @@ for (const ruta of RUTAS) {
   test(`axe: ${ruta.nombre}`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     if (ruta.sinPower) await page.route('https://power.larc.nasa.gov/**', (r) => r.abort('connectionrefused'));
-    const solicitudesMapa = [];
-    page.on('request', (solicitud) => {
-      if (solicitud.url().endsWith('/maplibre-gl.js')) solicitudesMapa.push(solicitud.url());
-    });
     await page.goto(ruta.url);
-    expect(solicitudesMapa).toEqual([]);
-    if (ruta.mapa) {
+    if (ruta.encender) {
       test.setTimeout(90_000);
-      await page.getByRole('button', { name: ruta.mapa }).click();
+      if (angosta(page)) await botonEscena(page).click();
     }
     await expect(ruta.listo(page)).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

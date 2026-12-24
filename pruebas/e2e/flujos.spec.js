@@ -1,6 +1,6 @@
 // C5: flujos de punta a punta. Usa roles y textos visibles, no clases ni ids de maquetación,
 // para que sobrevivan a los cambios de interfaz de cada vía.
-const { test, expect } = require('./ayuda');
+const { test, expect, SECTOR, leerJSON, angosta, botonEscena, escena } = require('./ayuda');
 
 const veredicto = (page) => page.getByRole('article').filter({ hasText: 'Cambio por década' });
 
@@ -48,8 +48,8 @@ test.describe('Vía A', () => {
     await expect(veredicto(page)).toContainText('la temperatura máxima del año');
 
     await page.goBack();
-    await expect(page).toHaveURL(/var=T2M_MIN&mes=0$/);
-    await expect(page.getByRole('radio', { name: 'Mínima del aire' })).toBeChecked();
+    await expect(page).toHaveURL(/var=T2M&mes=0$/);
+    await expect(page.getByRole('radio', { name: 'Media del aire' })).toBeChecked();
     await expect(veredicto(page)).toContainText('Mexicali, Baja California');
   });
 
@@ -126,13 +126,65 @@ test.describe('Vía B', () => {
     await expect(selector(page)).toHaveValue('');
   });
 
-  test('?sector=S01 abre el expediente directo', async ({ page }) => {
-    await page.goto('/via-b/?sector=S01');
+  test('?sector= abre el expediente directo', async ({ page }) => {
+    await page.goto(`/via-b/?sector=${SECTOR}`);
     const expediente = page.getByRole('dialog');
     await expect(expediente).toBeVisible();
-    await expect(selector(page)).toHaveValue('S01');
-    const nombre = (await selector(page).locator('option[value="S01"]').textContent()).trim();
+    await expect(selector(page)).toHaveValue(SECTOR);
+    const nombre = (await selector(page).locator(`option[value="${SECTOR}"]`).textContent()).trim();
     await expect(expediente.getByRole('heading', { level: 2 })).toHaveText(nombre);
+  });
+
+  test('sin NASA GIBS, la semana lo dice y el cambio por década sigue', async ({ page }) => {
+    await page.goto('/via-b/');
+    await page.getByRole('radio', { name: 'Una semana' }).check();
+    const aviso = page.getByText(/No se pudo leer la temperatura de NASA GIBS en la semana del/);
+    await expect(aviso).toBeVisible();
+    await expect(aviso.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+    await expect(page).toHaveURL(/periodo=\d{4}-\d\d-\d\d/);
+    await page.getByRole('radio', { name: 'Cambio por década' }).check();
+    await expect(aviso).toBeHidden();
+    await expect(selector(page)).toBeEnabled();
+  });
+});
+
+test.describe('Escena 3D', () => {
+  for (const [via, ruta] of [['Vía A', '/via-a/'], ['Vía B', '/via-b/']]) {
+    test(`${via}: en pantallas angostas se enciende a pedido; en anchas, al abrir`, async ({ page }) => {
+      const pedidos = [];
+      page.on('request', (s) => { if (s.url().endsWith('/maplibre-gl.js')) pedidos.push(s.url()); });
+      await page.goto(ruta);
+      if (angosta(page)) {
+        await expect(botonEscena(page)).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        expect(pedidos).toEqual([]);
+        await botonEscena(page).click();
+      }
+      await expect(escena(page)).toBeVisible();
+      await expect(botonEscena(page)).toBeHidden();
+    });
+  }
+
+  test('si no se puede descargar, se avisa, los resultados siguen y se puede reintentar', async ({ page }) => {
+    await page.route('**/maplibre-gl.js', (ruta) => ruta.abort());
+    await page.goto('/via-a/');
+    if (angosta(page)) await botonEscena(page).click();
+    const aviso = page.getByRole('status').filter({ hasText: 'No se pudo cargar la escena 3D' });
+    await expect(aviso).toBeVisible();
+    await expect(veredicto(page)).toBeVisible();
+
+    await page.unroute('**/maplibre-gl.js');
+    await botonEscena(page).click();
+    await expect(escena(page)).toBeVisible();
+    await expect(aviso).toBeHidden();
+    await expect(botonEscena(page)).toBeHidden();
+  });
+
+  test('Vía A: elegir una ciudad la enciende también en el celular', async ({ page }) => {
+    await page.goto('/via-a/');
+    await page.getByRole('combobox', { name: 'Ciudad' }).selectOption({ label: 'Monterrey' });
+    await expect(veredicto(page)).toContainText('Monterrey, Nuevo León');
+    await expect(escena(page)).toBeVisible();
   });
 });
 
@@ -155,10 +207,9 @@ test.describe('Método y 404', () => {
 });
 
 test('las dos vías muestran la procedencia de sus datos', async ({ page }) => {
-  for (const [ruta, producto, archivo] of [
-    ['/via-a/', 'POWER Monthly and Annual', '/via-a/datos/metadatos.json'],
-    ['/via-b/', 'MYD11A2, MOD11A2', '/via-b/datos/reales/metadatos.json'],
-  ]) {
+  for (const [ruta, archivo] of [['/via-a/', '/via-a/datos/metadatos.json'], ['/via-b/', '/via-b/datos/reales/metadatos.json']]) {
+    const producto = leerJSON(archivo).productos.map((p) => p.producto).join(', ');
+    expect(producto).not.toBe('');
     await page.goto(ruta);
     const pie = page.locator('sc-pie');
     await pie.getByText('Procedencia de los datos', { exact: true }).click();
@@ -208,7 +259,7 @@ test('Vía B se recupera de un CSV dañado y explica los datos parciales', async
     expect(inicioEstadisticas).toBeGreaterThan(anios);
     expect(anios).toBeGreaterThanOrEqual(0);
     const nuevas = filas.map((fila) => {
-      if (!fila.startsWith('S01,primario,')) return fila;
+      if (!fila.startsWith(`${SECTOR},primario,`)) return fila;
       const celdas = fila.split(',');
       celdas[anios] = '14';
       celdas.fill('', inicioEstadisticas);
@@ -221,7 +272,7 @@ test('Vía B se recupera de un CSV dañado y explica los datos parciales', async
   await expect(page.getByText('Datos parciales', { exact: true })).toBeVisible();
   const selector = page.getByRole('combobox', { name: 'Explorar un sector' });
   await expect(selector).toBeEnabled();
-  await selector.selectOption('S01');
+  await selector.selectOption(SECTOR);
   const lectura = page.getByRole('dialog').getByRole('region', { name: 'Lectura del sector' });
   await expect(lectura.getByText('Sin cálculo', { exact: true })).toBeVisible();
 });

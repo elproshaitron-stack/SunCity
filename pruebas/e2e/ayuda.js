@@ -1,7 +1,6 @@
 // Ayudas comunes: la red externa queda cerrada para que ninguna prueba dependa de internet.
 // NASA POWER responde con la serie guardada de Hermosillo (via-a/datos/hermosillo.json);
-// las fuentes, MapLibre en CDN, las teselas del mapa base y NASA GIBS se bloquean.
-// Si C3 sirve MapLibre y las fuentes desde el sitio, las pruebas siguen igual: ya son locales.
+// NASA GIBS se bloquea. MapLibre, las fuentes y los fondos de la escena son del propio sitio.
 const base = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +8,18 @@ const path = require('path');
 const RAIZ = path.resolve(__dirname, '..', '..');
 const SERIE_POWER = fs.readFileSync(path.join(RAIZ, 'via-a', 'datos', 'hermosillo.json'));
 const LOCALES = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+// Los datos mandan: el sector de las pruebas y los productos salen de los archivos del sitio
+const leerJSON = (ruta) => JSON.parse(fs.readFileSync(path.join(RAIZ, ruta), 'utf8'));
+const SECTOR = leerJSON('via-b/datos/reales/sectores.geojson').features.find((f) => f.properties.tipo === 'sector').properties.id;
+
+/* La escena 3D se enciende sola en pantallas anchas. En las angostas la página abre con su fotografía y la enciende
+   un botón, o elegir algo que la fotografía no muestra (compartido/vista.js, diferir). */
+const angosta = (page) => page.viewportSize().width < 900;
+const botonEscena = (page) => page.getByRole('button', { name: 'Explorar en 3D' });
+// Encendida: el lienzo o, en un equipo sin WebGL, el aviso que dice cómo seguir
+const escena = (page) => page.getByRole('region', { name: /^(Mapa para elegir un punto|Escena de Hermosillo)/ })
+  .or(page.getByText(/necesita WebGL/));
 
 const test = base.test.extend({
   context: async ({ context }, usar) => {
@@ -27,4 +38,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect, RAIZ };
+module.exports = { test, expect: base.expect, RAIZ, SECTOR, leerJSON, angosta, botonEscena, escena };

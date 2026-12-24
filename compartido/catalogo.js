@@ -42,7 +42,7 @@
     return trozos.join("\n\n");
   }
 
-  // 3. Cada plantilla se pinta dos veces, papel y noche, con ids y nombres únicos
+  // 3. Cada plantilla se pinta una vez por tema (papel, noche y térmico), con ids y nombres únicos
   function sufijar(raiz, s) {
     ["id", "name", "for", "data-sc-abre"].forEach(function (a) {
       raiz.querySelectorAll("[" + a + "]").forEach(function (e) { e.setAttribute(a, e.getAttribute(a) + s); });
@@ -69,7 +69,7 @@
     var cl = document.createElement("code"); cl.textContent = t.dataset.clase; h.appendChild(cl);
     var p = document.createElement("p"); p.textContent = t.dataset.nota;
     var temas = document.createElement("div"); temas.className = "cat-temas";
-    [["tema-papel", "Papel"], ["tema-noche", "Noche"]].forEach(function (par, i) {
+    [["tema-papel", "Papel", ""], ["tema-noche", "Noche", "-noche"], ["tema-termico", "Térmico", "-termico"]].forEach(function (par) {
       var caja = document.createElement("div");
       caja.className = "cat-tema " + par[0];
       caja.dataset.nombre = par[1];
@@ -79,7 +79,7 @@
         nav.setAttribute("aria-label", nav.getAttribute("aria-label") + " · " + par[1]);
       });
       caja.appendChild(c);
-      sufijar(caja, i ? "-noche" : "");
+      sufijar(caja, par[2]);
       // Un diálogo hereda el tema de su caja aunque se muestre en la capa superior
       caja.querySelectorAll("dialog").forEach(function (d) { d.classList.add(par[0]); });
       temas.appendChild(caja);

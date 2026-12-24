@@ -6,10 +6,10 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect, RAIZ } = require('./ayuda');
 
-// Las secciones salen del propio catálogo: una plantilla nueva pide su captura nueva
-const html = fs.readFileSync(path.join(RAIZ, 'compartido', 'catalogo.html'), 'utf8');
-const SECCIONES = [...html.matchAll(/<template data-id="([\w-]+)"/g)].map((m) => m[1]);
-const TEMAS = ['papel', 'noche'];
+// Las secciones y los temas salen del propio catálogo: una plantilla o un tema nuevos piden sus capturas
+const leer = (archivo) => fs.readFileSync(path.join(RAIZ, 'compartido', archivo), 'utf8');
+const SECCIONES = [...leer('catalogo.html').matchAll(/<template data-id="([\w-]+)"/g)].map((m) => m[1]);
+const TEMAS = [...leer('catalogo.js').matchAll(/\["tema-(\w+)", "/g)].map((m) => m[1]);
 
 test.describe('Catálogo @visual', () => {
   test.skip(process.platform !== 'linux' && !process.env.E2E_VISUAL_LOCAL,
@@ -23,8 +23,9 @@ test.describe('Catálogo @visual', () => {
     await page.evaluate(() => document.fonts.ready);
   });
 
-  test('hay secciones que comparar', () => {
+  test('hay secciones y temas que comparar', () => {
     expect(SECCIONES.length).toBeGreaterThan(10);
+    expect(TEMAS).toEqual(expect.arrayContaining(['papel', 'noche', 'termico']));
   });
 
   for (const id of SECCIONES) {

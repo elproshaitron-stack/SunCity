@@ -71,6 +71,14 @@ jobs:
           name: informe-catalogo-y-axe
           path: pruebas/e2e/informe/
           if-no-files-found: ignore
+      # Cuando el catálogo cambia a propósito: las capturas tal como salen aquí, listas para revisar y copiar a capturas/
+      - name: Guardar las capturas que no coinciden
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-nuevas
+          path: pruebas/e2e/resultados/**/*-actual.png
+          if-no-files-found: ignore
 
   lighthouse:
     name: Lighthouse móvil

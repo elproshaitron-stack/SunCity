@@ -1,0 +1,123 @@
+{
+ "que_es": "Fotografía de fondo del mapa de la Vía B. No es un dato: ninguna cifra de la página sale de aquí",
+ "noche": "#070c11",
+ "imagenes": {
+  "lejos": {
+   "esquinas": [
+    [
+     -111.8,
+     29.8
+    ],
+    [
+     -110.25,
+     29.8
+    ],
+    [
+     -110.25,
+     28.5
+    ],
+    [
+     -111.8,
+     28.5
+    ]
+   ],
+   "metros_por_pixel": 52.3,
+   "versiones": [
+    {
+     "archivo": "lejos-2880.webp",
+     "ancho": 2880,
+     "alto": 2766,
+     "bytes": 410152,
+     "sha256": "5eb61b21ccb199dcbd8c65426fbd600315d52248157945eeb0c071963118d31d"
+    },
+    {
+     "archivo": "lejos-1440.webp",
+     "ancho": 1440,
+     "alto": 1383,
+     "bytes": 113870,
+     "sha256": "312ae28c72755401ba4c00781f46a5a51e888befa8db0dd78652385e799f4c69"
+    }
+   ]
+  },
+  "cerca": {
+   "esquinas": [
+    [
+     -111.2,
+     29.25
+    ],
+    [
+     -110.77,
+     29.25
+    ],
+    [
+     -110.77,
+     28.92
+    ],
+    [
+     -111.2,
+     28.92
+    ]
+   ],
+   "metros_por_pixel": 14.5,
+   "versiones": [
+    {
+     "archivo": "cerca-2880.webp",
+     "ancho": 2880,
+     "alto": 2529,
+     "bytes": 1056544,
+     "sha256": "cc9401bcd2928013b749779f6b79586fa0796232e0cce0fb6700e990748edf6d"
+    },
+    {
+     "archivo": "cerca-1440.webp",
+     "ancho": 1440,
+     "alto": 1264,
+     "bytes": 305086,
+     "sha256": "752acd13783db6fb4940e19d801296e953189f1b38dd653f4dc1f60d7d06a3da"
+    }
+   ]
+  }
+ },
+ "trazos": {
+  "archivo": "trazos.json",
+  "bytes": 200105,
+  "sha256": "4273873d877964d8f9851f6212c2cc6a4500f5edb9ce9f838781c50a06e044c4",
+  "origen": [
+   "via-b/datos/fuentes/hermosillo/osm_barreras.geojson",
+   "via-b/datos/fuentes/hermosillo/osm_lugares.geojson"
+  ]
+ },
+ "fuente": "Sentinel-2 L2A, color natural (TCI, 10 m), Copernicus; servido por Microsoft Planetary Computer",
+ "tomas": [
+  "S2A_MSIL2A_20261216T180741_R041_T12RVS_20261216T223627",
+  "S2A_MSIL2A_20261216T180741_R041_T12RVT_20261216T223627",
+  "S2A_MSIL2A_20261216T180741_R041_T12RVU_20261216T223627",
+  "S2A_MSIL2A_20261216T180741_R041_T12RWS_20261216T223627",
+  "S2A_MSIL2A_20261216T180741_R041_T12RWT_20261216T223627",
+  "S2A_MSIL2A_20261216T180741_R041_T12RWU_20261216T223627",
+  "S2B_MSIL2A_20261216T175749_R141_T12RVS_20261216T194514",
+  "S2B_MSIL2A_20261216T175749_R141_T12RWS_20261216T194514",
+  "S2B_MSIL2A_20261216T175749_R141_T12RWT_20261216T194514",
+  "S2B_MSIL2A_20261216T175749_R141_T12RWU_20261216T194514",
+  "S2B_MSIL2A_20261219T180749_R041_T12RVS_20261219T201126",
+  "S2B_MSIL2A_20261219T180749_R041_T12RVT_20261219T201126",
+  "S2B_MSIL2A_20261219T180749_R041_T12RVU_20261219T201126",
+  "S2B_MSIL2A_20261219T180749_R041_T12RWS_20261219T201126",
+  "S2B_MSIL2A_20261219T180749_R041_T12RWT_20261219T201126",
+  "S2B_MSIL2A_20261219T180749_R041_T12RWU_20261219T201126",
+  "S2C_MSIL2A_20261214T180741_R041_T12RVS_20261214T210949",
+  "S2C_MSIL2A_20261214T180741_R041_T12RVT_20261214T210949",
+  "S2C_MSIL2A_20261214T180741_R041_T12RVU_20261214T210949",
+  "S2C_MSIL2A_20261214T180741_R041_T12RWS_20261214T210949",
+  "S2C_MSIL2A_20261214T180741_R041_T12RWT_20261214T210949",
+  "S2C_MSIL2A_20261214T180741_R041_T12RWU_20261214T210949"
+ ],
+ "fechas_de_toma": [
+  "2026-12-14",
+  "2026-12-19"
+ ],
+ "nubes_max_por_toma": 1.5,
+ "atribucion": "Contiene datos modificados de Copernicus Sentinel (2026)",
+ "licencia": "Uso libre, completo y abierto de los datos de Copernicus Sentinel (Reglamento Delegado UE 1159/2013), con atribución",
+ "revelado": "luminancia con contraste local de 3.2 km y una escala de pizarra; sin cambios de geometría",
+ "generado": "2026-12-23"
+}

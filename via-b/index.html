@@ -1,154 +1,257 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: https://power.larc.nasa.gov https://gibs.earthdata.nasa.gov https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob: https://gibs.earthdata.nasa.gov; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SunCity · Sectores de Hermosillo</title>
-  <meta name="description" content="Qué sectores de Hermosillo se calientan de noche más rápido que su desierto. El mapa muestra la temperatura de la superficie medida por MODIS; los sectores y sus resultados son de prueba por ahora.">
-  <meta name="theme-color" content="#fbf6ec">
+  <meta name="description" content="Qué sectores de Hermosillo se calientan de noche más rápido que su desierto. La escena levanta la ciudad en bloques: cada uno es una celda real de MODIS de alrededor de 1 km.">
+  <meta name="theme-color" content="#070c11">
   <link rel="icon" href="../compartido/marca/icono-48.png" type="image/png">
   <link rel="apple-touch-icon" href="../compartido/marca/icono-180.png">
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../compartido/vendor/fuentes/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../compartido/vendor/fuentes/fuentes.css">
-  <link rel="stylesheet" href="../compartido/vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="../compartido/tokens.css">
   <link rel="stylesheet" href="../compartido/componentes.css">
+  <link rel="stylesheet" href="../compartido/termico.css">
   <link rel="stylesheet" href="estilos.css">
-  <script defer src="../compartido/mapa-estilo.js"></script>
+  <link rel="preload" href="../compartido/vendor/maplibre/maplibre-gl.js" as="script" media="(min-width: 900px)">
   <script defer src="../compartido/componentes.js"></script>
   <script type="module" src="app.js"></script>
 </head>
-<body>
-  <sc-barra raiz="../" actual="via-b" contenido="contenido"><a href="../">SunCity</a></sc-barra>
+<body class="tema-termico">
+  <sc-barra raiz="../" actual="via-b" contenido="contenido" variante="cristal"><a href="../">SunCity</a></sc-barra>
 
   <main id="contenido" tabindex="-1">
-    <!-- app.js ajusta este aviso según config.js: datos de prueba, datos reales sobre polígonos esquemáticos, o ninguno -->
-    <div id="aviso-prueba" class="sc-aviso sc-aviso--advertencia">
-      <p class="sc-aviso__titulo">Datos reales de MODIS sobre polígonos esquemáticos</p>
-      <p class="sc-aviso__texto">Las temperaturas, las series y las tendencias salen de MODIS (MOD11A2, vía NASA GIBS). Los sectores y las referencias de desierto todavía son cuadros esquemáticos: los resultados cambiarán con los polígonos definitivos (D15).</p>
-    </div>
-    <div id="aviso-error" class="sc-aviso sc-aviso--error" role="alert" hidden>
-      <p class="sc-aviso__titulo">No se pudieron abrir los datos de los sectores</p>
-      <p id="error-texto" class="sc-aviso__texto"></p>
-      <div class="sc-aviso__acciones"><button id="reintentar" class="sc-boton sc-boton--secundario sc-boton--compacto" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#reintentar"/></svg>Reintentar</button></div>
-    </div>
-    <div id="aviso-parcial" class="sc-aviso sc-aviso--advertencia" hidden>
-      <p class="sc-aviso__titulo">Datos parciales</p>
-      <p id="parcial-texto" class="sc-aviso__texto"></p>
-    </div>
+    <!-- ── La escena y lo que flota sobre ella ── -->
+    <div class="escenario">
+      <div id="mapa" class="sc-mapa"></div>
+      <canvas id="resplandor" class="resplandor" width="1" height="1" aria-hidden="true"></canvas>
+      <div class="velo-escena" aria-hidden="true"></div>
+      <div id="rotulos" class="rotulos" aria-hidden="true"></div>
+      <p id="mira" class="mira" aria-hidden="true" hidden></p>
+      <!-- En pantallas angostas la escena abre como fotografía y este botón la enciende (compartido/vista.js, diferir) -->
+      <button id="encender" class="encender sc-boton sc-boton--secundario" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#relieve"/></svg>Explorar en 3D</button>
 
-    <div class="introduccion"><p class="ceja">Lectura por sector</p><h1>La noche, sector por sector</h1><p id="serie-descripcion">Diferencia de temperatura superficial nocturna entre sector y desierto. MODIS MOD11 Terra, junio a agosto.</p></div>
-
-    <div class="herramientas">
-      <div class="sc-campo campo-sector">
-        <label class="sc-campo__etiqueta" for="sector">Explorar un sector</label>
-        <select id="sector" class="sc-campo__control" disabled><option value="">Selecciona un sector</option></select>
-      </div>
-      <button id="ubicar" class="sc-boton sc-boton--secundario" type="button" aria-describedby="ubicar-nota" disabled><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#ubicacion"/></svg>Usar mi ubicación</button>
-      <button id="exportar-nombres" class="sc-boton sc-boton--texto" type="button" disabled><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#descargar"/></svg>Exportar nombres</button>
-      <p id="ubicar-nota" class="ubicar-nota" aria-live="polite">Tu ubicación se redondea a unos 1 km y solo se usa en este navegador para buscar tu sector. SunCity no la guarda.</p>
-      <p id="estado" role="status">Cargando los datos de los sectores…</p>
-    </div>
-
-    <div class="espacio">
-      <div class="columna">
-        <section class="mapa-panel" aria-label="Mapa de sectores">
-          <div class="mapa-accion"><button id="abrir-mapa" class="sc-boton sc-boton--secundario" type="button" disabled>Abrir mapa</button></div>
-          <div id="mapa" class="sc-mapa" aria-label="Sectores y referencias de desierto de Hermosillo sobre la temperatura de la superficie de noche medida por MODIS" hidden></div>
-          <div id="capa-nasa" class="capa-nasa" hidden>
-            <div class="capa-fila">
-              <label class="interruptor"><input id="lst-ver" type="checkbox" checked> Temperatura de la superficie de noche</label>
-              <div class="sc-campo"><label class="sc-campo__etiqueta" for="lst-anio">Año</label><select id="lst-anio" class="sc-campo__control"></select></div>
-              <div class="sc-campo"><label class="sc-campo__etiqueta" for="lst-periodo">Periodo</label><select id="lst-periodo" class="sc-campo__control"></select></div>
-            </div>
-            <div class="escala-lst" aria-hidden="true"><span id="lst-min"></span><i id="lst-gradiente"></i><span id="lst-max"></span></div>
-            <p id="lst-lectura" class="lectura-lst" aria-live="polite">Pasa el cursor o toca el mapa para leer la temperatura de cada punto.</p>
-            <p id="lst-nota" class="pie-mapa">Medición real de MODIS Terra (MOD11A2): compuesto de 8 días, paso de las 22:30, píxeles de 1 km, servido por NASA GIBS. Los polígonos de los sectores siguen siendo de prueba. Desde 2020 la órbita de Terra deriva y la hora de paso cambia: compara con cuidado contra 2001-2019.</p>
-          </div>
-          <ul class="sc-leyenda leyenda-semaforo" aria-label="Semáforo de cada sector: p ajustado por FDR e intervalo del 95 %">
-            <li><span class="sc-muestra muestra-sector muestra-sector--sube"></span>Rayas rojas: aumento significativo</li>
-            <li><span class="sc-muestra muestra-sector muestra-sector--baja"></span>Puntos azules: descenso significativo</li>
-            <li><span class="sc-muestra muestra-sector muestra-sector--neutro"></span>Borde gris sin trama: evidencia insuficiente</li>
-            <li><span class="sc-muestra muestra-sector muestra-sector--sin-calculo"></span>Borde punteado: sin cálculo</li>
-            <li><span class="sc-muestra sc-muestra--discontinuo" style="--sc-color: var(--texto)"></span>Desierto de referencia</li>
-          </ul>
-          <p id="mapa-descripcion" class="pie-mapa">Color y trama: p FDR menor que 0.05 e intervalo del 95 % del lado de la pendiente. Polígonos esquemáticos.</p>
-        </section>
-
-        <section id="sectores" class="tabla-sectores" aria-labelledby="titulo-tabla">
-          <h2 id="titulo-tabla">Todos los sectores</h2>
-          <p class="texto-tabla">Lo mismo que el mapa, en tabla. Ordena por cualquier columna; el nombre abre el expediente.</p>
-          <div id="marco-tabla" class="sc-tabla-marco" aria-busy="true">
-            <table id="tabla-sectores" class="sc-tabla sc-tabla--tarjetas" data-sc-ordenable>
-              <caption class="sc-solo-lector">Cambio por década de la diferencia nocturna sector menos desierto, 2001-2019</caption>
-              <thead><tr>
-                <th scope="col"><button class="sc-tabla__orden" type="button">Sector</button></th>
-                <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Cambio por década</button></th>
-                <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Intervalo del 95 %</button></th>
-                <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">p ajustado</button></th>
-                <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Población</button></th>
-                <th scope="col"><button class="sc-tabla__orden" type="button">Estado</button></th>
-              </tr></thead>
-              <tbody id="cuerpo-tabla">
-                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="6"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
-                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="6"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
-                <tr class="fila-esqueleto" aria-hidden="true"><td colspan="6"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      <dialog id="expediente" class="sc-hoja" aria-labelledby="titulo-sector">
-        <header class="sc-hoja__cabeza">
-          <div class="grupo-nombre">
-            <p id="expediente-etiqueta" class="ceja">Expediente</p>
-            <div class="titulo-fila">
-              <h2 id="titulo-sector" class="sc-hoja__titulo" tabindex="-1"></h2>
-              <button id="editar-nombre" class="sc-boton sc-boton--icono sc-boton--compacto" type="button" aria-label="Cambiar el nombre del sector" title="Cambiar el nombre"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#editar"/></svg></button>
-            </div>
-            <p id="origen-nombre" class="origen"></p>
-          </div>
-          <button id="cerrar" class="sc-boton sc-boton--icono" type="button" aria-label="Cerrar expediente"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#cerrar"/></svg></button>
-        </header>
-        <div class="sc-hoja__cuerpo">
-          <p class="impresion">SunCity · Vía B · Ficha del sector · <span id="impresion-origen"></span></p>
-          <section id="exp-resumen" class="resumen" aria-label="Lectura del sector">
-            <div id="resumen-insignia"></div>
-            <p id="resumen-texto" class="resumen-texto"></p>
-            <dl id="resumen-cifras" class="sc-cifras"></dl>
-            <div class="acciones-ficha">
-              <button id="imprimir" class="sc-boton sc-boton--secundario sc-boton--compacto" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#imprimir"/></svg>Imprimir ficha</button>
-            </div>
-          </section>
-          <nav class="indice" aria-label="Secciones del expediente">
-            <ul>
-              <li><a href="#exp-modis">Periodo en MODIS</a></li>
-              <li><a href="#exp-ciclo">Ciclo diario</a></li>
-              <li><a href="#exp-serie">Serie anual</a></li>
-              <li><a href="#exp-variantes">Variantes</a></li>
-              <li><a href="#exp-nivel">Nivel y población</a></li>
-              <li><a href="#exp-zoom">ECOSTRESS</a></li>
-            </ul>
-          </nav>
-          <section id="exp-modis" aria-labelledby="t-modis"><h3 id="t-modis">00 · Este periodo en MODIS</h3><p id="modis-periodo">Temperatura de la superficie de noche medida por el satélite, dentro del polígono.</p><div id="modis-lectura"></div></section>
-          <section id="exp-ciclo" aria-labelledby="t-ciclo"><h3 id="t-ciclo">01 · Ciclo diario</h3><p>Media 2003–2019 · Diferencia sector menos Referencia A · °C</p><div id="ciclo-diario"></div></section>
-          <section id="exp-serie" aria-labelledby="t-serie"><h3 id="t-serie">02 · Serie de diferencias nocturna 2001–2019</h3><p>Sector menos desierto · 2020–2025 punteado, fuera del cálculo primario.</p><div id="serie-anual"></div></section>
-          <section id="exp-variantes" aria-labelledby="t-variantes"><h3 id="t-variantes">03 · Curva de variantes</h3>
-            <div class="sc-campo campo-variante"><label class="sc-campo__etiqueta" for="variante">Variante destacada</label><select id="variante" class="sc-campo__control"></select></div>
-            <p id="variante-lectura" class="variante-lectura" aria-live="polite"></p>
-            <div id="curva-variantes"></div></section>
-          <section id="exp-nivel" aria-labelledby="t-nivel"><h3 id="t-nivel">04 · Nivel y población</h3><div id="lectura"></div></section>
-          <section id="exp-zoom" aria-labelledby="t-zoom"><h3 id="t-zoom">05 · Zoom ECOSTRESS</h3><div id="zoom-ecostress"></div></section>
+      <!-- app.js ajusta estos avisos: datos de prueba, polígonos esquemáticos, datos parciales o error de carga -->
+      <div class="avisos">
+        <div id="aviso-prueba" class="sc-aviso sc-aviso--advertencia" hidden>
+          <p class="sc-aviso__titulo">Datos reales de MODIS sobre polígonos esquemáticos</p>
+          <p class="sc-aviso__texto">Las temperaturas, las series y las tendencias salen de MODIS. Los sectores y las referencias de desierto todavía son cuadros esquemáticos: los resultados cambiarán con los polígonos definitivos (D15).</p>
         </div>
-      </dialog>
+        <div id="aviso-error" class="sc-aviso sc-aviso--error" role="alert" hidden>
+          <p class="sc-aviso__titulo">No se pudieron abrir los datos de los sectores</p>
+          <p id="error-texto" class="sc-aviso__texto"></p>
+          <div class="sc-aviso__acciones"><button id="reintentar" class="sc-boton sc-boton--secundario sc-boton--compacto" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#reintentar"/></svg>Reintentar</button></div>
+        </div>
+        <div id="aviso-parcial" class="sc-aviso sc-aviso--advertencia" hidden>
+          <p class="sc-aviso__titulo">Datos parciales</p>
+          <p id="parcial-texto" class="sc-aviso__texto"></p>
+        </div>
+      </div>
+
+      <!-- Abajo a la izquierda: título, qué se mira y cuándo -->
+      <div class="proa">
+        <div class="portada">
+          <h1>La noche, sector por sector</h1>
+          <p id="hallazgo" class="portada-texto">De noche, la superficie de Hermosillo está más caliente que su desierto. Aquí se mide, sector por sector, cuánto cambia esa diferencia cada década y qué tan firme es el resultado.</p>
+          <p id="estado" class="estado" role="status">Cargando los datos de los sectores…</p>
+        </div>
+
+        <section class="consola sc-cristal" aria-labelledby="t-consola">
+          <h2 id="t-consola" class="sc-solo-lector">Qué muestra la escena</h2>
+          <div class="sc-segmento" role="radiogroup" aria-label="Qué muestra la escena">
+            <label class="sc-segmento__opcion"><input type="radio" name="lente" value="tendencia" checked>Cambio por década</label>
+            <label class="sc-segmento__opcion"><input type="radio" name="lente" value="semana">Una semana</label>
+          </div>
+
+          <div id="consola-semana" class="consola-semana" hidden>
+            <button id="reproducir" class="reproducir" type="button" aria-label="Reproducir año por año" title="Reproducir año por año" aria-pressed="false"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#reproducir"/></svg></button>
+            <p class="fecha"><strong id="fecha-anio" class="fecha-anio">2019</strong><span id="fecha-periodo" class="fecha-periodo"></span></p>
+            <div class="pista pista--anios">
+              <svg id="pista-anios" class="pista-dibujo" aria-hidden="true" preserveAspectRatio="none"></svg>
+              <label for="lst-anio" class="sc-solo-lector">Año</label>
+              <input id="lst-anio" class="pista-control" type="range" min="2001" max="2025" step="1" value="2019">
+            </div>
+            <div class="pista pista--semanas">
+              <div id="pista-semanas" class="pista-meses" aria-hidden="true"></div>
+              <label for="lst-periodo" class="sc-solo-lector">Semana de la temporada</label>
+              <input id="lst-periodo" class="pista-control" type="range" min="0" max="11" step="1" value="0">
+            </div>
+          </div>
+          <p id="consola-tendencia" class="consola-tendencia">Cada sector sube según cuánto crece su diferencia con el desierto cada diez años. Encendido: aumento significativo. Hueco: no se distingue de cero.</p>
+
+          <div class="termometro">
+            <div class="termometro-barra" aria-hidden="true"><i id="lst-gradiente"></i><b id="termometro-cero" class="termometro-cero"></b><b id="termometro-marca" class="termometro-marca" hidden></b></div>
+            <p class="termometro-escala"><span id="lst-min"></span><span id="lst-cero"></span><span id="lst-max"></span></p>
+          </div>
+          <p id="lst-lectura" class="lectura-lst" aria-live="polite">Pasa el cursor o toca un sector para leer su cambio por década.</p>
+        </section>
+      </div>
+
+      <div class="buscador sc-cristal">
+        <svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#buscar"/></svg>
+        <label for="sector" class="sc-solo-lector">Explorar un sector</label>
+        <select id="sector" class="buscador-lista" disabled><option value="">Explorar un sector</option></select>
+        <button id="ubicar" class="sc-boton sc-boton--icono" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación" aria-describedby="ubicar-nota" disabled><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#ubicacion"/></svg></button>
+        <p id="ubicar-nota" class="ubicar-nota" aria-live="polite">Tu ubicación se redondea a 1 km y solo se usa en este navegador para buscar tu sector. SunCity no la guarda.</p>
+      </div>
+
+      <div id="timon" class="timon sc-cristal" role="group" aria-label="Controles de la escena">
+        <button id="acercar" class="sc-boton sc-boton--icono" type="button" aria-label="Acercar" title="Acercar"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#mas"/></svg></button>
+        <button id="alejar" class="sc-boton sc-boton--icono" type="button" aria-label="Alejar" title="Alejar"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#menos"/></svg></button>
+        <button id="inclinar" class="sc-boton sc-boton--icono" type="button" aria-label="Ver desde arriba" title="Ver desde arriba" aria-pressed="false"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#plano"/></svg></button>
+        <button id="recentrar" class="sc-boton sc-boton--icono" type="button" aria-label="Volver a la vista inicial" title="Volver a la vista inicial"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#norte"/></svg></button>
+        <button id="abrir-capas" class="sc-boton sc-boton--icono" type="button" aria-label="Capas de la escena" title="Capas de la escena" popovertarget="capas"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#capas"/></svg></button>
+      </div>
+
+      <fieldset id="capas" class="capas sc-cristal sc-cristal--lectura" popover>
+        <legend class="capas-titulo">Capas de la escena</legend>
+        <label class="interruptor"><input id="sectores-ver" type="checkbox" role="switch" checked> Ciudad de calor</label>
+        <label class="interruptor"><input id="etiquetas-ver" type="checkbox" role="switch" checked> Nombres</label>
+        <label class="interruptor"><input id="referencias-ver" type="checkbox" role="switch" checked> Desierto de referencia</label>
+        <label class="interruptor"><input id="lst-ver" type="checkbox" role="switch"> Temperatura alrededor de la ciudad</label>
+        <label class="interruptor"><input id="vias-ver" type="checkbox" role="switch" checked> Avenidas y Río Sonora</label>
+        <div class="campo-rango"><label for="sectores-opacidad">Opacidad de la ciudad <output id="sectores-opacidad-valor" for="sectores-opacidad">100 %</output></label><input id="sectores-opacidad" class="deslizador" type="range" min="10" max="100" step="5" value="100"></div>
+        <div class="campo-rango"><label for="lst-opacidad">Opacidad de los alrededores <output id="lst-opacidad-valor" for="lst-opacidad">55 %</output></label><input id="lst-opacidad" class="deslizador" type="range" min="0" max="100" step="5" value="55"></div>
+      </fieldset>
+
+      <!-- A la derecha: los ocho sectores sobre una misma regla cuyo cero es el desierto -->
+      <section id="panel-sectores" class="panel-sectores sc-cristal sc-cristal--lectura" aria-labelledby="t-panel" aria-busy="true">
+        <h2 id="t-panel" class="panel-titulo">Cambio por década</h2>
+        <p id="serie-descripcion" class="panel-bajada">Diferencia de temperatura superficial nocturna entre cada sector y su desierto, junio a agosto de 2001 a 2019.</p>
+        <ol id="regla" class="regla">
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+          <li class="regla-espera" aria-hidden="true"><span class="sc-esqueleto"></span></li>
+        </ol>
+        <div id="regla-escala" class="regla-escala" aria-hidden="true"></div>
+        <ul class="regla-leyenda" aria-label="Cómo leer la regla">
+          <li><i class="muestra-punto muestra-punto--sube"></i>Aumento significativo</li>
+          <li><i class="muestra-punto"></i>No significativo</li>
+          <li><i class="muestra-banda"></i>Intervalo del 95 %</li>
+        </ul>
+        <p id="panel-reserva" class="panel-reserva" aria-hidden="true" hidden>No todas las variantes del cálculo confirman los cambios significativos.</p>
+        <a class="panel-enlace" href="#sectores">Ver todos los datos en tabla</a>
+      </section>
+
+      <p class="creditos">Fondo: Copernicus Sentinel 2026. Calles: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>. Temperatura: <a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener">NASA GIBS</a>, MODIS Terra.</p>
+    </div>
+
+    <!-- ── Expediente: panel de vidrio en pantallas anchas, hoja modal en las angostas ── -->
+    <dialog id="expediente" class="sc-hoja sc-cristal sc-cristal--lectura" aria-labelledby="titulo-sector">
+      <header class="sc-hoja__cabeza">
+        <div class="grupo-nombre">
+          <p id="expediente-etiqueta" class="sc-solo-lector">Expediente</p>
+          <h2 id="titulo-sector" class="sc-hoja__titulo" tabindex="-1"></h2>
+          <p id="origen-nombre" class="origen"></p>
+        </div>
+        <div class="cabeza-acciones">
+          <button id="editar-nombre" class="sc-boton sc-boton--icono" type="button" aria-label="Cambiar el nombre del sector" title="Cambiar el nombre"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#editar"/></svg></button>
+          <button id="imprimir" class="sc-boton sc-boton--icono" type="button" aria-label="Imprimir ficha" title="Imprimir ficha"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#imprimir"/></svg></button>
+          <button id="cerrar" class="sc-boton sc-boton--icono" type="button" aria-label="Cerrar expediente" title="Cerrar"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#cerrar"/></svg></button>
+        </div>
+      </header>
+      <div class="sc-hoja__cuerpo">
+        <p class="impresion">SunCity, Hermosillo. Ficha del sector. <span id="impresion-origen"></span></p>
+        <section id="exp-resumen" class="resumen" aria-label="Lectura del sector">
+          <div id="resumen-insignia"></div>
+          <p id="cifra-mayor" class="cifra-mayor"></p>
+          <div id="regla-sector" class="regla-sector" aria-hidden="true"></div>
+          <p id="resumen-texto" class="resumen-texto"></p>
+          <dl id="resumen-cifras" class="sc-cifras"></dl>
+        </section>
+        <nav class="indice" aria-label="Secciones del expediente">
+          <ul>
+            <li><a href="#exp-serie">Año por año</a></li>
+            <li><a href="#exp-ciclo">Día y noche</a></li>
+            <li><a href="#exp-variantes">Variantes</a></li>
+            <li><a href="#exp-modis">Una semana</a></li>
+            <li><a href="#exp-nivel">Nivel</a></li>
+            <li><a href="#exp-ficha">Ficha</a></li>
+            <li><a href="#exp-zoom">ECOSTRESS</a></li>
+          </ul>
+        </nav>
+        <section id="exp-serie" aria-labelledby="t-serie"><h3 id="t-serie">Año por año</h3><p>Diferencia nocturna entre el sector y el desierto. De 2020 en adelante va punteada: queda fuera del cálculo.</p><div id="serie-anual"></div></section>
+        <section id="exp-ciclo" aria-labelledby="t-ciclo"><h3 id="t-ciclo">Día y noche</h3><p>Los cuatro pasos del satélite, media de 2003 a 2019. El círculo es el desierto: hacia adentro, el sector está más fresco que él; hacia afuera, más caliente.</p><div id="ciclo-diario"></div></section>
+        <section id="exp-variantes" aria-labelledby="t-variantes"><h3 id="t-variantes">¿Se sostiene con otras variantes?</h3>
+          <p>El mismo cálculo con otros años, otro satélite, otro algoritmo y otra referencia.</p>
+          <div id="curva-variantes"></div>
+          <div class="sc-campo campo-variante"><label class="sc-campo__etiqueta" for="variante">Variante destacada</label><select id="variante" class="sc-campo__control"></select></div>
+          <p id="variante-lectura" class="variante-lectura" aria-live="polite"></p></section>
+        <section id="exp-modis" aria-labelledby="t-modis"><h3 id="t-modis">Una semana</h3><p id="modis-periodo">Temperatura de la superficie de noche medida por el satélite, dentro del polígono.</p><div id="modis-lectura"></div></section>
+        <section id="exp-nivel" aria-labelledby="t-nivel"><h3 id="t-nivel">Nivel y población</h3><div id="lectura"></div></section>
+        <section id="exp-ficha" aria-labelledby="t-ficha"><h3 id="t-ficha">Ficha del sector</h3><div id="ficha-sector"></div></section>
+        <section id="exp-zoom" aria-labelledby="t-zoom"><h3 id="t-zoom">Acercamiento de ECOSTRESS</h3><div id="zoom-ecostress"></div></section>
+      </div>
+    </dialog>
+
+    <!-- ── Debajo de la escena: lo mismo en tabla, y cómo leerlo ── -->
+    <div class="lectura">
+      <section id="sectores" class="tabla-sectores" aria-labelledby="titulo-tabla">
+        <div class="tabla-cabeza">
+          <h2 id="titulo-tabla">Todos los sectores</h2>
+          <button id="exportar-nombres" class="sc-boton sc-boton--texto" type="button" disabled><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#descargar"/></svg>Exportar nombres</button>
+        </div>
+        <p class="texto-tabla">Lo mismo que la escena, en tabla. Ordena por cualquier columna; el nombre abre el expediente.</p>
+        <div id="marco-tabla" class="sc-tabla-marco" aria-busy="true">
+          <table id="tabla-sectores" class="sc-tabla sc-tabla--tarjetas" data-sc-ordenable>
+            <caption class="sc-solo-lector">Cambio por década de la diferencia nocturna sector menos desierto, 2001-2019</caption>
+            <thead><tr>
+              <th scope="col"><button class="sc-tabla__orden" type="button">Sector</button></th>
+              <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Cambio por década</button></th>
+              <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Intervalo del 95 %</button></th>
+              <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">p ajustado</button></th>
+              <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Superficie</button></th>
+              <th scope="col" class="sc-num"><button class="sc-tabla__orden" type="button">Población</button></th>
+              <th scope="col"><button class="sc-tabla__orden" type="button">Estado</button></th>
+            </tr></thead>
+            <tbody id="cuerpo-tabla">
+              <tr class="fila-esqueleto" aria-hidden="true"><td colspan="7"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
+              <tr class="fila-esqueleto" aria-hidden="true"><td colspan="7"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
+              <tr class="fila-esqueleto" aria-hidden="true"><td colspan="7"><span class="sc-esqueleto sc-esqueleto--linea"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="guia" aria-labelledby="t-guia">
+        <h2 id="t-guia">Cómo leer la escena</h2>
+        <div class="guia-columnas">
+          <div>
+            <h3>Qué dice la altura</h3>
+            <p>En "Cambio por década", cada sector sube completo, según cuánto crece su diferencia con el desierto cada diez años. En "Una semana", cada bloque es una celda de MODIS Terra de alrededor de 1 km, recortada por el borde de su sector, y sube según cuántos grados estuvo por encima del desierto durante esos 8 días, en el paso de las 22:30. El desierto es el cero: lo que queda al ras no lo supera.</p>
+            <p id="lst-nota">"Una semana" usa el compuesto MOD11A2 tal como lo publica NASA GIBS, sin suavizar, y sirve para mirar. Un sector solo se compara si él y el desierto tienen dato en al menos la mitad de su área. Las series y las tendencias salen del producto original v061 con filtro de calidad. Desde 2020 la órbita de Terra deriva y la hora de paso cambia: compara con cuidado contra 2001-2019.</p>
+          </div>
+          <div>
+            <h3>Cuándo decimos que aumenta</h3>
+            <p id="mapa-descripcion">Cuando el valor p ajustado por FDR es menor que 0.05 y el intervalo del 95 % queda completo del lado de la pendiente. Si no, la tendencia se muestra igual, hueca: no quiere decir que no haya cambio, sino que los años disponibles no alcanzan para afirmarlo.</p>
+            <ul class="guia-leyenda" aria-label="Estados de un sector">
+              <li><i class="muestra-bloque muestra-bloque--sube"></i>Encendido: aumento significativo</li>
+              <li><i class="muestra-bloque muestra-bloque--baja"></i>Azul: descenso significativo</li>
+              <li><i class="muestra-bloque"></i>Hueco: no significativa</li>
+              <li><i class="muestra-bloque muestra-bloque--sin-dato"></i>Rayado: sin dato, o sin desierto con qué comparar</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Qué es un sector y qué es el desierto</h3>
+            <p>Los sectores son analíticos de SunCity, no divisiones oficiales: agrupan AGEB urbanas completas de INEGI por rumbo desde el centro, con el Río Sonora como barrera y bordes ajustados a avenidas principales. Las referencias de desierto son bloques de matorral o suelo desnudo elegidos con criterios fijos de vegetación, cobertura, elevación y distancia (D27, pendiente de aprobación).</p>
+            <p>La fotografía de fondo es real: Sentinel-2, diciembre de 2026, revelada en tonos de noche. Es contexto, no un dato.</p>
+          </div>
+        </div>
+      </section>
     </div>
 
     <dialog id="dialogo-nombre" class="sc-dialogo" aria-labelledby="titulo-dialogo-nombre" aria-describedby="texto-dialogo-nombre">
       <form id="form-nombre" novalidate>
         <h2 id="titulo-dialogo-nombre" class="sc-dialogo__titulo">Cambiar el nombre del sector</h2>
-        <p id="texto-dialogo-nombre" class="sc-dialogo__texto">El nombre se guarda solo en este navegador. Con "Exportar nombres" lo compartes con el equipo.</p>
+        <p id="texto-dialogo-nombre" class="sc-dialogo__texto">El nombre se guarda solo en este navegador. Con "Exportar nombres", debajo de la escena, lo compartes con el equipo.</p>
         <div class="sc-campo campo-nombre">
           <label class="sc-campo__etiqueta" for="entrada-nombre">Nombre del sector</label>
           <input id="entrada-nombre" class="sc-campo__control" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" aria-describedby="ayuda-nombre" autofocus>
@@ -163,6 +266,6 @@
     </dialog>
   </main>
 
-  <sc-pie raiz="../" datos="MODIS MOD11A2 y MYD11A2 (NASA GIBS), 2001-2025"><p>Datos: temperatura de la superficie de MODIS Terra y Aqua (MOD11A2 y MYD11A2), compuestos de 8 días de junio a agosto, servidos por NASA GIBS y procesados con <code>via-b/procesamiento/</code>. Polígonos de los sectores: esquemáticos (D15).</p></sc-pie>
+  <sc-pie raiz="../" datos="MODIS MOD11A2, MYD11A2, MOD21A2 y MYD21A2 v061, 2001-2024"><p>Datos: temperatura de la superficie de MODIS Terra y Aqua (MOD11A2, MYD11A2, MOD21A2 y MYD21A2 v061 de NASA LP DAAC, servidos por Microsoft Planetary Computer), compuestos de 8 días de junio a agosto con filtro de calidad, procesados con <code>via-b/procesamiento/</code>. La escena usa las imágenes de NASA GIBS. Sectores: analíticos de AGEB de INEGI (D22). Referencias de desierto: D27, pendiente de aprobación.</p><p>Fondo: contiene datos modificados de Copernicus Sentinel (2026). Avenidas, río y colonias: © colaboradores de OpenStreetMap.</p></sc-pie>
 </body>
 </html>

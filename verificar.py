@@ -51,12 +51,11 @@ FRASES_PERMITIDAS = [
      'definición de T2M que publica POWER; la Vía A muestra esa variable, no la mide'),
 ]
 
-# Fallas conocidas de aceptacion.py sobre datos/reales/ (D18): NASA GIBS no
-# publica MOD21, el signo de Yale ni ECOSTRESS. Se informan como aviso.
+# Fallas conocidas de aceptacion.py sobre datos/reales/: prueba → (texto que debe traer el mensaje, motivo).
+# Una falla solo es "conocida" si su mensaje contiene ese texto (D28); con otro motivo cuenta como inesperada.
 FALLAS_CONOCIDAS_REALES = {
-    'Ciclo diario': 'sin MOD21 en GIBS',
-    'Signo de Yale': 'sin Yale en GIBS',
-    'Zoom ECOSTRESS': 'sin ECOSTRESS en GIBS',
+    'Signo de Yale': ('falta signo válido', 'sin Yale: llega con el export de Earth Engine (no está en Planetary Computer ni en GIBS)'),
+    'Zoom ECOSTRESS': ('falta ecostress_zoom.json', 'sin datos de ECOSTRESS: llegan con AppEEARS (D10)'),
 }
 
 # Las mismas palabras que via-b/pruebas/aceptacion.py.
@@ -361,19 +360,21 @@ def aceptacion_reales(raiz):
     if codigo is None:
         return Resultado(nombre, 'FALLA', salida)
     pasan = re.findall(r'^PASA (.+?):', salida, re.M)
-    fallan = re.findall(r'^FALLA (.+?):', salida, re.M)
-    inesperadas = [f for f in fallan if f not in FALLAS_CONOCIDAS_REALES]
+    mensajes = dict(re.findall(r'^FALLA (.+?): (.*)$', salida, re.M))
+    fallan = list(mensajes)
+    inesperadas = [f for f in fallan if f not in FALLAS_CONOCIDAS_REALES
+                   or FALLAS_CONOCIDAS_REALES[f][0] not in mensajes[f]]
     resumen = f'{len(pasan)} PASA, {len(fallan)} FALLA'
     if inesperadas or (codigo != 0 and not fallan):
         return Resultado(nombre, 'FALLA', f'{resumen}; fallas no esperadas: {", ".join(inesperadas) or "sin detalle"}',
                          [l for l in salida.splitlines() if l.startswith('FALLA')])
     if not fallan:
         return Resultado(nombre, 'PASA', f'{resumen}. Quita FALLAS_CONOCIDAS_REALES de verificar.py')
-    lineas = [f'{f}: {FALLAS_CONOCIDAS_REALES[f]}' for f in fallan]
+    lineas = [f'{f}: {FALLAS_CONOCIDAS_REALES[f][1]}' for f in fallan]
     ya_pasan = [f for f in FALLAS_CONOCIDAS_REALES if f in pasan]
     if ya_pasan:
         lineas.append(f'Ya pasan y se pueden quitar de la lista: {", ".join(ya_pasan)}')
-    return Resultado(nombre, 'AVISO', f'{resumen}; fallas conocidas por D18 (NASA GIBS)', lineas)
+    return Resultado(nombre, 'AVISO', f'{resumen}; fallas conocidas por datos que aún no llegan', lineas)
 
 
 def verificar(raiz=RAIZ):
@@ -392,6 +393,7 @@ def verificar(raiz=RAIZ):
     resultados.append(prueba(raiz, 'Esquema, datos reales', [py, 'via-b/datos/validar.py', 'via-b/datos/reales/']))
     resultados.append(prueba(raiz, 'Aceptación Vía B, datos de prueba', [py, 'via-b/pruebas/aceptacion.py', 'via-b/datos/prueba/']))
     resultados.append(aceptacion_reales(raiz))
+    resultados.append(prueba(raiz, 'Capturas de la escena', [py, 'compartido/portada/capturar.py', '--revisar']))
 
     errores = autoprueba()
     if errores:

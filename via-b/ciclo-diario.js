@@ -1,81 +1,77 @@
+/*
+ * SunCity · Vía B · Reloj térmico
+ * Las cuatro horas en que pasan Terra y Aqua, sobre un reloj de 24 horas con el mediodía arriba. El círculo es el
+ * desierto: hacia adentro el sector está más fresco que él; hacia afuera, más caliente.
+ */
 import {tablaAlternativa, cifra, vacio} from './tabla-datos.js';
+import {crear, svg, fmtDif} from './formato.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 const PASOS = [
-  ['terra_1030', '10:30', 'Terra'], ['aqua_1330', '13:30', 'Aqua'],
-  ['terra_2230', '22:30', 'Terra'], ['aqua_0130', '1:30', 'Aqua']
+  ['terra_1030', 10.5, '10:30', 'Terra'], ['aqua_1330', 13.5, '13:30', 'Aqua'],
+  ['terra_2230', 22.5, '22:30', 'Terra'], ['aqua_0130', 1.5, '1:30', 'Aqua']
 ];
+const LADO = 400, C = LADO / 2, FUERA = 146;
+// Punto a una hora (0 a 24, mediodía arriba, avanza como un reloj) y a una distancia del centro
+const punto = (hora, r) => { const a = (hora - 12) / 24 * 2 * Math.PI; return [C + Math.sin(a) * r, C - Math.cos(a) * r]; };
+const n2 = v => v.toFixed(1);
+// Sector de anillo entre dos horas y dos radios
+function gajo(h, ancho, r1, r2) {
+  const [a, b] = [Math.max(6, Math.min(r1, r2)), Math.max(6, Math.max(r1, r2))], d = ancho / 2;
+  const [p, q, s, t] = [punto(h - d, a), punto(h - d, b), punto(h + d, b), punto(h + d, a)].map(x => x.map(n2).join(' '));
+  return `M${p}L${q}A${n2(b)} ${n2(b)} 0 0 1 ${s}L${t}A${n2(a)} ${n2(a)} 0 0 0 ${p}Z`;
+}
 
 export function dibujarCicloDiario(contenedor, filas, pasosAqua = 'solo_mod11') {
   contenedor.replaceChildren();
-  const datos = PASOS.map(([paso, hora, satelite]) => {
+  const datos = PASOS.map(([paso, hora, texto, satelite]) => {
     const lista = filas.filter(f => f.paso === paso);
-    const mod11 = lista.find(f => f.producto === 'MOD11');
-    const mod21 = lista.find(f => f.producto === 'MOD21');
     const rango = satelite === 'Terra' || pasosAqua === 'rango';
-    return {hora, satelite, mod11, mod21:rango ? mod21 : undefined, yale:lista.find(f => f.yale_signo)?.yale_signo || ''};
+    return {hora, texto, satelite, dia:hora > 6 && hora < 18, mod11:lista.find(f => f.producto === 'MOD11'),
+      mod21:rango ? lista.find(f => f.producto === 'MOD21') : undefined, yale:lista.find(f => f.yale_signo)?.yale_signo || ''};
   });
   if (datos.some(d => !d.mod11)) {
     contenedor.append(vacio('Sin ciclo diario para este sector', 'Faltan pasos de MOD11 en ciclo_diario.csv. El resto del expediente no depende de esta gráfica; vuelve a generar los datos con via-b/procesamiento para verla.'));
     return;
   }
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 420 320');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Ciclo diario: cuatro diferencias de temperatura superficial en grados Celsius, con la línea de cero.');
-  svg.style.cssText = 'display:block;width:100%;height:auto;font:14px var(--f-texto)';
-  const el = (tag, attrs, contenido) => {
-    const nodo = document.createElementNS(NS, tag);
-    for (const [k,v] of Object.entries(attrs)) {
-      // Los colores van como estilo para poder usar los tokens (var(--…))
-      if ((k === 'fill' || k === 'stroke') && String(v).startsWith('var(')) nodo.style[k] = v; else nodo.setAttribute(k,v);
-    }
-    if (contenido !== undefined) nodo.textContent = contenido;
-    svg.append(nodo); return nodo;
-  };
+  // El radio del desierto deja lugar a lo más fresco hacia adentro y a lo más caliente hacia afuera, con una sola escala
   const valores = datos.flatMap(d => [d.mod11.valor, ...(d.mod21 ? [d.mod21.valor] : [])]);
-  const minimo = Math.min(0, ...valores), maximo = Math.max(0, ...valores);
-  const holgura = Math.max(.2, (maximo - minimo) * .12);
-  const inferior = minimo - holgura, superior = maximo + holgura;
-  const y = v => 225 - (v - inferior) / (superior - inferior) * 190;
-  const y0 = y(0);
-  el('text', {x:44,y:20,fill:'var(--graf-eje)'}, '°C');
-  for (const v of [inferior, 0, superior]) {
-    el('line', {x1:46,x2:408,y1:y(v),y2:y(v),stroke:v === 0 ? 'var(--texto)' : 'var(--graf-rejilla)','stroke-width':v === 0 ? 2.5 : 1});
-    el('text', {x:40,y:y(v)+5,'text-anchor':'end',fill:'var(--graf-eje)'},v.toFixed(1));
+  const frio = Math.max(1, -Math.min(0, ...valores)), calor = Math.max(1, Math.max(0, ...valores));
+  const escala = (FUERA - 22) / (frio + calor), cero = 22 + frio * escala, r = v => cero + v * escala;
+
+  const g = svg('svg', {viewBox:`0 0 ${LADO} ${LADO}`, role:'img', class:'reloj',
+    'aria-label':`Diferencia con el desierto en los cuatro pasos del satélite. ${datos.map(d => `${d.texto}: ${fmtDif(d.mod11.valor)}${d.mod21 ? ` a ${fmtDif(d.mod21.valor)}` : ''}`).join('; ')}.`});
+  const el = (...a) => { const nodo = svg(...a); g.append(nodo); return nodo; };
+  // La mitad de la noche (18 a 6 h), apenas más oscura
+  const [n1, n6] = [punto(18, FUERA + 6), punto(6, FUERA + 6)].map(p => p.map(n2).join(' '));
+  el('path', {d:`M${n1}A${FUERA + 6} ${FUERA + 6} 0 0 1 ${n6}Z`, class:'reloj-noche'});
+  for (let h = 0; h < 24; h++) {
+    const [x1, y1] = punto(h, FUERA + 6), [x2, y2] = punto(h, FUERA + (h % 6 ? 10 : 15));
+    el('line', {x1:n2(x1), y1:n2(y1), x2:n2(x2), y2:n2(y2), stroke:'var(--borde)', 'stroke-opacity':h % 6 ? .5 : 1});
   }
-  datos.forEach((d,i) => {
-    const x = 78 + i * 96;
-    const a = d.mod11.valor, b = d.mod21?.valor;
-    const alto = Math.max(a,b ?? a), bajo = Math.min(a,b ?? a);
-    if (b === undefined) {
-      el('rect',{x:x-17,y:Math.min(y(a),y0),width:34,height:Math.max(2,Math.abs(y(a)-y0)),fill:i<2?'var(--graf-dia)':'var(--graf-noche)','fill-opacity':.8});
-    } else {
-      // El cuerpo alcanza el extremo más lejano de cero; la banda oscura marca
-      // ambos valores de producto, incluso cuando caen a lados opuestos de cero.
-      const extremo = Math.abs(alto) > Math.abs(bajo) ? alto : bajo;
-      el('rect',{x:x-17,y:Math.min(y(extremo),y0),width:34,height:Math.max(2,Math.abs(y(extremo)-y0)),fill:i<2?'var(--graf-dia)':'var(--graf-noche)','fill-opacity':.4});
-      el('rect',{x:x-17,y:y(alto),width:34,height:Math.max(3,y(bajo)-y(alto)),fill:i<2?'var(--graf-dia)':'var(--graf-noche)'});
-      for (const v of [a,b]) el('line',{x1:x-19,x2:x+19,y1:y(v),y2:y(v),stroke:'var(--texto)','stroke-width':2});
-    }
-    el('title',{},`${d.hora} ${d.satelite}: MOD11 ${a.toFixed(2)} °C${b === undefined ? '' : `; MOD21 ${b.toFixed(2)} °C`}`);
-    el('text',{x,y:257,'text-anchor':'middle',fill:'var(--texto)','font-weight':'700'},d.hora);
-    el('text',{x,y:276,'text-anchor':'middle',fill:'var(--texto-2)'},d.satelite);
-    if (i < 2 && (d.yale === '+' || d.yale === '-')) {
-      el('circle',{cx:x+27,cy:38,r:10,fill:'var(--aviso-fondo)',stroke:'var(--aviso)'});
-      el('text',{x:x+27,y:43,'text-anchor':'middle',fill:'var(--texto)','font-weight':'700'},d.yale);
-    }
-  });
-  contenedor.append(svg);
-  const leyenda = document.createElement('p'); leyenda.className = 'nota-ciclo';
-  leyenda.textContent = 'Banda oscura: rango MOD11–MOD21 cuando hay ambos productos. Signo diurno de Yale (cotejo, no sensor independiente).';
-  const lectura = document.createElement('p'); lectura.className = 'nota-ciclo';
-  lectura.textContent = 'Bajo cero: el sector está más fresco que el desierto a esa hora. Sobre cero: más caliente.';
-  const hayMod21 = datos.some(d => d.mod21);
+  // Círculos de referencia cada 2 °C, y el del desierto
+  for (let v = -8; v <= 8; v += 2) if (v && r(v) > 14 && r(v) < FUERA + 2) el('circle', {cx:C, cy:C, r:n2(r(v)), fill:'none', stroke:'var(--graf-rejilla)'});
+  for (const d of datos) {
+    const a = d.mod11.valor, b = d.mod21?.valor, clase = d.dia ? 'reloj-dia' : 'reloj-calor';
+    // El gajo llega del desierto al valor de MOD11; con dos productos, la parte tenue es la distancia entre ambos
+    if (b !== undefined) el('path', {d:gajo(d.hora, 1.7, r(a), r(b)), class:`${clase} reloj-rango`});
+    el('path', {d:gajo(d.hora, 1.7, cero, r(a)), class:clase});
+    const valor = b === undefined ? a : Math.abs(b) > Math.abs(a) ? b : a, [tx, ty] = punto(d.hora, Math.max(FUERA + 30, r(valor) + 14));
+    const izq = tx < C, t = el('text', {x:n2(tx), y:n2(ty), 'text-anchor':izq ? 'end' : 'start', class:'reloj-hora'}, d.texto);
+    t.append(svg('title', {}, `${d.texto} ${d.satelite}: MOD11 ${cifra(a)} °C${b === undefined ? '' : `; MOD21 ${cifra(b)} °C`}`));
+    el('text', {x:n2(tx), y:n2(ty + 17), 'text-anchor':izq ? 'end' : 'start', class:'reloj-valor'}, fmtDif(a));
+    if (d.dia && (d.yale === '+' || d.yale === '-')) el('text', {x:n2(tx), y:n2(ty + 32), 'text-anchor':izq ? 'end' : 'start', class:'reloj-yale'}, `Yale: ${d.yale === '-' ? '−' : '+'}`);
+  }
+  el('circle', {cx:C, cy:C, r:n2(cero), class:'reloj-desierto'});
+  el('text', {x:C, y:n2(C - cero - 7), 'text-anchor':'middle', class:'reloj-rotulo'}, 'el desierto');
+  el('text', {x:C, y:n2(C - FUERA - 22), 'text-anchor':'middle', class:'reloj-rotulo'}, 'mediodía');
+  el('text', {x:C, y:n2(C + FUERA + 32), 'text-anchor':'middle', class:'reloj-rotulo'}, 'medianoche');
+
+  const hayMod21 = datos.some(d => d.mod21), hayYale = datos.some(d => d.yale);
+  const nota = crear('p', 'nota-ciclo', `Las cifras son de MOD11.${hayMod21 ? ' La parte tenue llega hasta MOD21, que usa otro algoritmo.' : ''}${hayYale ? ' Yale es un cotejo del signo de día, no otro sensor.' : ''}`);
   const [boton, marco] = tablaAlternativa({
-    titulo: 'Diferencia sector menos Referencia A por hora de paso, media 2003-2019, en °C',
-    columnas: [{texto:'Hora'}, {texto:'Satélite'}, {texto:'MOD11 (°C)', num:true}, ...(hayMod21 ? [{texto:'MOD21 (°C)', num:true}] : []), {texto:'Signo de Yale'}],
-    filas: datos.map(d => [d.hora, d.satelite, cifra(d.mod11.valor), ...(hayMod21 ? [d.mod21 ? cifra(d.mod21.valor) : '—'] : []), d.yale || '—'])
+    titulo: 'Diferencia sector menos referencia de desierto por hora de paso, media 2003-2019, en °C',
+    columnas: [{texto:'Hora'}, {texto:'Satélite'}, {texto:'MOD11 (°C)', num:true}, ...(hayMod21 ? [{texto:'MOD21 (°C)', num:true}] : []), ...(hayYale ? [{texto:'Signo de Yale'}] : [])],
+    filas: datos.map(d => [d.texto, d.satelite, cifra(d.mod11.valor), ...(hayMod21 ? [d.mod21 ? cifra(d.mod21.valor) : '—'] : []), ...(hayYale ? [d.yale || '—'] : [])])
   });
-  contenedor.append(leyenda, lectura, boton, marco);
+  contenedor.append(g, nota, boton, marco);
 }
