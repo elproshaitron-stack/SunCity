@@ -192,6 +192,7 @@ SunCity/
 ├── index.html             Portada
 ├── 404.html               Página no encontrada
 ├── manifest.webmanifest
+├── CHANGELOG.md           Qué cambia en cada versión
 ├── servir.py              Servidor local (muestra 404.html en rutas que no existen)
 ├── requirements.txt
 ├── metodo/                Método, glosario y fuentes: muestra docs/METODO.md

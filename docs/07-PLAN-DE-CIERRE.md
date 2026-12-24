@@ -1,4 +1,4 @@
-# 7. Plan de cierre: SunCity 1.0
+# 7. Plan de cierre de SunCity
 
 Escrito el 15 de noviembre de 2026. Sustituye al tablero de [06-PLAN-AGENTES.md](06-PLAN-AGENTES.md); las reglas de trabajo siguen en [AGENTS.md](../AGENTS.md).
 
@@ -6,7 +6,9 @@ Meta: pasar de dos demostraciones sueltas a **una plataforma terminada**, con un
 
 ## 1. Qué significa "terminado"
 
-La versión 1.0 existe cuando se cumplen las diez condiciones. Cada una se comprueba con un comando o con una evidencia guardada en el repositorio.
+El proyecto está terminado cuando se cumplen las diez condiciones. Cada una se comprueba con un comando o con una evidencia guardada en el repositorio.
+
+Este plan llamaba 1.0 a ese momento. Desde D32 el número de la versión va aparte: la 2.0.0 salió con condiciones abiertas, y [condiciones.md](calidad/condiciones.md) dice cuáles.
 
 | # | Condición | Cómo se comprueba |
 |---|---|---|
@@ -18,7 +20,7 @@ La versión 1.0 existe cuando se cumplen las diez condiciones. Cada una se compr
 | 6 | Rápida en un celular con datos móviles | Lighthouse: rendimiento 90 o más, LCP menor que 2.5 s, CLS menor que 0.1 |
 | 7 | No depende de terceros para abrir | Con la red externa bloqueada, la plataforma carga y dice qué falta |
 | 8 | Segura como sitio estático | Política de seguridad de contenido activa, sin `innerHTML` con datos externos |
-| 9 | Publicada y versionada | Dirección pública, etiqueta `v1.0.0`, `CHANGELOG.md` |
+| 9 | Publicada y versionada | Dirección pública, etiqueta de la versión en Git (`v2.0.0`, D32) y `CHANGELOG.md` |
 | 10 | La Vía B muestra datos observados | `aceptacion.py` pasa sobre `datos/reales/`. Depende de cerrar D15 |
 
 ## 2. Normas y evidencia
@@ -150,7 +152,7 @@ Tamaño: **C** medio día, **M** uno o dos días, **G** tres o cuatro días. Una
 - [x] **A5 · C** `compartido/iconos.svg` y su uso con `<use>`. *Acepta:* no queda un ícono dibujado en línea.
 - [x] **C1 · M** `verificar.py`: todas las pruebas actuales, más la búsqueda de textos prohibidos y de colores fuera de los tokens. *Acepta:* código 0 en `main`; código 1 con cualquier fallo. *Hecho por Claude a pedido de Navarrete:* reemplaza el borrador del PR #10. Las excepciones de color y de texto están en una lista dentro del script, cada una con su motivo; `aceptacion.py` sobre `datos/reales/` sale como aviso (D18). Al entrar daba código 1 por tres colores sueltos: dos en `via-a/js/globo.js` (recuadro de la celda) y el `rgb(` de `via-b/zoom-ecostress.js`.
 - [x] **C2 · C** Integración continua que corre `verificar.py` en cada PR. *Depende:* C1. *Hecho:* `.github/workflows/verificar.yml`, en cada PR y en cada push a `main`, con Python 3.12 y Node 20.
-- [x] **C3 · M** Terceros servidos desde el sitio: MapLibre y las tres fuentes en `compartido/vendor/`, con su archivo de licencias. *Acepta:* cero peticiones a `unpkg.com` y a `fonts.googleapis.com`.
+- [x] **C3 · M** Terceros servidos desde el sitio: MapLibre y las tres fuentes en `compartido/vendor/`, con su archivo de licencias. *Acepta:* cero peticiones a `unpkg.com` y a `fonts.googleapis.com`. *Avance:* el PR #38 sumó la huella y el origen de cada archivo, y `verificar.py` los compara.
 - [x] **C4 · C** Registrar en `DECISIONES.md` las decisiones técnicas nuevas: herramientas de prueba solo para desarrollo, terceros servidos localmente y MapLibre en la Vía B. *Hecho:* D19, D20 y D21.
 
 ### Fase 2. Plataforma
@@ -205,7 +207,7 @@ Vía B:
 
 ### Fase 6. Cierre
 
-- [ ] **C16 · C** `CHANGELOG.md` y etiqueta `v1.0.0`. *Depende:* todo lo anterior.
+- [x] **C16 · C** `CHANGELOG.md` y etiqueta `v2.0.0`. *Avance:* el plan pedía `v1.0.0` después de todo lo anterior; Mario la adelantó como 2.0.0 (D32), con B10, C13 y C15 abiertas.
 - [x] **A17 · C** Revisión final de documentación: ningún documento contradice al código.
 - [ ] **A18 · C** Las diez condiciones de la sección 1 marcadas, cada una con su evidencia. *Avance:* revisión hecha en `docs/calidad/condiciones.md` con evidencia por condición. Se marca cuando las diez cumplan.
 
@@ -230,8 +232,8 @@ flowchart LR
     A16 --> A18[A18 cierre]
     D15[D15 geometrías definitivas] --> C13[C13 aceptación observada]
     C13 --> A18
-    C15[C15 publicación] --> C16[C16 versión]
-    C16 --> A18
+    C15[C15 publicación] --> A18
+    C16[C16 versión] --> A18
 ```
 
 Al 24 de diciembre de 2026, dos frentes pueden avanzar en paralelo para cerrar A18:
@@ -251,4 +253,4 @@ Carga por persona: A 18 tareas, B 11, C 16. Si A se atrasa, A5, A8 y A14 pueden 
 | El cambio de mapa en la Vía B rompe algo que ya funciona | Ya ocurrió el cambio (PR #20): Leaflet salió y `aceptacion.py` sigue en 7 PASA. El enlace `?sector=` se rompió y se arregló en el PR #23 |
 | Las pruebas de punta a punta fallan por el mapa | Las pruebas sirven mosaicos locales de `pruebas/e2e/`, no de internet |
 | Servir las fuentes y el mapa desde el sitio lo hace pesado | Fuentes en WOFF2 solo con los pesos usados; el mapa se carga después del primer dibujo |
-| Los datos observados no llegan | La condición 10 permanece abierta y se pospone la etiqueta 1.0. El equipo puede seguir evaluando la versión 0.9 con sus límites a la vista: faltan Yale y ECOSTRESS, y D22, D26 y D27 esperan aprobación |
+| Los datos observados no llegan | La condición 10 permanece abierta. La 2.0.0 sale con sus límites a la vista (D32): faltan Yale y ECOSTRESS, y D22, D26 y D27 esperan aprobación |

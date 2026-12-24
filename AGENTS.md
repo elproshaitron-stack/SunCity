@@ -52,7 +52,7 @@ Si una tarea necesita un archivo de otro carril, no lo edites: abre un issue con
    python via-b/procesamiento/probar_procesamiento.py
    python via-b/pruebas/aceptacion.py
    ```
-   O, en un solo paso, `python verificar.py`, que corre todo lo anterior y además busca colores, radios y tamaños de letra fuera de los tokens, textos prohibidos y las afirmaciones de la sección 7 del plan, y comprueba que las fotografías de las escenas se hayan hecho con los datos actuales (si no, dice cómo rehacerlas) y que los archivos de `compartido/vendor/` sean los de su origen. La integración continua lo corre en cada PR, junto con las pruebas de navegador de `pruebas/e2e/` (su README dice cómo correrlas).
+   O, en un solo paso, `python verificar.py`, que corre todo lo anterior y además busca colores, radios y tamaños de letra fuera de los tokens, textos prohibidos y las afirmaciones de la sección 7 del plan, y comprueba que las fotografías de las escenas se hayan hecho con los datos actuales (si no, dice cómo rehacerlas) y que los archivos de `compartido/vendor/` coincidan con su inventario. La integración continua lo corre en cada PR, junto con las pruebas de navegador de `pruebas/e2e/` (su README dice cómo correrlas).
 5. Si tocaste interfaz, pruébala en un navegador real a 375 px y a 1366 px, y dilo en el PR con lo que viste.
 6. Abre un PR hacia `main` con el ID de la tarea en el título. En el mismo PR marca la casilla de la tarea en el tablero.
 7. No fusiones tu propio PR. A revisa los de B y C; B revisa los de A; C revisa la parte de pruebas de todos.

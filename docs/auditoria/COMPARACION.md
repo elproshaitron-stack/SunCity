@@ -1,6 +1,6 @@
 # Comparación de metodologías de la Vía B: línea base frente a la corrección de fuente y referencias
 
-Fecha: 11 de diciembre de 2026. Aplica las correcciones 1 y 2 de la auditoría ([INFORME.md](INFORME.md), sección 13): fuente original con filtro QC y referencias de desierto objetivas. Nada está en commit; no hay merge ni push.
+Fecha: 11 de diciembre de 2026. Aplica las correcciones 1 y 2 de la auditoría ([INFORME.md](INFORME.md), sección 13): fuente original con filtro QC y referencias de desierto objetivas. Se escribió antes de confirmar los cambios; entraron a `main` el 23 de diciembre con el PR #45.
 
 | | Línea base (PR #45) | Metodología nueva |
 |---|---|---|
