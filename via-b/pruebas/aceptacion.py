@@ -160,10 +160,12 @@ def main():
     aprobadas.append(ejecutar('Signo de Yale', yale))
 
     def ecostress():
-        prioritario = config('sectorPrioritario')
-        assert prioritario in sectores, f'sector prioritario desconocido: {prioritario}'
+        # D28: el prioritario depende de la ruta; con datos reales no hay hasta que lleguen datos de AppEEARS (D10)
         ruta = carpeta / 'ecostress_zoom.json'
-        assert ruta.is_file(), f'falta {ruta.name}'
+        assert ruta.is_file(), f'sin datos de ECOSTRESS: falta {ruta.name} (AppEEARS, D10)'
+        prioritario = config('sectorPrioritarioPrueba') if carpeta.name == 'prueba' else ''
+        assert prioritario, 'hay ecostress_zoom.json pero no sector prioritario para estos datos (config.js, D28)'
+        assert prioritario in sectores, f'sector prioritario desconocido: {prioritario}'
         zoom = json.loads(ruta.read_text(encoding='utf-8'))
         assert zoom['sector_id'] == prioritario, f"zoom asignado a {zoom['sector_id']}, esperado {prioritario}"
         return f'archivo único asignado a {prioritario}'
@@ -207,13 +209,13 @@ def main():
                 actual = guardado[columna].strip()
                 esperado = calculado[columna]
                 if actual or str(esperado) != 'nan':
-                    if not actual or round(float(actual), 3) != round(float(esperado), 3):
+                    if not actual or abs(float(actual) - float(esperado)) > 5e-4:  # a tres decimales, sin empates de redondeo
                         problemas.append(f'{sector}/{columna}: CSV {actual}, recalculado {esperado}')
         if len(recalculados) == len(sectores) and all(str(r['p']) != 'nan' for r in recalculados.values()):
             orden = sorted(sectores)
             for sector, esperado in zip(orden, ajustar_fdr([recalculados[s]['p'] for s in orden])):
                 actual = primarios[sector]['p_fdr'].strip()
-                if not actual or round(float(actual), 3) != round(float(esperado), 3):
+                if not actual or abs(float(actual) - float(esperado)) > 5e-4:  # a tres decimales, sin empates de redondeo
                     problemas.append(f'{sector}/p_fdr: CSV {actual}, recalculado {esperado}')
         assert not problemas, '; '.join(problemas)
         return f'{len(sectores)} resultados primarios coinciden a tres decimales'

@@ -1,0 +1,417 @@
+{
+ "rejilla": {
+  "MOD11_Terra_noche": {
+   "ancho": 1200,
+   "alto": 1200,
+   "origen": [
+    -11119505.197665,
+    3335851.5593
+   ],
+   "escala": [
+    926.6254331383342,
+    926.6254331391666
+   ]
+  },
+  "MOD21_Terra_noche": {
+   "ancho": 1200,
+   "alto": 1200,
+   "origen": [
+    -11119505.196667,
+    3335851.559
+   ],
+   "escala": [
+    926.6254330558345,
+    926.6254330558334
+   ]
+  },
+  "diferencia_max_m": 0.001,
+  "igual": true
+ },
+ "fechas": {
+  "anios_con_compuestos_distintos": {},
+  "iguales_en_todos": true
+ },
+ "muestreo": {
+  "pixel_compuestos": 104420,
+  "validos_en_ambos": 0.9131,
+  "solo_mod11": 0.0084,
+  "solo_mod21": 0.0068,
+  "en_ninguno": 0.0716
+ },
+ "espacial": {
+  "pixeles": 460,
+  "r_climatologia_2001_2019": 0.849,
+  "desfase_medio_mod21_menos_mod11_k": 3.253,
+  "desfase_p5_p95_k": [
+   2.534,
+   3.823
+  ]
+ },
+ "por_poligono": {
+  "HMO-C": {
+   "r_anual": 0.575,
+   "desfase_medio_c": 3.016,
+   "tendencia_diferencia_c_decada": 0.295,
+   "ic95": [
+    -0.614,
+    1.112
+   ],
+   "p": 0.5289
+  },
+  "HMO-N": {
+   "r_anual": 0.589,
+   "desfase_medio_c": 2.937,
+   "tendencia_diferencia_c_decada": 0.194,
+   "ic95": [
+    -0.529,
+    1.046
+   ],
+   "p": 0.7264
+  },
+  "HMO-NE": {
+   "r_anual": 0.689,
+   "desfase_medio_c": 2.751,
+   "tendencia_diferencia_c_decada": 0.393,
+   "ic95": [
+    -0.346,
+    0.944
+   ],
+   "p": 0.2629
+  },
+  "HMO-SE": {
+   "r_anual": 0.623,
+   "desfase_medio_c": 3.364,
+   "tendencia_diferencia_c_decada": 0.177,
+   "ic95": [
+    -0.615,
+    0.683
+   ],
+   "p": 0.6243
+  },
+  "HMO-S": {
+   "r_anual": 0.713,
+   "desfase_medio_c": 3.238,
+   "tendencia_diferencia_c_decada": 0.14,
+   "ic95": [
+    -0.463,
+    0.622
+   ],
+   "p": 0.5289
+  },
+  "HMO-SO": {
+   "r_anual": 0.523,
+   "desfase_medio_c": 3.421,
+   "tendencia_diferencia_c_decada": 0.259,
+   "ic95": [
+    -0.362,
+    0.723
+   ],
+   "p": 0.4011
+  },
+  "HMO-O": {
+   "r_anual": 0.576,
+   "desfase_medio_c": 3.448,
+   "tendencia_diferencia_c_decada": 0.237,
+   "ic95": [
+    -0.413,
+    0.847
+   ],
+   "p": 0.4415
+  },
+  "HMO-NO": {
+   "r_anual": 0.576,
+   "desfase_medio_c": 3.321,
+   "tendencia_diferencia_c_decada": 0.092,
+   "ic95": [
+    -0.561,
+    0.73
+   ],
+   "p": 0.7796
+  },
+  "HMO-R01": {
+   "r_anual": 0.91,
+   "desfase_medio_c": 3.387,
+   "tendencia_diferencia_c_decada": 0.286,
+   "ic95": [
+    -0.137,
+    0.7
+   ],
+   "p": 0.1617
+  }
+ },
+ "sensibilidad_sector_menos_referencia": {
+  "HMO-C": {
+   "MOD11_todos": {
+    "pendiente": 0.096,
+    "ic95": [
+     -0.237,
+     0.459
+    ],
+    "p": 0.6746
+   },
+   "MOD21_todos": {
+    "pendiente": 0.101,
+    "ic95": [
+     -0.529,
+     0.693
+    ],
+    "p": 0.6746
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.128,
+    "ic95": [
+     -0.217,
+     0.451
+    ],
+    "p": 0.363
+   },
+   "MOD21_conjuntos": {
+    "pendiente": 0.192,
+    "ic95": [
+     -0.375,
+     0.731
+    ],
+    "p": 0.6243
+   }
+  },
+  "HMO-N": {
+   "MOD11_todos": {
+    "pendiente": 0.197,
+    "ic95": [
+     -0.146,
+     0.504
+    ],
+    "p": 0.2079
+   },
+   "MOD21_todos": {
+    "pendiente": 0.148,
+    "ic95": [
+     -0.343,
+     0.67
+    ],
+    "p": 0.4841
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.213,
+    "ic95": [
+     -0.126,
+     0.532
+    ],
+    "p": 0.2342
+   },
+   "MOD21_conjuntos": {
+    "pendiente": 0.217,
+    "ic95": [
+     -0.346,
+     0.669
+    ],
+    "p": 0.2629
+   }
+  },
+  "HMO-NE": {
+   "MOD11_todos": {
+    "pendiente": 0.119,
+    "ic95": [
+     -0.276,
+     0.446
+    ],
+    "p": 0.7796
+   },
+   "MOD21_todos": {
+    "pendiente": 0.209,
+    "ic95": [
+     -0.192,
+     0.661
+    ],
+    "p": 0.2629
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.053,
+    "ic95": [
+     -0.267,
+     0.436
+    ],
+    "p": 0.8887
+   },
+   "MOD21_conjuntos": {
+    "pendiente": 0.296,
+    "ic95": [
+     -0.255,
+     0.768
+    ],
+    "p": 0.2342
+   }
+  },
+  "HMO-SE": {
+   "MOD11_todos": {
+    "pendiente": -0.044,
+    "ic95": [
+     -0.438,
+     0.246
+    ],
+    "p": 0.7264
+   },
+   "MOD21_todos": {
+    "pendiente": -0.281,
+    "ic95": [
+     -0.761,
+     0.243
+    ],
+    "p": 0.2342
+   },
+   "MOD11_conjuntos": {
+    "pendiente": -0.025,
+    "ic95": [
+     -0.391,
+     0.244
+    ],
+    "p": 0.8887
+   },
+   "MOD21_conjuntos": {
+    "pendiente": -0.245,
+    "ic95": [
+     -0.769,
+     0.282
+    ],
+    "p": 0.3273
+   }
+  },
+  "HMO-S": {
+   "MOD11_todos": {
+    "pendiente": 0.014,
+    "ic95": [
+     -0.279,
+     0.361
+    ],
+    "p": 0.8337
+   },
+   "MOD21_todos": {
+    "pendiente": -0.131,
+    "ic95": [
+     -0.688,
+     0.327
+    ],
+    "p": 0.6243
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.029,
+    "ic95": [
+     -0.261,
+     0.357
+    ],
+    "p": 0.7796
+   },
+   "MOD21_conjuntos": {
+    "pendiente": -0.132,
+    "ic95": [
+     -0.685,
+     0.361
+    ],
+    "p": 0.6746
+   }
+  },
+  "HMO-SO": {
+   "MOD11_todos": {
+    "pendiente": 0.277,
+    "ic95": [
+     0.076,
+     0.532
+    ],
+    "p": 0.0143
+   },
+   "MOD21_todos": {
+    "pendiente": 0.175,
+    "ic95": [
+     -0.393,
+     0.813
+    ],
+    "p": 0.5756
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.281,
+    "ic95": [
+     0.06,
+     0.528
+    ],
+    "p": 0.0118
+   },
+   "MOD21_conjuntos": {
+    "pendiente": 0.221,
+    "ic95": [
+     -0.477,
+     0.87
+    ],
+    "p": 0.6243
+   }
+  },
+  "HMO-O": {
+   "MOD11_todos": {
+    "pendiente": 0.245,
+    "ic95": [
+     0.117,
+     0.496
+    ],
+    "p": 0.0013
+   },
+   "MOD21_todos": {
+    "pendiente": 0.341,
+    "ic95": [
+     -0.079,
+     0.635
+    ],
+    "p": 0.1075
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.297,
+    "ic95": [
+     0.14,
+     0.512
+    ],
+    "p": 0.0016
+   },
+   "MOD21_conjuntos": {
+    "pendiente": 0.338,
+    "ic95": [
+     -0.069,
+     0.673
+    ],
+    "p": 0.0931
+   }
+  },
+  "HMO-NO": {
+   "MOD11_todos": {
+    "pendiente": 0.323,
+    "ic95": [
+     0.075,
+     0.535
+    ],
+    "p": 0.0096
+   },
+   "MOD21_todos": {
+    "pendiente": 0.122,
+    "ic95": [
+     -0.383,
+     0.68
+    ],
+    "p": 0.4011
+   },
+   "MOD11_conjuntos": {
+    "pendiente": 0.362,
+    "ic95": [
+     0.075,
+     0.554
+    ],
+    "p": 0.0174
+   },
+   "MOD21_conjuntos": {
+    "pendiente": 0.208,
+    "ic95": [
+     -0.31,
+     0.733
+    ],
+    "p": 0.2939
+   }
+  }
+ },
+ "nota": "'todos': cada algoritmo con sus propias observaciones válidas (como el cálculo publicado); 'conjuntos': solo píxel-compuestos válidos en los dos, para separar la diferencia de algoritmo de la diferencia de muestreo"
+}

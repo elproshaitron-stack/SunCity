@@ -1,81 +1,230 @@
-import {dibujarSerieAnual} from '../compartido/serie-anual.js';
+/*
+ * SunCity · Vía B · Hermosillo por sectores
+ * Une los módulos: datos, escenario (3D), consola de tiempo, lista de sectores, expediente, nombres y dirección.
+ */
+import {cargarDatos, cargarFondo} from './datos.js';
 import {ESQUEMA} from './datos/esquema.js';
-import {RUTA_DATOS, datosDePrueba, pasosAqua, sectorPrioritario} from './config.js';
-import {semaforo} from './semaforo.js';
-import {dibujarVariantes} from './variantes.js';
-import {nombreSector, guardarNombre, nombresPersonalizados} from './nombres.js';
-import {dibujarCicloDiario} from './ciclo-diario.js';
-import {dibujarZoom} from './zoom-ecostress.js';
+import {RUTA_DATOS, datosDePrueba, poligonosEsquematicos} from './config.js';
+import {estadoSector, ESTADOS, insignia, sinTendencia} from './semaforo.js';
+import {nombreSector, nombreDeOrigen, guardarNombre, nombresPersonalizados, centroide} from './nombres.js';
+import {cifra, cifraSigno} from './tabla-datos.js';
+import {diferir} from '../compartido/vista.js';
+import {crearEscenario} from './escenario.js';
+import {crearConsola} from './consola.js';
+import {crearExpediente} from './expediente.js';
+import {dominio, eje, marcas} from '../compartido/regla.js';
+import {$, crear, ancha, quieto, contraDesierto, fmtC, fmtKm2, fmtP, fmtPersonas, notaDeUbicacion, periodoConAnio, ponerIcono} from './formato.js';
 
-const $ = id => document.getElementById(id);
-const colores = {rojo:'#bd4b3e', azul:'#347baf', gris:'#8b9697'};
-const base = new URL(RUTA_DATOS, import.meta.url);
+const GESTO = matchMedia('(hover: hover)').matches ? 'Pasa el cursor por' : 'Toca';
+const LECTURA = {semana:`${GESTO} la ciudad para leer cada celda.`, tendencia:`${GESTO} un sector para leer su cambio por década.`,
+  fotografia:'Elige "Explorar en 3D" para girar la ciudad y leer cada sector en ella.'};
 
-function leerCSV(texto, esquema) {
-  const filas = []; let fila = [], campo = '', comillas = false;
-  texto = texto.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i];
-    if (c === '"') {
-      if (comillas && texto[i + 1] === '"') { campo += '"'; i++; }
-      else comillas = !comillas;
-    } else if (!comillas && (c === ',' || c === '\n')) {
-      fila.push(campo); campo = '';
-      if (c === '\n') { if (fila.some(Boolean)) filas.push(fila); fila = []; }
-    } else campo += c;
-  }
-  if (comillas) throw new Error('CSV con comillas sin cerrar.');
-  if (campo || fila.length) { fila.push(campo); filas.push(fila); }
-  const cabecera = filas.shift() || [];
-  for (const nombre of Object.values(esquema)) if (!cabecera.includes(nombre)) throw new Error(`Falta la columna ${nombre}.`);
-  return filas.map(f => Object.fromEntries(Object.entries(esquema).map(([clave, nombre]) => {
-    const valor = f[cabecera.indexOf(nombre)];
-    if (['sector', 'variante', 'paso', 'producto', 'yale_signo'].includes(clave)) return [clave, valor];
-    // Celda vacía = sin dato (sector con menos años válidos que el mínimo); texto no numérico = error
-    if (valor !== undefined && valor.trim() === '') return [clave, NaN];
-    if (valor === undefined || !Number.isFinite(Number(valor))) throw new Error(`Valor inválido en ${nombre}.`);
-    return [clave, Number(valor)];
-  })));
-}
-
-async function cargar(nombre, json = false) {
-  const respuesta = await fetch(new URL(nombre, base));
-  if (!respuesta.ok) throw new Error(`No se pudo leer ${nombre} (${respuesta.status}).`);
-  return json ? respuesta.json() : respuesta.text();
-}
-
-async function iniciar() {
-  if (!window.L) throw new Error('No se pudo cargar Leaflet. Revisa la conexión y vuelve a cargar.');
-  const [geojson, csvSerie, csvResultados, csvCiclo, csvNivel, zoom, nombres] = await Promise.all([cargar('sectores.geojson', true), cargar('serie.csv'), cargar('resultados.csv'), cargar('ciclo_diario.csv'), cargar('nivel.csv'), sectorPrioritario ? cargar('ecostress_zoom.json', true).catch(() => null) : Promise.resolve(null), cargar('nombres.json', true).catch(() => null)]);
+// ── La página. Se monta una sola vez, con los datos ya validados ──
+function montar(datos) {
+  const {geojson, sectores, primarios, nombres} = datos;
   const configNombres = nombres && Array.isArray(nombres.centro) && Number.isFinite(nombres.radio_centro_km) && typeof nombres.ciudad === 'string'
     ? nombres : {ciudad:'Hermosillo', centro:[29.0729, -110.9559], radio_centro_km:2, sectores:{}};
   const nombreDe = f => nombreSector(f, geojson.features, configNombres);
-  const series = leerCSV(csvSerie, ESQUEMA.serie), resultados = leerCSV(csvResultados, ESQUEMA.resultados);
-  const ciclo = leerCSV(csvCiclo, ESQUEMA.ciclo_diario);
-  const niveles = leerCSV(csvNivel, ESQUEMA.nivel);
-  if (ciclo.some(f => !['terra_1030','aqua_1330','terra_2230','aqua_0130'].includes(f.paso) || !['MOD11','MOD21'].includes(f.producto) || !['','+','-'].includes(f.yale_signo))) throw new Error('Hay valores desconocidos en ciclo_diario.csv.');
-  if (resultados.some(r => !ESQUEMA.variantes.includes(r.variante))) throw new Error('Hay variantes desconocidas en los datos.');
-  const primarios = new Map(resultados.filter(r => r.variante === ESQUEMA.variantes[0]).map(r => [r.sector, r]));
-  const sectores = geojson.features.filter(f => f.properties.tipo === 'sector');
-  for (const f of sectores) if (!primarios.has(f.properties.id)) throw new Error(`Falta el resultado primario del sector ${f.properties.id}.`);
-  const mapa = L.map('mapa', {zoomControl:false});
-  L.control.zoom({position:'topleft', zoomInTitle:'Acercar', zoomOutTitle:'Alejar'}).addTo(mapa);
-  const mosaicos = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapa);
-  mosaicos.on('tileerror', () => { $('estado').textContent = 'El mapa base no está disponible; los sectores siguen siendo seleccionables.'; });
-  let seleccionado = null;
-  const estilo = f => f.properties.tipo === 'referencia'
-    ? {color:'#7a693c', fillColor:'#e2c987', fillOpacity:.15, weight:2, dashArray:'6 5'}
-    : {color:f.properties.id === seleccionado ? '#183f31' : '#fffef9', weight:f.properties.id === seleccionado ? 4 : 2, fillColor:colores[semaforo(primarios.get(f.properties.id))], fillOpacity:.45};
-  const capas = new Map();
-  const geometria = L.geoJSON(geojson, {style:estilo, onEachFeature(f, capa) {
-    const etiqueta = document.createElement('span'); etiqueta.textContent = f.properties.tipo === 'sector' ? nombreDe(f).nombre : f.properties.nombre; capa.bindTooltip(etiqueta);
-    if (f.properties.tipo === 'sector') { capas.set(f.properties.id, capa); capa.on('click', () => abrir(f.properties.id)); }
-  }}).addTo(mapa);
-  mapa.fitBounds(geometria.getBounds(), {padding:[24,24]});
-  new ResizeObserver(() => mapa.invalidateSize()).observe($('mapa'));
-  sectores.forEach(f => { const o = document.createElement('option'); o.value = f.properties.id; o.textContent = nombreDe(f).nombre; $('sector').append(o); });
-  $('sector').disabled = false;
-  $('exportar-nombres').disabled = false;
+  const porId = id => sectores.find(s => s.properties.id === id);
+  const estadoDe = id => estadoSector(primarios.get(id));
+  const inicial = new URLSearchParams(location.search);
+
+  if (datos.faltantes.length) {
+    $('parcial-texto').textContent = `La página abre con lo que hay. Falta: ${datos.faltantes.join('; ')}. Las secciones afectadas lo indican.`;
+    $('aviso-parcial').hidden = false;
+  }
+
+  /* ── Escenario, consola y expediente ── */
+  const CAPAS = [['sectores-ver', 'ciudad'], ['etiquetas-ver', 'nombres'], ['referencias-ver', 'referencias'], ['lst-ver', 'alrededores'], ['vias-ver', 'vias'],
+    ['sectores-opacidad', 'opacidadCiudad'], ['lst-opacidad', 'opacidadAlrededores']];
+  const valorDe = c => c.type === 'checkbox' ? c.checked : Number(c.value) / 100;
+  const movida = c => c.type === 'checkbox' ? c.checked !== c.defaultChecked : c.value !== c.defaultValue;
+  const escenario = diferir({
+    boton:$('encender'), datos:cargarFondo, ordenes:['elegir', 'senalar', 'mostrarTendencia', 'entrada', 'refrescarNombres', 'acercar', 'inicio', 'plano'],
+    crear(fondo) {
+      const escena = crearEscenario({datos:{...datos, ...fondo}, estadoDe, nombreDe,
+        alElegir:id => abrir(id, {disparador:filaDe(id)}), alSenalar:id => marcarFila(id), alLeer:leerPunto});
+      if (!escena.disponible) $('abrir-capas').parentElement.hidden = true;
+      // Lo que se haya cambiado en las capas mientras la escena no existía
+      for (const [control, capa] of CAPAS) if (movida($(control))) escena.capas[capa](valorDe($(control)));
+      if (consola.lente() === 'tendencia') $('lst-lectura').textContent = LECTURA.tendencia;
+      return escena;
+    }});
+  const consola = crearConsola({series:datos.series,
+    inicial:{anio:Number(inicial.get('anio')), periodo:inicial.get('periodo'), lente:inicial.get('vista')},
+    alPeriodo:(p, op) => { escribirDireccion('replace'); expediente.semana(); return levantar(op); },
+    alLente:() => {
+      escribirDireccion('replace');
+      // En pantallas angostas el título cede su lugar (estilos.css) y la consola queda justo debajo de la ciudad
+      if (!ancha() && consola.lente() === 'semana') window.scrollTo({top:0, behavior:quieto ? 'auto' : 'smooth'});
+      return levantar();
+    }});
+  const expediente = crearExpediente({datos, estadoDe, nombreDe, periodo:consola.periodo,
+    alAbrir(id, {yaAbierto, desdeHistorial}) {
+      $('sector').value = id; nota.quitar();   // la nota de la ubicación taparía el título del expediente
+      if (!desdeHistorial) escribirDireccion(yaAbierto ? 'replace' : 'push', id);
+      marcarElegido(id);
+    },
+    alCerrar(id) {
+      $('sector').value = ''; marcarElegido(null);
+      // Atrás ya movió la dirección; si el expediente se abrió aquí, se regresa a la entrada anterior (y popstate la pone al día)
+      if (cerrandoDesdeHistorial) cerrandoDesdeHistorial = false;
+      else if (history.state?.suncity === 'expediente') history.back();
+      else if (id) escribirDireccion('replace', null);
+    },
+    alCambiarVariante:() => escribirDireccion('replace')});
+  const abrir = (id, op) => expediente.abrir(id, op);
+
+  // Lleva la escena a lo que dice la consola. Devuelve false si la semana no se pudo leer
+  let turno = 0;
+  async function levantar(op) {
+    const mio = ++turno, lente = consola.lente(), p = consola.periodo(), panel = $('t-consola').parentElement;
+    consola.marca(null);
+    // La fotografía con que abre el celular es el cambio por década de los datos reales: con otra cosa, solo se ve el suelo
+    document.querySelector('.escenario').toggleAttribute('data-otra', lente === 'semana' || datosDePrueba);
+    if (lente === 'tendencia') {
+      panel.removeAttribute('aria-busy'); consola.escala(null); $('lst-lectura').textContent = ancha() || escenario.viva() ? LECTURA.tendencia : LECTURA.fotografia;
+      await escenario.mostrarTendencia(op);
+      return true;
+    }
+    panel.setAttribute('aria-busy', 'true');
+    try {
+      $('lst-lectura').textContent = `Leyendo la semana del ${periodoConAnio(p)}…`;
+      const escena = await escenario.encender();
+      if (mio !== turno) return true;
+      await escena.mostrarSemana(p.inicio, {...op, alTener(s) {
+        panel.removeAttribute('aria-busy');
+        consola.escala(s.desierto);
+        const conDato = [...s.medias.values()].some(m => m.media !== null);
+        $('lst-lectura').textContent = !conDato ? `El compuesto del ${periodoConAnio(p)} no tiene datos en esta zona (nubes). Prueba otra semana.`
+          : s.desierto === null ? `En la semana del ${periodoConAnio(p)} el desierto casi no tiene dato (nubes) y no hay contra qué comparar. Prueba otra semana.` : LECTURA.semana;
+      }});
+      return true;
+    } catch (error) {
+      if (mio !== turno) return true;   // la persona ya está viendo otra cosa: este fallo no le toca
+      panel.removeAttribute('aria-busy'); consola.escala(null);
+      escenario.viva()?.sinSemana(p.inicio);
+      // Se queda en la semana, con el año y la fecha a la mano: de aquí se puede elegir otra, reintentar o volver al cambio por década
+      const boton = crear('button', 'sc-boton sc-boton--secundario sc-boton--compacto', 'Reintentar'); boton.type = 'button';
+      boton.addEventListener('click', () => { document.querySelector('input[name="lente"]:checked').focus(); expediente.semana(); levantar(); });
+      $('lst-lectura').replaceChildren(!escenario.viva() ? 'Una semana se ve en la escena 3D, y no se pudo cargar. Revisa la conexión y vuelve a intentarlo. ' : error.estado === 404
+        ? `NASA GIBS no entregó la semana del ${periodoConAnio(p)}; puede que no la haya publicado. Elige otra semana o vuelve a intentarlo. `
+        : `No se pudo leer la temperatura de NASA GIBS en la semana del ${periodoConAnio(p)}. Revisa la conexión y vuelve a intentarlo; "Cambio por década" no la necesita. `, boton);
+      return false;
+    }
+  }
+
+  // Lectura del punto bajo el cursor o el dedo
+  let celda = null;
+  function leerPunto(l) {
+    const clave = l && `${l.celda},${l.grupo?.id},${l.lente},${l.fecha}`;
+    if (clave === celda) return;
+    celda = clave;
+    if (!l || l.fallo) { consola.marca(null); return; }   // sin semana, la lectura es el aviso y su botón
+    const sector = l.grupo && !l.grupo.referencia ? porId(l.grupo.id) : null, texto = $('lst-lectura');
+    if (l.lente === 'tendencia') {
+      const e = sector && estadoDe(l.grupo.id), r = sector && primarios.get(l.grupo.id);
+      consola.marca(sector && !sinTendencia(e) ? r.pendiente_c_decada : l.grupo ? 0 : null);
+      texto.textContent = !l.grupo ? LECTURA.tendencia : !sector ? 'El desierto de referencia: el cero de la escena.'
+        : sinTendencia(e) ? `${nombreDe(sector).nombre}: ${ESTADOS[e].texto.toLowerCase()}.`
+          : `${nombreDe(sector).nombre}: ${cifraSigno(r.pendiente_c_decada)} °C por década. ${ESTADOS[e].largo}.`;
+      return;
+    }
+    consola.marca(l.dif);
+    if (!l.dentro) { texto.textContent = LECTURA.semana; return; }
+    const donde = sector ? nombreDe(sector).nombre : l.grupo ? 'Desierto de referencia' : 'Fuera de los sectores';
+    texto.textContent = l.valor === null ? `${donde}: sin dato en esta celda (nubes o hueco del compuesto).`
+      : l.dif === null ? `${donde}: ${fmtC(l.valor)} en esta celda.` : `${donde}: ${fmtC(l.valor)} en esta celda, ${contraDesierto(l.dif)}.`;
+  }
+
+  /* ── Lista de sectores: los ocho resultados sobre la misma regla ── */
+  const filaDe = id => $('regla').querySelector(`a[data-id="${CSS.escape(id)}"]`);
+  function llenarLista() {
+    const filas = sectores.map(f => {
+      const id = f.properties.id, r = primarios.get(id);
+      return {id, f, estado:estadoDe(id), valor:r?.pendiente_c_decada, inf:r?.ic95_inf, sup:r?.ic95_sup};
+    }).sort((a, b) => (Number.isFinite(b.valor) ? b.valor : -Infinity) - (Number.isFinite(a.valor) ? a.valor : -Infinity));
+    const limites = dominio(filas);
+    $('regla').replaceChildren(...filas.map(d => {
+      const li = crear('li'), a = crear('a', `regla-fila regla-fila--${d.estado}`), sin = sinTendencia(d.estado);
+      a.href = `?sector=${encodeURIComponent(d.id)}`; a.dataset.id = d.id;
+      a.append(crear('span', 'regla-nombre', nombreDe(d.f).nombre), eje(d, limites), crear('span', 'regla-valor', sin ? ESTADOS[d.estado].texto : cifraSigno(d.valor)));
+      if (!sin) a.append(crear('span', 'sc-solo-lector', ` °C por década, intervalo del 95 % de ${cifra(d.inf)} a ${cifra(d.sup)}. ${ESTADOS[d.estado].largo}`));
+      li.append(a);
+      return li;
+    }));
+    marcas($('regla-escala'), limites);
+    $('panel-sectores').removeAttribute('aria-busy');
+    const suben = filas.filter(d => d.estado === 'sube').length, bajan = filas.filter(d => d.estado === 'baja').length;
+    escribirHallazgo(filas.length, suben, bajan);
+  }
+  // Lo que se puede afirmar, y con qué reserva. El nivel, solo si todos los sectores lo cumplen en los dos productos;
+  // el cambio, diciendo si alguna variante del cálculo no lo confirma
+  function escribirHallazgo(total, suben, bajan) {
+    const nivelPositivo = datos.niveles.length > 0 && datos.niveles.every(n => !Number.isFinite(n.nivel_c) || n.nivel_c > 0);
+    const dif = nivelPositivo ? 'esa diferencia' : 'la diferencia nocturna con el desierto';
+    const conCambio = new Set(sectores.map(f => f.properties.id).filter(id => ['sube', 'baja'].includes(estadoDe(id))));
+    const firme = datos.resultados.every(r => !conCambio.has(r.sector) || sinTendencia(estadoSector(r)) || estadoSector(r) === estadoDe(r.sector));
+    const cambio = suben ? `En ${suben} de ${total} sectores ${dif} crece cada década${bajan ? ` y en ${bajan} se reduce` : ''}`
+      : bajan ? `En ${bajan} de ${total} sectores ${dif} se reduce cada década` : `En ningún sector se puede afirmar que ${dif} esté cambiando`;
+    $('panel-reserva').hidden = !conCambio.size || firme;
+    $('hallazgo').textContent = `${nivelPositivo ? 'De noche, la superficie de Hermosillo está más caliente que su desierto. ' : ''}${cambio}${conCambio.size && !firme ? ', aunque no todas las variantes del cálculo lo confirman' : ''}.`;
+  }
+  llenarLista();
+
+  /* ── Tabla de sectores (B3): lo mismo que la escena, en texto ── */
+  function llenarTabla() {
+    $('cuerpo-tabla').replaceChildren(...sectores.map(f => {
+      const id = f.properties.id, r = primarios.get(id), e = estadoDe(id), calc = !sinTendencia(e);
+      const tr = crear('tr'); tr.dataset.id = id;
+      const th = crear('th'); th.scope = 'row'; th.dataset.orden = nombreDe(f).nombre;
+      const a = crear('a', 'enlace-sector', nombreDe(f).nombre); a.href = `?sector=${encodeURIComponent(id)}`; a.dataset.id = id;
+      th.append(a);
+      const dato = (etiqueta, texto, orden, num = true) => {
+        const td = crear('td', num ? 'sc-num' : null, texto); td.dataset.etiqueta = etiqueta;
+        if (orden !== undefined) td.dataset.orden = Number.isFinite(orden) ? orden : '';
+        return td;
+      };
+      const estado = dato('Estado', null, undefined, false);
+      estado.dataset.orden = ['sube', 'neutro', 'baja', 'insuficiente', 'sin-datos'].indexOf(e);
+      estado.append(insignia(e));
+      tr.append(th,
+        dato('Cambio por década', calc ? `${cifraSigno(r.pendiente_c_decada)} °C` : ESTADOS[e].texto, calc ? r.pendiente_c_decada : NaN),
+        dato('Intervalo del 95 %', calc ? `${cifra(r.ic95_inf)} a ${cifra(r.ic95_sup)}` : '—', calc ? r.ic95_inf : NaN),
+        dato('p ajustado', calc ? fmtP(r.p_fdr) : '—', calc ? r.p_fdr : NaN),
+        dato('Superficie', Number.isFinite(f.properties.area_km2) ? fmtKm2(f.properties.area_km2) : 'Sin datos', f.properties.area_km2 ?? NaN),
+        dato(datosDePrueba ? 'Población inventada' : 'Población', Number.isFinite(f.properties.poblacion) ? fmtPersonas(f.properties.poblacion) : 'Sin datos', f.properties.poblacion ?? NaN),
+        estado);
+      return tr;
+    }));
+    $('marco-tabla').removeAttribute('aria-busy');
+    if (window.SC) SC.ordenarTabla($('tabla-sectores'));
+  }
+  llenarTabla();
+
+  // Lista y tabla abren y señalan igual
+  for (const caja of [$('regla'), $('cuerpo-tabla')]) {
+    const idEn = e => e.target.closest('[data-id]')?.dataset.id || null;
+    caja.addEventListener('click', e => {
+      const a = e.target.closest('a[data-id]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); abrir(a.dataset.id, {disparador:a});
+    });
+    caja.addEventListener('focusin', e => senalar(idEn(e))); caja.addEventListener('focusout', () => senalar(null));
+    caja.addEventListener('mouseover', e => senalar(idEn(e))); caja.addEventListener('mouseleave', () => senalar(null));
+  }
+  const marcarFila = id => { for (const a of $('regla').querySelectorAll('a')) a.classList.toggle('regla-fila--encima', a.dataset.id === id); };
+  const senalar = id => { escenario.senalar(id); marcarFila(id); };
+  function marcarElegido(id) {
+    for (const x of [...$('cuerpo-tabla').rows, ...$('regla').querySelectorAll('a')]) x.dataset.id === id ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current');
+    consola.marcarSector(id);
+    escenario.elegir(id);
+  }
+
+  /* ── Selector y nombres (B7): diálogo, validación en línea y Deshacer ── */
+  sectores.forEach(f => $('sector').append(new Option(nombreDe(f).nombre, f.properties.id)));
+  for (const b of ['sector', 'exportar-nombres', 'ubicar']) $(b).disabled = false;
+  $('sector').addEventListener('change', e => e.target.value ? abrir(e.target.value, {disparador:e.target}) : expediente.cerrar());
   $('exportar-nombres').addEventListener('click', () => {
     const actuales = nombresPersonalizados();
     const personalizados = Object.fromEntries(sectores.filter(f => typeof actuales[f.properties.id] === 'string' && actuales[f.properties.id].trim()).map(f => [f.properties.id, actuales[f.properties.id].trim()]));
@@ -86,97 +235,198 @@ async function iniciar() {
   });
   function refrescarNombres() {
     sectores.forEach(f => {
-      const nombre = nombreDe(f).nombre;
-      $('sector').querySelector(`option[value="${f.properties.id}"]`).textContent = nombre;
-      const etiqueta = document.createElement('span'); etiqueta.textContent = nombre;
-      capas.get(f.properties.id).setTooltipContent(etiqueta);
+      const id = f.properties.id, nombre = nombreDe(f).nombre;
+      $('sector').querySelector(`option[value="${CSS.escape(id)}"]`).textContent = nombre;
+      filaDe(id).querySelector('.regla-nombre').textContent = nombre;
+      const tr = [...$('cuerpo-tabla').rows].find(t => t.dataset.id === id);
+      if (tr) { tr.cells[0].dataset.orden = nombre; tr.querySelector('a').textContent = nombre; }
     });
-    if (seleccionado) {
-      const {nombre, origen} = nombreDe(sectores.find(f => f.properties.id === seleccionado));
-      $('titulo-sector').textContent = nombre; $('origen-nombre').textContent = origen;
-    }
+    escenario.refrescarNombres(); expediente.escribirNombre();
   }
-  function editar(activo) {
-    $('form-nombre').hidden = !activo;
-    $('editar-nombre').hidden = activo;
-    if (activo) { $('entrada-nombre').value = $('titulo-sector').textContent; $('entrada-nombre').focus(); $('entrada-nombre').select(); }
+  const dialogoNombre = $('dialogo-nombre'), entrada = $('entrada-nombre');
+  const avisar = (texto, op) => { if (window.SC) SC.toast(texto, op); else $('estado').textContent = texto; };
+  // Otro sector que ya se llama así. Un nombre vacío es volver al de origen, que alguien pudo haber usado mientras tanto
+  const repetido = (id, nombre) => {
+    const busca = (nombre || nombreDeOrigen(porId(id), geojson.features, configNombres).nombre).toLocaleLowerCase('es');
+    return sectores.find(f => f.properties.id !== id && nombreDe(f).nombre.toLocaleLowerCase('es') === busca);
+  };
+  function cambiarNombre(id, nuevo, mensaje) {
+    const previo = nombresPersonalizados()[id] || '';
+    if (!guardarNombre(id, nuevo)) return false;
+    refrescarNombres();
+    avisar(mensaje, {tipo:'deshacer', accion:{texto:'Deshacer', alHacer:() => {
+      const otro = repetido(id, previo);
+      if (otro) avisar(`No se pudo deshacer: ya hay otro sector llamado "${nombreDe(otro).nombre}".`, {tipo:'error'});
+      else if (guardarNombre(id, previo)) { refrescarNombres(); avisar('Volvió el nombre anterior.'); }
+      else avisar('No se pudo deshacer: este navegador no deja guardar datos.', {tipo:'error'});
+    }}});
+    return true;
   }
-  $('editar-nombre').addEventListener('click', () => editar(true));
-  $('cancelar-nombre').addEventListener('click', () => editar(false));
+  const errorNombre = m => window.SC ? SC.errorCampo(entrada, m) : entrada.setCustomValidity(m || '');
+  $('editar-nombre').addEventListener('click', () => {
+    if (!expediente.abierto()) return;
+    entrada.value = $('titulo-sector').textContent;
+    errorNombre(null);
+    if (window.SC) SC.abrir(dialogoNombre, $('editar-nombre')); else dialogoNombre.showModal();
+    entrada.select();
+  });
+  entrada.addEventListener('input', () => errorNombre(null));
   $('form-nombre').addEventListener('submit', e => {
     e.preventDefault();
-    if (!seleccionado || !$('entrada-nombre').value.trim()) return;
-    if (!guardarNombre(seleccionado, $('entrada-nombre').value)) { $('estado').textContent = 'No se pudo guardar el nombre en este navegador.'; return; }
-    editar(false); refrescarNombres(); $('titulo-sector').focus({preventScroll:true});
+    const id = expediente.abierto(), nuevo = entrada.value.trim().replace(/\s+/g, ' ');
+    if (!nuevo) { errorNombre('Escribe un nombre. Para volver al nombre automático usa "Restaurar el automático".'); entrada.focus(); return; }
+    if (nuevo.length > 80) { errorNombre('Usa 80 caracteres o menos.'); entrada.focus(); return; }
+    const otro = repetido(id, nuevo);
+    if (otro) { errorNombre(`Ya hay un sector llamado "${nombreDe(otro).nombre}". Elige otro nombre.`); entrada.focus(); return; }
+    if (nuevo === $('titulo-sector').textContent) { dialogoNombre.close(); return; }
+    if (!cambiarNombre(id, nuevo, `Nombre guardado: ${nuevo}.`)) { errorNombre('No se pudo guardar: este navegador no deja guardar datos. Prueba fuera del modo privado.'); return; }
+    dialogoNombre.close();
   });
-  $('entrada-nombre').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); editar(false); $('editar-nombre').focus(); } });
   $('restaurar-nombre').addEventListener('click', () => {
-    if (!seleccionado) return;
-    if (!guardarNombre(seleccionado, '')) { $('estado').textContent = 'No se pudo restaurar el nombre en este navegador.'; return; }
-    editar(false); refrescarNombres();
+    const id = expediente.abierto(), otro = id && repetido(id, '');
+    if (!id) return;
+    if (otro) { errorNombre(`Ya hay otro sector llamado "${nombreDe(otro).nombre}". Cambia primero el nombre de ese.`); entrada.focus(); return; }
+    if (!cambiarNombre(id, '', 'Se restauró el nombre automático.')) { errorNombre('No se pudo restaurar: este navegador no deja guardar datos.'); return; }
+    dialogoNombre.close();
   });
-  $('sector').addEventListener('change', e => e.target.value ? abrir(e.target.value) : cerrar());
-  $('cerrar').addEventListener('click', cerrar);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('expediente').hidden) cerrar(); });
-  function cerrar() {
-    $('expediente').hidden = true; editar(false); seleccionado = null; $('sector').value = '';
-    geometria.setStyle(estilo); $('sector').focus();
-  }
-  function abrir(id) {
-    const f = sectores.find(f => f.properties.id === id), r = primarios.get(id);
-    const datos = series.filter(s => s.sector === id).sort((a,b) => a.anio - b.anio);
-    const color = semaforo(r);
-    seleccionado = id; $('sector').value = id; editar(false); refrescarNombres();
-    $('expediente').hidden = false; $('expediente').scrollTop = 0; geometria.setStyle(estilo);
-    dibujarSerieAnual($('serie-anual'), {anios:datos.map(d => d.anio), valores:datos.map(d => d.valor), resultado:r, unidad:'°C', aniosPunteados:datos.filter(d => d.anio > 2019).map(d => d.anio)});
-    dibujarVariantes($('curva-variantes'), resultados.filter(fila => fila.sector === id), ESQUEMA.variantes);
-    dibujarCicloDiario($('ciclo-diario'), ciclo.filter(fila => fila.sector === id), pasosAqua);
-    const lectura = $('lectura'); lectura.replaceChildren();
-    const badge = document.createElement('span'); badge.className = `estado-sector ${color}`; badge.textContent = `Semáforo: ${color}`;
-    const dl = document.createElement('dl'), nivel = niveles.filter(d => d.sector === id);
-    const medias = nivel.filter(d => Number.isFinite(d.nivel_c));
-    const valoresNivel = medias.map(d => d.nivel_c);
-    const textoNivel = medias.length === 0 ? 'Sin datos' : medias.length === 1
-      ? `${medias[0].nivel_c.toFixed(1)} °C (${medias[0].producto})`
-      : `entre ${Math.min(...valoresNivel).toFixed(1)} y ${Math.max(...valoresNivel).toFixed(1)} °C`;
-    for (const [titulo, texto] of [
-      ['Nivel medio 2001–2019 (Modelo F)', textoNivel],
-      [datosDePrueba ? 'Población inventada' : 'Población estimada (GPW 2020)',
-        Number.isFinite(f.properties.poblacion) ? new Intl.NumberFormat('es-MX').format(f.properties.poblacion) : 'Sin datos'],
-      ['p ajustado por FDR', Number.isFinite(r.p_fdr) ? r.p_fdr.toPrecision(3) : '—']
-    ]) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = titulo; dd.textContent = texto; dl.append(dt,dd); }
-    const descripcion = document.createElement('p');
-    descripcion.textContent = medias.length === 2 ? 'Rango entre medias MOD11 y MOD21.' : '';
-    const veredicto = document.createElement('p');
-    veredicto.textContent = !Number.isFinite(r.p_fdr) ? 'No se pudo evaluar la significancia.' : color === 'gris'
-      ? 'No hay evidencia suficiente de un cambio con el criterio de FDR e intervalo del 95 %.'
-      : `La diferencia nocturna entre sector y desierto ${color === 'rojo' ? 'aumenta' : 'disminuye'} de forma significativa con el criterio de FDR e intervalo del 95 %.`;
-    const pendiente = document.createElement('p'); pendiente.textContent = Number.isFinite(r.pendiente_c_decada)
-      ? `${r.pendiente_c_decada.toFixed(2)} °C por década (IC 95 %: ${r.ic95_inf.toFixed(2)} a ${r.ic95_sup.toFixed(2)}).`
-      : `Sin cálculo: solo ${r.n_anios} años válidos, menos que el mínimo.`;
-    lectura.append(badge, dl, descripcion, veredicto, pendiente);
-    if (Number.isFinite(r.p_mk) && !Number.isFinite(r.p_hamed_rao)) {
-      const nota = document.createElement('p');
-      nota.textContent = 'Hamed–Rao no se pudo calcular. Se usó Mann–Kendall para el FDR.';
-      lectura.append(nota);
+
+  /* ── Ubicación (B6): abre el sector que contiene el punto o dice que queda fuera ── */
+  // Dentro de un polígono: rayo hacia el este, contando cruces (Polygon o MultiPolygon, con huecos)
+  function enAnillo(anillo, lon, lat) {
+    let dentro = false;
+    for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+      const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+      if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) dentro = !dentro;
     }
-    if (color === 'gris') { const nota = document.createElement('p'); nota.className = 'nota'; nota.textContent = 'gris no significa sin tendencia: 19 años pueden no alcanzar para pendientes chicas'; lectura.append(nota); }
-    const zoomContenedor = $('zoom-ecostress'); zoomContenedor.replaceChildren();
-    if (id === sectorPrioritario && zoom?.sector_id === id) dibujarZoom(zoomContenedor, zoom, datosDePrueba);
-    else zoomContenedor.textContent = id === sectorPrioritario
-      ? 'El sector prioritario todavía no tiene datos de ECOSTRESS.'
-      : 'El zoom a 70 m solo se muestra en el sector prioritario.';
-    $('titulo-sector').focus({preventScroll:true});
-    requestAnimationFrame(() => { mapa.invalidateSize(); mapa.panTo(capas.get(id).getBounds().getCenter()); });
+    return dentro;
   }
-  $('estado').textContent = `${sectores.length} sectores${datosDePrueba ? ' de prueba' : ''} · Toca un polígono o usa el selector.`;
-  const idEnlace = new URLSearchParams(location.search).get('sector');
-  if (sectores.some(f => f.properties.id === idEnlace)) abrir(idEnlace);
+  function contiene(f, lon, lat) {
+    const g = f.geometry, poligonos = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+    return poligonos.some(([exterior, ...huecos]) => enAnillo(exterior, lon, lat) && !huecos.some(h => enAnillo(h, lon, lat)));
+  }
+  const km = (lat1, lon1, lat2, lon2) => Math.hypot((lat2 - lat1) * 111.195, (lon2 - lon1) * 111.195 * Math.cos((lat1 + lat2) * Math.PI / 360));
+  const nota = notaDeUbicacion($('ubicar-nota'));
+  $('ubicar').addEventListener('click', () => {
+    const boton = $('ubicar'), problema = {error:true, dura:12000};
+    const ocupado = si => { if (window.SC) SC.cargando(boton, si); else boton.disabled = si; };
+    if (!navigator.geolocation) { nota.decir('Este navegador no puede dar tu ubicación. Elige tu sector en la escena, en la lista o en el selector.', problema); return; }
+    ocupado(true);
+    nota.decir('Esperando tu permiso y la posición…');
+    navigator.geolocation.getCurrentPosition(p => {
+      ocupado(false);
+      // Redondeo a 0.01° (alrededor de 1 km, el tamaño del píxel de MODIS): basta para elegir un sector de 15 km² o más
+      const lat = Math.round(p.coords.latitude * 100) / 100, lon = Math.round(p.coords.longitude * 100) / 100;
+      const coords = `${cifra(lat)}, ${cifra(lon)}`;
+      const dentro = sectores.find(f => contiene(f, lon, lat));
+      if (dentro) {
+        abrir(dentro.properties.id, {disparador:boton});
+        nota.decir(`Tu punto aproximado (${coords}) cae en ${nombreDe(dentro).nombre}. Se abrió su expediente.`, {dura:6000});
+        return;
+      }
+      const cercano = sectores.map(f => { const [la, lo] = centroide(f); return {f, d:km(lat, lon, la, lo)}; }).sort((a, b) => a.d - b.d)[0];
+      nota.decir(`Tu punto aproximado (${coords}) queda fuera de los ${sectores.length} sectores analizados. El más cercano es ${nombreDe(cercano.f).nombre}, a unos ${Math.round(cercano.d)} km.`, problema);
+    }, err => {
+      ocupado(false);
+      nota.decir(err?.code === 1 ? 'No diste permiso para usar tu ubicación. Elige tu sector en la escena, en la lista o en el selector.'
+        : err?.code === 3 ? 'La ubicación tardó demasiado. Inténtalo de nuevo o elige tu sector en la lista.'
+        : 'No se pudo determinar tu ubicación. Elige tu sector en la escena, en la lista o en el selector.', problema);
+    }, {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
+  });
+
+  /* ── Controles de la escena ── */
+  $('acercar').addEventListener('click', () => escenario.acercar(.6));
+  $('alejar').addEventListener('click', () => escenario.acercar(-.6));
+  $('recentrar').addEventListener('click', () => escenario.inicio());
+  $('inclinar').addEventListener('click', e => {
+    const b = e.currentTarget, plano = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(plano));
+    b.title = plano ? 'Volver al relieve' : 'Ver desde arriba';
+    ponerIcono(b, plano ? 'relieve' : 'plano');
+    escenario.plano(plano);
+  });
+  for (const [control, capa] of CAPAS) $(control).addEventListener('input', e => {
+    if (e.target.type === 'range') $(`${control}-valor`).textContent = `${e.target.value} %`;
+    escenario.viva()?.capas[capa](valorDe(e.target));
+  });
+
+  /* ── Dirección (B8): sector, variante, semana y vista. Abrir un expediente agrega una entrada; Atrás lo cierra ── */
+  expediente.ponerVariante(inicial.get('variante'));
+  function escribirDireccion(modo, conSector = expediente.abierto()) {
+    const q = new URLSearchParams(location.search), p = consola.periodo();
+    // La semana solo va en la dirección si se está viendo o si se cambió; la vista, si no se deduce de ella
+    const tendencia = consola.lente() === 'tendencia', conSemana = !tendencia || !consola.esDeInicio();
+    for (const [clave, valor] of [['sector', conSector], ['variante', expediente.variante() !== ESQUEMA.variantes[0] ? expediente.variante() : null],
+      ['anio', conSemana ? p.inicio.slice(0, 4) : null], ['periodo', conSemana ? p.inicio : null], ['vista', tendencia && conSemana ? 'tendencia' : null]]) valor ? q.set(clave, valor) : q.delete(clave);
+    const consulta = q.toString(), url = `${location.pathname}${consulta ? `?${consulta}` : ''}`;
+    if (url === location.pathname + location.search && modo === 'replace') return;
+    history[`${modo}State`](modo === 'push' ? {suncity:'expediente'} : history.state, '', url);
+  }
+  let cerrandoDesdeHistorial = false;
+  window.addEventListener('popstate', () => {
+    const q = new URLSearchParams(location.search), id = q.get('sector');
+    expediente.ponerVariante(q.get('variante'));
+    if (porId(id)) abrir(id, {desdeHistorial:true});
+    else if (expediente.estaAbierta()) { cerrandoDesdeHistorial = true; expediente.cerrar(); }
+    // Atrás y Adelante abren y cierran; no mueven la escena en el tiempo. Es la dirección la que se pone al día con ella
+    escribirDireccion('replace', porId(id) ? id : null);
+  });
+
+  $('estado').textContent = `${sectores.length} sectores${datosDePrueba ? ' de prueba' : poligonosEsquematicos ? ' esquemáticos con datos reales de MODIS' : ' analíticos con datos reales de MODIS'}. Toca uno en la escena o elígelo en la lista.`;
+  const idEnlace = inicial.get('sector');
+  if (porId(idEnlace)) abrir(idEnlace, {desdeHistorial:true});
+  // Ancla a una sección (por ejemplo ?sector=S01#exp-serie)
+  if (expediente.abierto() && /^#exp-/.test(location.hash)) requestAnimationFrame(() => expediente.irA($(location.hash.slice(1)), false));
+
+  // La entrada: la cámara baja hacia la ciudad mientras la primera pasada levanta los bloques
+  escenario.entrada();
+  if (consola.lente() === 'semana') escribirDireccion('replace');
+  levantar({dura:1900});
 }
-if (!datosDePrueba) {
-  $('aviso-prueba').hidden = true;
-  $('serie-descripcion').textContent = 'Diferencia de temperatura superficial nocturna entre sector y desierto. MOD11 Terra.';
-  $('expediente-etiqueta').textContent = 'EXPEDIENTE';
-  $('mapa-descripcion').textContent = 'Color: p FDR menor que 0.05 e intervalo del 95 % del lado de la pendiente.';
+
+// ── Pie: la procedencia del conjunto que eligió config.js (C12) ──
+document.querySelector('sc-pie').setAttribute('metadatos', new URL(`${RUTA_DATOS}metadatos.json`, import.meta.url).href);
+if (datosDePrueba) {
+  const pie = document.querySelector('sc-pie');
+  pie.setAttribute('datos', 'Datos inventados de prueba');
+  pie.querySelector('p').textContent = 'Datos inventados de prueba. Las series de los sectores son sintéticas.';
 }
-iniciar().catch(error => { $('estado').textContent = `No se pudo abrir el explorador: ${error.message}`; });
+
+// ── Aviso de datos (B11): el de prueba sale solo con datos/prueba/; con datos reales sobre polígonos
+// esquemáticos queda la advertencia del HTML; con datos y polígonos definitivos no hay aviso ──
+if (datosDePrueba) {
+  const aviso = $('aviso-prueba');
+  aviso.hidden = false;
+  aviso.className = 'sc-aviso sc-aviso--prueba';
+  aviso.querySelector('.sc-aviso__titulo').textContent = 'Sectores y tendencias de prueba';
+  aviso.querySelector('.sc-aviso__texto').textContent = 'La temperatura de la escena es real (NASA MODIS). Los polígonos de los sectores, su población y sus resultados son datos sintéticos de prueba.';
+  $('serie-descripcion').textContent = 'Diferencia de temperatura superficial nocturna entre sector y desierto. MOD11 Terra, serie sintética.';
+  $('expediente-etiqueta').textContent = 'Expediente de prueba';
+} else if (poligonosEsquematicos) {
+  $('aviso-prueba').hidden = false;
+}
+
+// ── Arranque con estados de carga y error (B5) ──
+async function iniciar() {
+  const escena = document.querySelector('.escenario');
+  $('aviso-error').hidden = true;
+  escena.classList.remove('sin-datos');
+  $('estado').textContent = 'Cargando los datos de los sectores…';
+  let datos;
+  try { datos = await cargarDatos(); }
+  catch (error) {
+    $('error-texto').textContent = `${error.message}. Revisa la conexión y vuelve a intentarlo; si se repite, los archivos de ${RUTA_DATOS} están incompletos o dañados y hay que generarlos de nuevo con via-b/procesamiento.`;
+    $('aviso-error').hidden = false;
+    escena.classList.add('sin-datos');
+    $('estado').textContent = 'No se pudieron abrir los datos de los sectores.';
+    return;
+  }
+  montar(datos);
+}
+$('reintentar').addEventListener('click', async () => {
+  const b = $('reintentar');
+  if (window.SC) SC.cargando(b, true);
+  await iniciar();
+  if (window.SC) SC.cargando(b, false);
+  if ($('aviso-error').hidden) $('contenido').focus(); else b.focus();
+});
+iniciar();

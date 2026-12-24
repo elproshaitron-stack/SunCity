@@ -5,12 +5,13 @@ Entrada (carpeta --export, por defecto via-b/datos/reales/export/):
 Salida (carpeta --salida, por defecto via-b/datos/reales/):
   sectores.geojson   polígonos con población 2020, NDVI y nivel (Modelo F)
   nivel.csv          medias nocturnas por sector y producto (Modelo F)
-  serie.csv          diferencia nocturna sector − referencia A, 2001-2025 (esquema de esquema.js)
+  serie.csv          diferencia nocturna sector − referencia principal (D27), 2001-2025 (esquema de esquema.js)
   resultados.csv     tendencia por sector y variante, con FDR por variante (Modelos B-E)
   ciclo_diario.csv   ciclo diario 2003-2019, cuatro pasos y dos algoritmos, signo de Yale (Modelo J)
   yale.csv           cotejo con Yale por año (Modelo H)
   aire.csv           LST nocturna de la ciudad contra T2M_MIN de POWER (Modelo G)
-  resumen.json       parámetros, validez y avisos
+  resumen.json       parámetros, validez, pendiente mínima detectable por sector (C14) y avisos
+  metadatos.json     fuente, productos, fechas ISO 8601, versión y completitud (C12)
   nombres.json       copia de datos/prueba/nombres.json si no existe
 
 Uso:  python via-b/procesamiento/procesar.py [--export CARPETA] [--salida CARPETA] [--geojson ARCHIVO]
@@ -35,6 +36,8 @@ sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(AQUI))
 from compartido.tendencia import tendencia, ajustar_fdr  # noqa: E402
 import parametros as P  # noqa: E402
+import metadatos  # noqa: E402
+from potencia import pendiente_minima, ruido_theil_sen  # noqa: E402
 
 ESQUEMA = json.loads((VIA_B / "datos" / "esquema.js").read_text(encoding="utf-8")
                      .split("export const ESQUEMA =", 1)[1].strip().removesuffix(";"))
@@ -71,21 +74,99 @@ def a_celsius(k):
 
 
 def cargar_lst(ruta, avisos):
-    """Devuelve lst[(poligono, producto, anio)] = °C, o NaN si no cumple cobertura."""
-    lst, conteo = {}, defaultdict(lambda: [0, 0])
+    """Devuelve lst[(poligono, producto, anio)] = °C, o NaN si no cumple cobertura (D03),
+    y la validez por producto con el motivo de cada descarte."""
+    lst, cobertura_de = {}, {}
+    conteo = defaultdict(lambda: {"validos": 0, "descartados": 0, "motivos": defaultdict(int),
+                                  "anios_descartados": defaultdict(list)})
     for r in leer_csv(ruta):
-        clave = (r["poligono"], r["producto"], int(float(r["anio"])))
+        anio = int(float(r["anio"]))
+        clave = (r["poligono"], r["producto"], anio)
         c = a_celsius(num(r["lst_k"]))
         validos, total, obs = num(r["pix_validos"]), num(r["pix_total"]), num(r["obs_media"])
         cobertura = validos / total if total and total > 0 else 0.0
-        ok = (not math.isnan(c) and cobertura >= P.COBERTURA_MIN
-              and not math.isnan(obs) and obs >= P.OBS_MIN[r["algoritmo"]])
-        lst[clave] = c if ok else math.nan
-        conteo[r["producto"]][0 if ok else 1] += 1
-    for prod, (ok, no) in sorted(conteo.items()):
-        if no:
-            avisos.append(f"{prod}: {no} de {ok + no} polígono-años sin cobertura suficiente")
-    return lst, {p: {"validos": v[0], "descartados": v[1]} for p, v in conteo.items()}
+        cobertura_de[clave] = cobertura
+        if math.isnan(c):
+            motivo = "sin_dato"
+        elif cobertura < P.COBERTURA_MIN:
+            motivo = "cobertura_menor_al_minimo"
+        elif math.isnan(obs) or obs < P.OBS_MIN[r["algoritmo"]]:
+            motivo = "observaciones_insuficientes"
+        else:
+            motivo = None
+        lst[clave] = c if motivo is None else math.nan
+        v = conteo[r["producto"]]
+        if motivo is None:
+            v["validos"] += 1
+        else:
+            v["descartados"] += 1
+            v["motivos"][motivo] += 1
+            v["anios_descartados"][anio].append(r["poligono"])
+    for prod, v in sorted(conteo.items()):
+        if v["descartados"]:
+            avisos.append(f"{prod}: {v['descartados']} de {v['validos'] + v['descartados']} "
+                          "polígono-años sin cobertura suficiente")
+    validez = {p: {"validos": v["validos"], "descartados": v["descartados"],
+                   "motivos": dict(sorted(v["motivos"].items())),
+                   "anios_descartados": {str(a): sorted(ps) for a, ps in sorted(v["anios_descartados"].items())}}
+               for p, v in conteo.items()}
+    return lst, validez, cobertura_de
+
+
+def referencias_de(geo):
+    """Miembros de la referencia principal y de la alterna (D27).
+
+    Con referencias objetivas (propiedad `ensamble`), la principal es el ensamble de todos los bloques marcados y la
+    alterna el bloque marcado `alterna`. Un GeoJSON sin esa propiedad (los datos de prueba) usa RA y RB, como antes.
+    """
+    refs = [f["properties"] for f in geo["features"] if f["properties"].get("tipo") == "referencia"]
+    if any("ensamble" in r for r in refs):
+        return [r["id"] for r in refs if r.get("ensamble")], [r["id"] for r in refs if r.get("alterna")]
+    return ["RA"], ["RB"]
+
+
+def anadir_referencia(lst, nombre, miembros):
+    """Serie de la referencia compuesta: media con el mismo peso de sus miembros, solo si todos tienen dato ese año (D27)."""
+    claves = {(prod, anio) for (_, prod, anio) in lst}
+    for prod, anio in claves:
+        vals = [lst.get((m, prod, anio), math.nan) for m in miembros]
+        lst[(nombre, prod, anio)] = float(np.mean(vals)) if miembros and all(math.isfinite(v) for v in vals) else math.nan
+
+
+def incertidumbre_ensamble(lst, sector, miembros, producto, anios, cfg):
+    """D27, solo informativa: pendiente del sector contra cada miembro del ensamble y un IC 95 % bootstrap jerárquico
+    (miembros con reemplazo y residuos de Theil-Sen por bloques de años), que suma la incertidumbre de la referencia
+    a la de la serie. Con un solo miembro, solo queda la parte de la serie."""
+    from scipy.stats import theilslopes
+    x = np.array(anios, float)
+    s = np.array([lst.get((sector, producto, a), math.nan) for a in anios])
+    M = np.array([[lst.get((m, producto, a), math.nan) for a in anios] for m in miembros])
+    por_miembro = {}
+    for m, fila in zip(miembros, M):
+        r = tendencia(anios, s - fila, min_anios=P.MIN_ANIOS)
+        por_miembro[m] = None if not math.isfinite(r["pendiente_c_decada"]) else round(float(r["pendiente_c_decada"]), 4)
+    rng = np.random.default_rng(cfg["semilla"])
+    b, est = cfg["bloque_anios"], []
+    for _ in range(cfg["replicas"]):
+        elegidos = M[rng.integers(0, len(miembros), len(miembros))] if len(miembros) > 1 else M
+        ref = np.where(np.all(np.isfinite(elegidos), 0), elegidos.mean(0), np.nan)
+        d = s - ref
+        ok = np.isfinite(d)
+        if ok.sum() < P.MIN_ANIOS:
+            continue
+        xo, do = x[ok], d[ok]
+        pend, inter = theilslopes(do, xo)[:2]
+        res = do - (inter + pend * xo)
+        n = len(do)
+        idx = np.concatenate([np.arange(k, k + b) for k in rng.integers(0, n - b + 1, -(-n // b))])[:n]
+        est.append(theilslopes(inter + pend * xo + res[idx], xo)[0] * 10)
+    validas = [v for v in por_miembro.values() if v is not None]
+    return {"pendiente_por_referencia": por_miembro,
+            "pendiente_min": min(validas) if validas else None, "pendiente_max": max(validas) if validas else None,
+            "ic95_bootstrap": [round(float(np.percentile(est, 2.5)), 4), round(float(np.percentile(est, 97.5)), 4)] if est else None,
+            "miembros": len(miembros), "replicas_validas": len(est),
+            "metodo": ("bootstrap jerárquico: miembros con reemplazo y residuos por bloques de años" if len(miembros) > 1
+                       else "un solo miembro: bootstrap de residuos por bloques de años, sin incertidumbre de referencia")}
 
 
 def delta(lst, sector, ref, producto, anios):
@@ -106,7 +187,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--export", type=Path, default=VIA_B / "datos" / "reales" / "export")
     ap.add_argument("--salida", type=Path, default=VIA_B / "datos" / "reales")
-    ap.add_argument("--geojson", type=Path, default=VIA_B / "datos" / "prueba" / "sectores.geojson")
+    ap.add_argument("--geojson", type=Path,
+                    default=VIA_B / "datos" / "sectorizacion" / "hermosillo" / "sectores_mapa.geojson")
     ap.add_argument("--power", type=Path, default=RAIZ / "via-a" / "datos" / "hermosillo.json")
     a = ap.parse_args()
     a.salida.mkdir(parents=True, exist_ok=True)
@@ -114,7 +196,12 @@ def main():
 
     geo = json.loads(a.geojson.read_text(encoding="utf-8"))
     sectores = [f["properties"]["id"] for f in geo["features"] if f["properties"]["tipo"] == "sector"]
-    lst, validez = cargar_lst(a.export / "suncity_lst.csv", avisos)
+    lst, validez, cobertura_de = cargar_lst(a.export / "suncity_lst.csv", avisos)
+    principal, alterna = referencias_de(geo)
+    anadir_referencia(lst, P.REFERENCIA_PRINCIPAL, principal)
+    anadir_referencia(lst, P.REFERENCIA_ALTERNA, alterna)
+    if not alterna:
+        avisos.append("Sin referencia alterna (D27: hace falta más de un bloque): la variante ref_b queda sin dato")
     todos = list(range(P.ANIO_INICIO, P.ANIO_FIN + 1))
 
     # ---- serie.csv: primaria con 2001-2025 (la interfaz punteará 2020-2025) ----
@@ -192,10 +279,20 @@ def main():
         pr = f["properties"]
         e = extra.get(pr["id"], {})
         pob, nd, area = num(e.get("poblacion_2020")), num(e.get("ndvi_temporada")), num(e.get("area_km2"))
-        pr["poblacion"] = int(round(pob)) if math.isfinite(pob) else None
-        pr["poblacion_fuente"] = "GPW v4.11, 2020"
+        if math.isfinite(pob):
+            pr["poblacion"], pr["poblacion_fuente"] = int(round(pob)), "GPW v4.11, 2020"
+        else:  # sin GPW (export de GIBS): la del Censo 2020 por AGEB, si la trae el GeoJSON de la sectorización
+            pr["poblacion"] = pr.get("poblacion_2020")
+            pr["poblacion_fuente"] = pr.get("poblacion_fuente") if pr["poblacion"] is not None else None
         pr["ndvi_temporada"] = round(nd, 3) if math.isfinite(nd) else None
         pr["area_km2"] = round(area, 2) if math.isfinite(area) else None
+        # Cobertura del producto primario en los años del cálculo primario (fracción del área con dato, D03 y D23)
+        cobs = [cobertura_de.get((pr["id"], prim["producto"], an)) for an in anios_prim]
+        cobs = [c for c in cobs if c is not None]
+        pr["cobertura_media_primario"] = round(float(np.mean(cobs)), 3) if cobs else None
+        pr["anios_validos_primario"] = int(sum(1 for an in anios_prim
+                                               if math.isfinite(lst.get((pr["id"], prim["producto"], an), math.nan))))
+        pr["anios_primario"] = [a0, a1]
         if pr["tipo"] == "sector":
             niveles = {}
             for alg, prod in (("MOD11", "MOD11_Terra_noche"), ("MOD21", "MOD21_Terra_noche")):
@@ -252,22 +349,78 @@ def main():
     if not nombres.exists():
         shutil.copy(VIA_B / "datos" / "prueba" / "nombres.json", nombres)
 
+    # ---- Pendiente mínima detectable por sector (C14, 05-MODELOS.md 5.6) ----
     prim_res = [r for r in resultados if r["variante"] == "primario"]
+    anios_p = list(range(prim["anios"][0], prim["anios"][1] + 1))
+    m_fdr = sum(1 for r in prim_res if math.isfinite(r["p"]))
+    alfa_estricto = P.POTENCIA["alfa"] / m_fdr if m_fdr else math.nan
+    for r in prim_res:
+        d = delta(lst, r["sector"], prim["ref"], prim["producto"], anios_p)
+        validos_p = [an for an, x in zip(anios_p, d) if not math.isnan(x)]
+        r["ruido_c"] = ruido_theil_sen(anios_p, d) if math.isfinite(r["pendiente_c_decada"]) else math.nan
+        r["mde"] = (pendiente_minima(validos_p, r["ruido_c"], alfa_estricto, P.POTENCIA["objetivo"],
+                                     P.POTENCIA["simulaciones"], P.POTENCIA["semilla"])
+                    if math.isfinite(r["ruido_c"]) else math.nan)
+
+    # D27: incertidumbre de la referencia (solo informativa; el semáforo sigue siendo D16)
+    incert = {r["sector"]: incertidumbre_ensamble(lst, r["sector"], principal, prim["producto"], anios_p, P.BOOTSTRAP_REFERENCIAS)
+              for r in prim_res}
+
+    # La pendiente mínima detectable también va en el GeoJSON, para el expediente de cada sector
+    mde_de = {r["sector"]: r["mde"] for r in prim_res}
+    for f in geo["features"]:
+        if f["properties"]["id"] in mde_de:
+            v = mde_de[f["properties"]["id"]]
+            f["properties"]["pendiente_min_detectable_c_decada"] = None if math.isnan(v) else round(v, 3)
+            f["properties"]["incertidumbre_referencia"] = incert[f["properties"]["id"]]
+        if f["properties"].get("tipo") == "referencia":
+            f["properties"]["en_referencia_principal"] = f["properties"]["id"] in principal
+    (a.salida / "sectores.geojson").write_text(json.dumps(geo, ensure_ascii=False), encoding="utf-8")
+
     resumen = {
         "generado": datetime.now().isoformat(timespec="seconds"),
         "parametros": {"temporada_meses": [P.MES_INICIO, P.MES_FIN], "cobertura_min": P.COBERTURA_MIN,
                        "obs_min": P.OBS_MIN, "min_anios": P.MIN_ANIOS, "variantes": P.VARIANTES},
         "validez_por_producto": validez,
         "primario": [{"sector": r["sector"], "pendiente_c_decada": limpio(r["pendiente_c_decada"]),
-                      "p_fdr": limpio(r["p_fdr"]), "n_anios": r["n_anios"]} for r in prim_res],
+                      "p_fdr": limpio(r["p_fdr"]), "n_anios": r["n_anios"],
+                      "ruido_c": None if math.isnan(r["ruido_c"]) else round(r["ruido_c"], 4),
+                      "pendiente_min_detectable_c_decada": None if math.isnan(r["mde"]) else round(r["mde"], 3)}
+                     for r in prim_res],
+        "potencia": {
+            "metodo": ("05-MODELOS.md 5.6: ruido = desviación estándar de los residuos de Theil-Sen de la serie "
+                       "primaria (n − 2); series simuladas con los mismos años válidos, ruido gaussiano sin "
+                       "autocorrelación y Mann-Kendall sin corrección; la pendiente mínima detectable es la más chica "
+                       "que da p < alfa con el signo correcto en al menos el objetivo de las simulaciones"),
+            "objetivo_potencia": P.POTENCIA["objetivo"],
+            "alfa_fdr_mas_estricto": None if math.isnan(alfa_estricto) else alfa_estricto,
+            "sectores_en_fdr": m_fdr,
+            "simulaciones": P.POTENCIA["simulaciones"], "semilla": P.POTENCIA["semilla"],
+            "nota": ("Cota optimista: el semáforo usa p = máx(Mann-Kendall, Hamed-Rao) y pide IC 95 % sin cruzar "
+                     "cero (D16). Un sector gris con pendiente menor que esta cifra puede tener tendencia real"),
+        },
+        "referencias": {"principal": principal, "alterna": alterna,
+                        "regla": "D27: ensamble = media con el mismo peso de los miembros, solo en años en que todos tienen dato"},
+        "incertidumbre_referencias": incert,
         "aire": aire,
         "avisos": avisos,
     }
     (a.salida / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    # ---- metadatos.json (C12) ----
+    usados = sorted({c["producto"] for c in P.VARIANTES.values()}
+                    | {f"{alg}_{sat}_{mom}" for _, sat, mom in P.CICLO_PASOS for alg in ("MOD11", "MOD21")})
+    ausentes = [u for u in usados if u not in validez]
+    metadatos.escribir(a.salida / "metadatos.json", metadatos.de_reales(
+        export=a.export, geojson=a.geojson, validez=validez,
+        poligonos=[f["properties"]["id"] for f in geo["features"]], anios=(P.ANIO_INICIO, P.ANIO_FIN),
+        temporada=(P.MES_INICIO, P.MES_FIN), primario=resumen["primario"], parametros=resumen["parametros"],
+        avisos_productos=ausentes))
+
     print(f"Listo en {a.salida}: {len(serie)} filas de serie, {len(resultados)} resultados, {len(ciclo)} de ciclo diario.")
     for r in prim_res:
-        print(f"  {r['sector']} primario: {limpio(r['pendiente_c_decada'])} °C/década, p_fdr {limpio(r['p_fdr'])}, n {r['n_anios']}")
+        print(f"  {r['sector']} primario: {limpio(r['pendiente_c_decada'])} °C/década, p_fdr {limpio(r['p_fdr'])}, "
+              f"n {r['n_anios']}, mínima detectable {limpio(r['mde'])} °C/década")
     for av in avisos:
         print("  AVISO:", av)
 

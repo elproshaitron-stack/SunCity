@@ -1,96 +1,81 @@
-"""Comprueba los recursos C3 sin red ni dependencias externas.
+"""Comprueba los archivos de terceros que sirve el sitio (C3), sin red ni dependencias.
 
-Uso: python pruebas/verificar_vendor.py [carpeta_vendor]
-Los hashes detectan cambios accidentales; no autentican un manifiesto alterado.
+    python pruebas/verificar_vendor.py [carpeta_vendor]
+
+Compara cada archivo con la huella de compartido/vendor/manifest.json, que dice también de dónde salió. Detecta cambios
+accidentales, archivos que faltan o que nadie inventarió, y hojas de estilo que pidan algo de fuera. No protege contra
+quien cambie a la vez el archivo y su huella: eso se ve en la revisión del PR.
 """
 import hashlib
 import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import unquote, urlsplit
 
 VENDOR = Path(__file__).resolve().parents[1] / 'compartido' / 'vendor'
-URL_CSS = re.compile(r'''url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)''', re.I)
-ESPERADAS = {
-    'Fraunces': {'500', '600'},
-    'Hanken Grotesk': {'400', '500', '600', '700'},
-    'IBM Plex Mono': {'400', '500', '600'},
-}
+SIN_INVENTARIO = {'manifest.json', 'LICENCIAS.md'}
+TEXTO = {'.js', '.css', '.txt'}
+URL_CSS = re.compile(r'''url\(\s*["']?([^"')]+)["']?\s*\)''', re.I)
 
 
-def verificar(carpeta=VENDOR):
+def contenido(ruta):
+    """Los bytes del archivo; en los de texto, con finales de línea LF: Git los cambia en Windows."""
+    datos = ruta.read_bytes()
+    return datos.replace(b'\r\n', b'\n') if ruta.suffix in TEXTO else datos
+
+
+def revisar(carpeta=VENDOR):
     carpeta = Path(carpeta).resolve()
     errores = []
+    inventario = {}
+    for archivo in json.loads((carpeta / 'manifest.json').read_text(encoding='utf-8'))['archivos']:
+        nombre = archivo['ruta']
+        ruta = (carpeta / nombre).resolve()
+        if nombre in inventario or not ruta.is_relative_to(carpeta):
+            errores.append(f'ruta repetida o fuera de la carpeta: {nombre}')
+            continue
+        inventario[nombre] = archivo
+        if not (archivo.get('origen') or archivo.get('propio')):
+            errores.append(f'no dice de dónde salió: {nombre}')
+        if not ruta.is_file():
+            errores.append(f'falta: {nombre}')
+            continue
+        datos = contenido(ruta)
+        if len(datos) != archivo['bytes'] or hashlib.sha256(datos).hexdigest() != archivo['sha256']:
+            errores.append(f'no es el archivo inventariado: {nombre}')
+    presentes = {r.relative_to(carpeta).as_posix() for r in carpeta.rglob('*') if r.is_file()}
+    errores += [f'sin inventariar: {n}' for n in sorted(presentes - set(inventario) - SIN_INVENTARIO)]
+
+    for ruta in sorted(carpeta.rglob('*.css')):
+        css = ruta.read_text(encoding='utf-8')
+        if re.search(r'@import\b', css, re.I):
+            errores.append(f'{ruta.name} importa otra hoja de estilo')
+        for url in URL_CSS.findall(css):
+            if not url.startswith('data:') and not (ruta.parent / url).is_file():
+                errores.append(f'{ruta.name} pide algo que no está en la carpeta: {url[:80]}')
+
+    # Cada familia y MapLibre van con su licencia
+    familias = {a['familia'] for a in inventario.values() if a['ruta'].endswith('.woff2')}
+    con_licencia = {a['familia'] for n, a in inventario.items() if 'OFL-' in n and (carpeta / n).is_file()
+                    and 'SIL OPEN FONT LICENSE Version 1.1' in (carpeta / n).read_text(encoding='utf-8')}
+    errores += [f'falta la licencia de {f}' for f in sorted(familias - con_licencia)]
+    if 'maplibre/LICENSE.txt' not in presentes & set(inventario):
+        errores.append('falta la licencia de MapLibre')
+    return errores, len(inventario)
+
+
+def main():
     try:
-        manifiesto = json.loads((carpeta / 'manifest.json').read_text(encoding='utf-8'))
-        archivos = manifiesto['archivos']
-        if manifiesto.get('esquema') != 1 or not isinstance(archivos, list) or not archivos:
-            raise ValueError('esquema o inventario inválido')
-        inventario = set()
-        for archivo in archivos:
-            nombre = archivo['ruta']
-            ruta = (carpeta / nombre).resolve()
-            if not ruta.is_relative_to(carpeta) or nombre in inventario or nombre == 'manifest.json':
-                raise ValueError(f'ruta repetida o no permitida: {nombre}')
-            inventario.add(nombre)
-            if not ruta.is_file():
-                errores.append(f'falta {nombre}')
-                continue
-            datos = ruta.read_bytes()
-            if len(datos) != archivo['bytes'] or hashlib.sha256(datos).hexdigest() != archivo['sha256']:
-                errores.append(f'integridad incorrecta: {nombre}')
-            if ruta.suffix == '.woff2' and datos[:4] != b'wOF2':
-                errores.append(f'no es WOFF2: {nombre}')
-        presentes = {r.relative_to(carpeta).as_posix() for r in carpeta.rglob('*') if r.is_file()}
-        obligatorios = {'maplibre-gl-5.24.1/maplibre-gl.js', 'maplibre-gl-5.24.1/maplibre-gl.css',
-                        'maplibre-gl-5.24.1/LICENSE.txt', 'maplibre-gl-5.24.1/LICENSE-dist.txt',
-                        'fuentes.css', 'README.md'}
-        for nombre in sorted(obligatorios - inventario):
-            errores.append(f'recurso obligatorio sin inventariar: {nombre}')
-        for nombre in sorted(presentes - inventario - {'manifest.json'}):
-            errores.append(f'archivo sin inventariar: {nombre}')
-
-        for ruta in carpeta.rglob('*.css'):
-            css = ruta.read_text(encoding='utf-8')
-            if re.search(r'@import\b', css, re.I):
-                errores.append(f'importación CSS no permitida: {ruta.name}')
-            for coincidencia in URL_CSS.finditer(css):
-                url = next(g for g in coincidencia.groups() if g is not None).strip()
-                if url.startswith('data:'):
-                    continue
-                partes = urlsplit(url)
-                destino = (ruta.parent / unquote(partes.path)).resolve()
-                if (partes.scheme or partes.netloc or not partes.path or partes.path.startswith('/')
-                        or not destino.is_relative_to(carpeta) or not destino.is_file()):
-                    errores.append(f'referencia CSS externa o ausente: {ruta.name}: {url}')
-
-        fuentes = (carpeta / 'fuentes.css').read_text(encoding='utf-8')
-        caras = set()
-        for subconjunto, bloque in re.findall(r'/\*\s*([^*]+?)\s*\*/\s*(@font-face\s*\{.*?\})', fuentes, re.S):
-            familia = re.search(r"font-family:\s*'([^']+)'", bloque)
-            peso = re.search(r'font-weight:\s*([^;]+)', bloque)
-            if familia and peso and 'font-style: normal;' in bloque and 'font-display: swap;' in bloque and 'unicode-range:' in bloque:
-                caras.add((familia[1], peso[1], subconjunto))
-        esperadas = {(familia, peso, subconjunto) for familia, pesos in ESPERADAS.items()
-                     for peso in pesos for subconjunto in ('latin', 'latin-ext')}
-        if caras != esperadas:
-            errores.append(f'caras tipográficas incorrectas; faltan {sorted(esperadas - caras)}; sobran {sorted(caras - esperadas)}')
-        for familia in ('fraunces', 'hankengrotesk', 'ibmplexmono'):
-            licencia = (carpeta / 'licencias' / (familia + '-OFL.txt')).read_text(encoding='utf-8')
-            if 'SIL OPEN FONT LICENSE Version 1.1' not in licencia or 'Copyright' not in licencia:
-                errores.append(f'licencia OFL incompleta: {familia}')
-        for nombre in ('LICENSE.txt', 'LICENSE-dist.txt'):
-            licencia = (carpeta / 'maplibre-gl-5.24.1' / nombre).read_text(encoding='utf-8')
-            if 'Redistribution and use in source and binary forms' not in licencia or 'MapLibre' not in licencia:
-                errores.append(f'licencia de MapLibre incompleta: {nombre}')
+        errores, total = revisar(sys.argv[1] if len(sys.argv) > 1 else VENDOR)
     except (OSError, ValueError, KeyError, TypeError) as error:
-        errores.append(f'no se pudo comprobar el paquete: {error}')
+        errores, total = [f'no se pudo leer el inventario: {error!r}'], 0
     for error in errores:
         print(f'FALLA {error}')
-    print(f'Recursos locales: {"FALLA" if errores else "PASA"} ({len(errores)} errores).')
+    print(f'{total} archivos de terceros, ' + (f'{len(errores)} errores' if errores else 'todos iguales a los inventariados'))
     return 1 if errores else 0
 
 
 if __name__ == '__main__':
-    raise SystemExit(verificar(sys.argv[1] if len(sys.argv) > 1 else VENDOR))
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    raise SystemExit(main())

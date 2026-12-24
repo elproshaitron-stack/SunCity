@@ -64,15 +64,18 @@
     return json;
   }
 
-  /* Descarga en vivo; si falla y hay archivo guardado, usa el archivo. */
+  /* Descarga en vivo; si falla o tarda demasiado y hay archivo guardado, usa el archivo.
+     Con copia se espera poco, porque trae la misma serie; sin copia, más, porque no hay otra salida. */
   function cargar(lat, lon, respaldo) {
-    return fetch(url(lat, lon))
+    var segundos = respaldo ? 8 : 30;
+    return fetch(url(lat, lon), { signal: AbortSignal.timeout(segundos * 1000) })
       .then(function (r) {
         if (!r.ok) throw new Error("POWER respondió " + r.status);
         return r.json();
       })
       .then(function (j) { return { json: validar(j), origen: "en vivo" }; })
       .catch(function (err) {
+        if (err.name === "TimeoutError") err = new Error("tardó más de " + segundos + " segundos");
         if (!respaldo) throw err;
         return fetch(respaldo)
           .then(function (r) { if (!r.ok) throw err; return r.json(); })

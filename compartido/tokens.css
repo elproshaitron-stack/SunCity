@@ -8,9 +8,11 @@
  *   2. Semánticos   (--superficie, --texto …)     Los únicos que usan los componentes.
  *   3. Escalas      (--t-sm, --e-4, --r-md …)     Ningún valor fuera de la escala.
  *
- * Dos temas con los mismos nombres semánticos:
- *   tema-papel  claro, para leer (por defecto en :root)
- *   tema-noche  oscuro, para el escenario del mapa
+ * Tres temas con los mismos nombres semánticos:
+ *   tema-papel    claro, para leer (por defecto en :root)
+ *   tema-noche    oscuro, para el escenario del mapa de la Vía A
+ *   tema-termico  la escena nocturna de la Vía B (D29): vidrio sin color sobre un desierto frío; lo único
+ *                 cálido es la temperatura medida
  * Un componente no sabe en qué tema está: usa --texto, no --tinta-900.
  */
 
@@ -50,9 +52,36 @@
   --brasa-700: #b23a0a;
 
   /* Rojo: errores */
+  --rojo-100: #f7dfe2;
+  --rojo-300: #ff9aa8;
   --rojo-700: #a01b2e;
 
+  /* Estados: verde (éxito), ámbar (advertencia), azul (información y baja) */
+  --verde-300: #8fd3c0;
+  --ambar-100: #f8e7c2;
+  --ambar-300: #f2c46b;
+  --ambar-700: #8a5300;
+  --azul-100: #e1ebf6;
+  --azul-300: #9cc3f0;
+  --azul-700: #1d5a9e;
+
   --blanco: #ffffff;
+
+  /* Pizarra: el desierto bajo la luna (escena de la Vía B). La más oscura es el fondo de la escena */
+  --pizarra-950: #070c11;
+  --pizarra-900: #0b1218;
+  --pizarra-800: #121b22;
+  --pizarra-700: #1d2a33;
+  --pizarra-300: #a9bac3;
+  --pizarra-200: #cbd8de;
+  --luna: #f2f6f8;
+
+  /* Calor: los mismos tonos que ESCALA_CALOR de lst-noche.js. Escarcha: lo que se enfría */
+  --calor-600: #c95a49;
+  --calor-500: #f58550;
+  --calor-300: #ffbc85;
+  --calor-100: #fff0df;
+  --escarcha-300: #9ed3ee;
 
   /* ── 3. Escalas ────────────────────────────────────────────── */
 
@@ -61,16 +90,33 @@
   --f-texto: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-dato: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  /* Tamaños de texto */
-  --t-2xs: .6875rem;  /* 11 px: créditos de mapa */
-  --t-xs: .75rem;     /* 12 px: etiquetas, notas */
-  --t-sm: .875rem;    /* 14 px: ayudas, chips */
-  --t-base: 1rem;     /* 16 px: cuerpo */
-  --t-lg: 1.125rem;   /* 18 px: preguntas */
-  --t-xl: 1.25rem;    /* 20 px: títulos de sección */
-  --t-cifra: 1.2rem;  /* cifras destacadas */
+  /* Tamaños de texto. Todo tamaño de la interfaz sale de aquí: verificar.py falla si encuentra uno escrito en otro archivo */
+  --t-2xs: .6875rem;       /* 11 px: créditos, ejes y nombres del mapa */
+  --t-xs: .75rem;          /* 12 px: etiquetas, notas */
+  --t-rotulo: .8125rem;    /* 13 px: nombres sobre la escena */
+  --t-sm: .875rem;         /* 14 px: ayudas, chips */
+  --t-panel: .9375rem;     /* 15 px: listas, tablas y campos dentro de un panel */
+  --t-base: 1rem;          /* 16 px: cuerpo */
+  --t-lectura: 1.0625rem;  /* 17 px: texto corrido de Método, botones de la portada */
+  --t-lg: 1.125rem;        /* 18 px: preguntas */
+  --t-cifra: 1.2rem;       /* cifras destacadas */
+  --t-xl: 1.25rem;         /* 20 px: títulos de sección */
+  --t-titulo-s: 1.625rem;  /* 26 px: título de una lista */
+  --t-titulo-m: 1.875rem;  /* 30 px: título de un panel o de un expediente */
+  --t-titulo-l: 2.1rem;    /* 34 px: título con poco lugar, año de la consola */
+  --t-titulo-xl: 2.5rem;   /* 40 px: título en ventanas bajas */
+  --t-codigo: .9em;        /* código dentro de un texto: sigue al tamaño que lo rodea */
   --t-2xl: clamp(2rem, 1.2rem + 2.2vw, 3rem);      /* veredicto */
   --t-3xl: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);   /* título de página */
+  /* En papel, en puntos */
+  --t-papel-nota: 7pt;
+  --t-papel-chica: 8pt;
+  --t-papel: 9pt;
+  --t-papel-doc: 10pt;
+  --t-papel-seccion: 12pt;
+  --t-papel-titulo: 18pt;
+  --t-papel-grande: 30pt;  /* la cifra del expediente, el título de Método */
+  --t-papel-mayor: 40pt;   /* la cifra de Región */
 
   /* Interlineado */
   --lh-titulo: 1.04;
@@ -87,7 +133,9 @@
   --e-7: 48px;
   --e-8: 64px;
 
-  /* Radios */
+  /* Radios, con la misma regla que los tamaños de texto */
+  --r-2xs: 2px;   /* muestras de leyenda, marcas de una pista */
+  --r-xs: 3px;    /* barras y sellos chicos */
   --r-sm: 6px;
   --r-md: 10px;
   --r-lg: 16px;
@@ -97,6 +145,7 @@
   --tactil: 44px;       /* objetivo táctil mínimo */
   --control: 40px;      /* chips y meses con ratón */
   --control-mapa: 40px; /* botones del mapa */
+  --alto-barra: 56px;   /* barra de la plataforma */
 
   /* Capas */
   --z-escenario: 2;
@@ -145,6 +194,28 @@
 
   --error: var(--rojo-700);
 
+  /* Estados de mensajes: color del ícono y del borde (4.5:1 o más sobre la superficie
+     y sobre su fondo) y fondo suave. El texto del mensaje sigue siendo --texto. */
+  --exito: var(--verde-700);
+  --exito-fondo: var(--verde-100);
+  --aviso: var(--ambar-700);
+  --aviso-fondo: var(--ambar-100);
+  --info: var(--azul-700);
+  --info-fondo: var(--azul-100);
+  --error-fondo: var(--rojo-100);
+
+  /* Dirección de una tendencia: siempre acompañada de forma y texto */
+  --estado-sube: var(--brasa-700);
+  --estado-baja: var(--azul-700);
+  --estado-neutro: var(--tinta-600);
+
+  /* Controles: presionado y deshabilitado */
+  --accion-presion: var(--tinta-600);
+  --opacidad-off: .45;
+
+  /* Velo detrás de hojas y diálogos */
+  --velo: rgba(27, 23, 16, .42);
+
   /* Gráficas */
   --graf-serie: var(--verde-gris);
   --graf-punto: var(--verde-900);
@@ -152,10 +223,14 @@
   --graf-banda: var(--verde-700);
   --graf-rejilla: var(--arena-200);
   --graf-eje: var(--tinta-600);
+  --graf-dia: var(--brasa-700);           /* pasos de las 10:30 y 13:30 */
+  --graf-noche: var(--verde-700);         /* pasos de las 22:30 y 1:30 */
 
   /* Sombras: solo para lo que flota */
   --sombra-accion: 0 14px 30px -20px rgba(27, 23, 16, .7);
   --sombra-marcador: 0 2px 8px rgba(6, 10, 24, .5);
+  --sombra-1: 0 6px 20px -8px rgba(27, 23, 16, .35);   /* toast */
+  --sombra-2: 0 24px 60px -20px rgba(27, 23, 16, .5);  /* hoja y diálogo */
 }
 
 /* ── 2. Semánticos: tema noche ───────────────────────────────── */
@@ -175,6 +250,32 @@
   --sobre-accion: var(--noche-900);
 
   --foco: var(--brasa-300);
+  --enlace: var(--verde-300);
+
+  --dato: var(--verde-300);
+  --dato-fondo: rgba(143, 211, 192, .14);
+  --dato-borde: rgba(143, 211, 192, .4);
+
+  --error: var(--rojo-300);
+  --error-fondo: rgba(255, 154, 168, .14);
+  --exito: var(--verde-300);
+  --exito-fondo: rgba(143, 211, 192, .14);
+  --aviso: var(--ambar-300);
+  --aviso-fondo: rgba(242, 196, 107, .14);
+  --info: var(--azul-300);
+  --info-fondo: rgba(156, 195, 240, .14);
+
+  --estado-sube: var(--brasa-300);
+  --estado-baja: var(--azul-300);
+  --estado-neutro: var(--luz-300);
+
+  --accion-presion: var(--luz-300);
+  --graf-dia: var(--brasa-300);
+  --graf-noche: var(--verde-300);
+  --velo: rgba(6, 10, 24, .6);
+
+  --sombra-1: 0 6px 20px -8px rgba(0, 0, 0, .6);
+  --sombra-2: 0 24px 60px -20px rgba(0, 0, 0, .7);
 
   /* Fondo del escenario: cielo con estrellas sobre la noche */
   --fondo-escenario:
@@ -188,6 +289,122 @@
     radial-gradient(circle at 55% 48%, var(--noche-700) 0%, var(--noche-900) 46%, var(--noche-950) 100%);
   /* Velo que deja leer el título sobre el mapa */
   --velo-escenario: linear-gradient(180deg, rgba(6, 10, 24, .94) 0%, rgba(6, 10, 24, .84) 48%, rgba(6, 10, 24, .42) 78%, transparent 100%);
+}
+
+/* ── 2. Semánticos: tema térmico (Vía B) ─────────────────────── */
+.tema-termico {
+  /* Una sola familia con eje de ancho: expandida y delgada para nombres y cifras grandes, normal para leer */
+  --f-titulo: "Archivo", "Archivo respaldo", system-ui, sans-serif;
+  --f-texto: "Archivo", "Archivo respaldo", system-ui, sans-serif;
+  --f-dato: var(--f-texto);
+  --t-2xl: clamp(2.1rem, 1.2rem + 2.6vw, 3.6rem);
+  --t-3xl: clamp(2.5rem, 1.3rem + 2.35vw, 4.25rem);
+  --t-4xl: clamp(4.25rem, 2.6rem + 3.2vw, 6rem);   /* la cifra del expediente */
+  /* Títulos y textos de cada página, que crecen con la ventana */
+  --t-heroe: clamp(2.6rem, 1.2rem + 3.6vw, 5.4rem);         /* portada y 404 */
+  --t-heroe-paso: clamp(2.3rem, 1.2rem + 2.9vw, 4.5rem);    /* cada paso de la portada */
+  --t-heroe-texto: clamp(1.125rem, .98rem + .5vw, 1.5rem);  /* el texto de cada paso */
+  --t-region: clamp(2.1rem, 1.1rem + 1.6vw, 3.4rem);        /* Región: el título comparte columna con la consola */
+  --t-doc: clamp(3rem, 1.6rem + 5vw, 6rem);                 /* Método: título */
+  --t-doc-seccion: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);   /* Método: cada sección */
+  --t-entrada: clamp(1.25rem, 1.1rem + .5vw, 1.6rem);       /* párrafo de entrada, límites de la portada */
+
+  --superficie: var(--pizarra-900);
+  --superficie-2: rgba(203, 216, 222, .08);
+  --superficie-campo: rgba(203, 216, 222, .06);
+  --superficie-elevada: rgba(11, 18, 24, .72);
+  --linea: rgba(203, 216, 222, .13);
+  --borde: rgba(203, 216, 222, .46);
+
+  --texto: var(--luna);
+  --texto-2: var(--pizarra-300);
+
+  --accion: var(--luna);
+  --accion-hover: var(--blanco);
+  --accion-presion: var(--pizarra-200);
+  --sobre-accion: var(--pizarra-900);
+
+  --foco: var(--calor-300);
+  --enlace: var(--luna);
+
+  --marca: var(--calor-500);
+  --marca-halo: rgba(245, 133, 80, .24);
+  --marca-relleno: rgba(245, 133, 80, .18);
+
+  --dato: var(--calor-300);
+  --dato-fondo: rgba(255, 188, 133, .14);
+  --dato-borde: rgba(255, 188, 133, .42);
+
+  --error: var(--rojo-300);
+  --error-fondo: rgba(255, 154, 168, .13);
+  --exito: var(--verde-300);
+  --exito-fondo: rgba(143, 211, 192, .13);
+  --aviso: var(--ambar-300);
+  --aviso-fondo: rgba(242, 196, 107, .13);
+  --info: var(--escarcha-300);
+  --info-fondo: rgba(158, 211, 238, .13);
+
+  --estado-sube: var(--calor-300);
+  --estado-baja: var(--escarcha-300);
+  --estado-neutro: var(--pizarra-300);
+
+  --graf-serie: rgba(203, 216, 222, .42);
+  --graf-punto: var(--pizarra-200);
+  --graf-tendencia: var(--calor-300);
+  --graf-banda: var(--calor-500);
+  --graf-rejilla: rgba(203, 216, 222, .11);
+  --graf-eje: var(--pizarra-300);
+  --graf-dia: var(--pizarra-200);
+  --graf-noche: var(--calor-300);
+
+  --velo: rgba(7, 12, 17, .66);
+  --sombra-accion: 0 14px 34px -18px rgba(0, 0, 0, .8);
+  --sombra-1: 0 14px 40px -16px rgba(0, 0, 0, .75);
+  --sombra-2: 0 40px 90px -36px rgba(0, 0, 0, .85);
+
+  /* Vidrio: dos densidades. El de lectura deja 4.5:1 aunque detrás pase lo más incandescente de la escena */
+  --cristal: linear-gradient(155deg, rgba(203, 216, 222, .13), rgba(203, 216, 222, .03) 38%, rgba(203, 216, 222, .05)), rgba(9, 15, 20, .62);
+  --cristal-lectura: linear-gradient(155deg, rgba(203, 216, 222, .10), rgba(203, 216, 222, .02) 32%), rgba(9, 15, 20, .80);
+  --cristal-filtro: blur(22px) saturate(165%);
+  --cristal-filo: linear-gradient(150deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .10) 26%, rgba(255, 255, 255, .05) 62%, rgba(255, 255, 255, .30));
+  --cristal-luz: inset 0 1px 1px rgba(255, 255, 255, .16), inset 0 -14px 30px -22px rgba(203, 216, 222, .30);
+
+  /* Radios del tema: cuanto más grande la pieza, más abierta la curva */
+  --r-panel: 30px;
+  --r-renglon: 26px;  /* una pieza de 52 px de alto, que puede crecer a dos renglones */
+  --r-pieza: 16px;
+  --r-celda: 13px;    /* renglones de una lista, meses, perillas */
+
+  /* La escala de calor como degradado, para leyendas */
+  --escala-calor: linear-gradient(90deg, #24404f, #47505f, #84505e, #c95a49, #f58550, #ffbc85, #fff0df);
+  /* Velos que asientan la interfaz sobre la escena: abajo a la izquierda va el título */
+  --velo-escena:
+    linear-gradient(0deg, #0b1218 0%, rgba(11, 18, 24, 0) 13%),
+    radial-gradient(120% 90% at 0% 100%, rgba(7, 12, 17, .86) 0%, rgba(7, 12, 17, .50) 34%, transparent 62%),
+    linear-gradient(180deg, rgba(7, 12, 17, .72) 0%, transparent 17%),
+    linear-gradient(270deg, rgba(7, 12, 17, .58) 0%, transparent 36%);
+  /* Portada: el texto vive a la izquierda y abajo; en celular, abajo */
+  --velo-viaje:
+    linear-gradient(0deg, #070c11 0%, rgba(7, 12, 17, 0) 22%),
+    linear-gradient(90deg, rgba(7, 12, 17, .82) 0%, rgba(7, 12, 17, .52) 28%, rgba(7, 12, 17, 0) 56%),
+    linear-gradient(180deg, rgba(7, 12, 17, .70) 0%, rgba(7, 12, 17, 0) 16%);
+  color-scheme: dark;
+}
+@media (max-width: 899.98px) {
+  .tema-termico { --velo-viaje: linear-gradient(0deg, #070c11 0%, rgba(7, 12, 17, .86) 34%, rgba(7, 12, 17, 0) 62%), linear-gradient(180deg, rgba(7, 12, 17, .70) 0%, rgba(7, 12, 17, 0) 14%); }
+}
+
+/* En papel el tema térmico se vuelve tinta sobre blanco: el vidrio y la noche no se imprimen */
+@media print {
+  .tema-termico {
+    --superficie: var(--blanco); --superficie-2: var(--arena-50); --superficie-elevada: var(--blanco); --pizarra-900: var(--blanco);
+    --texto: var(--tinta-900); --texto-2: var(--tinta-600); --luna: var(--tinta-900); --pizarra-200: var(--tinta-700); --enlace: var(--tinta-900);
+    --linea: var(--arena-200); --borde: var(--arena-600);
+    --estado-sube: var(--brasa-700); --estado-baja: var(--azul-700); --estado-neutro: var(--tinta-600);
+    --graf-serie: var(--tinta-600); --graf-punto: var(--tinta-900); --graf-tendencia: var(--brasa-700); --graf-banda: var(--brasa-700);
+    --graf-rejilla: var(--arena-200); --graf-eje: var(--tinta-600); --graf-dia: var(--tinta-600); --graf-noche: var(--brasa-700);
+    color-scheme: light;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

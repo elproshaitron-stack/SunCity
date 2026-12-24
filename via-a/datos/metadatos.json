@@ -1,0 +1,2670 @@
+{
+ "esquema_metadatos": "1",
+ "conjunto": "via-a/datos",
+ "naturaleza": "reanálisis y productos satelitales servidos por POWER (respaldo local de la API)",
+ "descripcion": "Copias de NASA POWER que la Vía A usa si la API no responde",
+ "fuente": "NASA POWER, API mensual por punto (power.larc.nasa.gov), comunidad AG",
+ "productos": [
+  {
+   "producto": "POWER Monthly and Annual",
+   "uso": "T2M_MIN, T2M_MAX, T2M, TS, PRECTOTCORR"
+  }
+ ],
+ "version": {
+  "api_power": "v2.10.0, v2.10.1",
+  "procesamiento": "via-a/datos/descargar.py"
+ },
+ "fechas": {
+  "descarga_mas_reciente": "2026-12-23T21:46:06-07:00"
+ },
+ "completitud": {
+  "regla": "Un mes falta si POWER devuelve el valor de relleno; un año está completo con sus 12 meses",
+  "por_archivo": {
+   "chihuahua.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "ciudad-juarez.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "ciudad-obregon.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "ciudad-victoria.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "culiacan.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "durango.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "ensenada.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "hermosillo.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "la-paz.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "los-mochis.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "matamoros.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "mazatlan.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "mexicali.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "monclova.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "monterrey.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "nogales.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "nuevo-laredo.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "reynosa.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "saltillo.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "tampico.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "tijuana.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   },
+   "torreon.json": {
+    "PRECTOTCORR": {
+     "unidad": "mm/day",
+     "nombre": "Precipitation Corrected",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MAX": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Maximum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "T2M_MIN": {
+     "unidad": "C",
+     "nombre": "Temperature at 2 Meters Minimum",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    },
+    "TS": {
+     "unidad": "C",
+     "nombre": "Earth Skin Temperature",
+     "anios": {
+      "pedidos": 45,
+      "completos": 45,
+      "rango": [
+       1981,
+       2025
+      ],
+      "incompletos": []
+     },
+     "meses": {
+      "validos": 540,
+      "faltantes": 0,
+      "motivo": "",
+      "lista_faltantes": []
+     },
+     "promedios_anuales": 45
+    }
+   }
+  }
+ },
+ "archivos": [
+  {
+   "archivo": "chihuahua.json",
+   "punto": {
+    "lat": 28.64,
+    "lon": -106.08,
+    "elevacion_m": 1729.63
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:59-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "ciudad-juarez.json",
+   "punto": {
+    "lat": 31.74,
+    "lon": -106.49,
+    "elevacion_m": 1279.63
+   },
+   "fechas": {
+    "descarga": "2026-12-23T21:46:06-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "ciudad-obregon.json",
+   "punto": {
+    "lat": 27.5,
+    "lon": -109.93,
+    "elevacion_m": 106.94
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:00-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "ciudad-victoria.json",
+   "punto": {
+    "lat": 23.73,
+    "lon": -99.15,
+    "elevacion_m": 1135.41
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:00-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "culiacan.json",
+   "punto": {
+    "lat": 24.81,
+    "lon": -107.39,
+    "elevacion_m": 208.36
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:59-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "durango.json",
+   "punto": {
+    "lat": 24.02,
+    "lon": -104.67,
+    "elevacion_m": 2065.18
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:59-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "ensenada.json",
+   "punto": {
+    "lat": 31.81,
+    "lon": -116.6,
+    "elevacion_m": 220.39
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:00-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "hermosillo.json",
+   "punto": {
+    "lat": 29.07,
+    "lon": -110.97,
+    "elevacion_m": 165.48
+   },
+   "fechas": {
+    "descarga": "2026-11-14T12:22:42-07:00",
+    "descarga_origen": "fecha del último commit que cambió el archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "la-paz.json",
+   "punto": {
+    "lat": 24.15,
+    "lon": -110.31,
+    "elevacion_m": 162.59
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:01-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "los-mochis.json",
+   "punto": {
+    "lat": 25.78,
+    "lon": -108.99,
+    "elevacion_m": 103.23
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:01-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "matamoros.json",
+   "punto": {
+    "lat": 25.88,
+    "lon": -97.5,
+    "elevacion_m": 8.98
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:59-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "mazatlan.json",
+   "punto": {
+    "lat": 23.2,
+    "lon": -106.42,
+    "elevacion_m": 90.1
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:59-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "mexicali.json",
+   "punto": {
+    "lat": 32.62,
+    "lon": -115.45,
+    "elevacion_m": 156.89
+   },
+   "fechas": {
+    "descarga": "2026-11-14T12:22:42-07:00",
+    "descarga_origen": "fecha del último commit que cambió el archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "monclova.json",
+   "punto": {
+    "lat": 26.9,
+    "lon": -101.42,
+    "elevacion_m": 655.44
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:00-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "monterrey.json",
+   "punto": {
+    "lat": 25.66,
+    "lon": -100.31,
+    "elevacion_m": 786.43
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:58-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "nogales.json",
+   "punto": {
+    "lat": 31.33,
+    "lon": -110.95,
+    "elevacion_m": 1142.62
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:01-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "nuevo-laredo.json",
+   "punto": {
+    "lat": 27.49,
+    "lon": -99.51,
+    "elevacion_m": 178.14
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:35:00-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "reynosa.json",
+   "punto": {
+    "lat": 26.09,
+    "lon": -98.28,
+    "elevacion_m": 40.62
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:59-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "saltillo.json",
+   "punto": {
+    "lat": 25.42,
+    "lon": -101.0,
+    "elevacion_m": 1611.58
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:58-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "tampico.json",
+   "punto": {
+    "lat": 22.22,
+    "lon": -97.86,
+    "elevacion_m": 28.33
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:58-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "tijuana.json",
+   "punto": {
+    "lat": 32.53,
+    "lon": -117.02,
+    "elevacion_m": 393.62
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:58-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  },
+  {
+   "archivo": "torreon.json",
+   "punto": {
+    "lat": 25.54,
+    "lon": -103.45,
+    "elevacion_m": 1402.51
+   },
+   "fechas": {
+    "descarga": "2026-12-23T18:34:58-07:00",
+    "descarga_origen": "fecha de modificación del archivo; el JSON de POWER no trae fecha de descarga",
+    "periodo_desde": "1981-01-01",
+    "periodo_hasta": "2025-12-31"
+   },
+   "fuentes_power": [
+    "MERRA2",
+    "POWER"
+   ]
+  }
+ ],
+ "limites": [
+  "Respaldo fijo: no se actualiza solo; se rehace con descargar.py y luego este script"
+ ]
+}
