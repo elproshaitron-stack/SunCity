@@ -7,6 +7,7 @@ Uso:  python via-b/procesamiento/probar_procesamiento.py
 """
 import csv
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -18,8 +19,9 @@ from potencia import Simulador, pendiente_minima, ruido_theil_sen  # noqa: E402
 
 
 def correr(*args):
-    r = subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
+    r = subprocess.run([sys.executable, *map(str, args)], capture_output=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"})
+    # Las pruebas escriben en la salida normal cuál falló y por qué: sin ella, el CI solo diría que algo falló
+    assert r.returncode == 0, f"{Path(str(args[0])).name}\n{r.stdout}{r.stderr}"
     return r.stdout
 
 

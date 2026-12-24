@@ -10,7 +10,6 @@ Integración: el export del producto original (D25) usa los mismos polígonos y 
 Reproducibilidad: volver a correr sectorizar.py da las mismas geometrías y la misma asignación.
 """
 import csv
-import hashlib
 import json
 import subprocess
 import sys
@@ -229,15 +228,22 @@ def _():
 def _():
     import tempfile
 
-    def huella(carpeta):
+    def partes(carpeta):
         g = json.loads((carpeta / "sectores_completo.geojson").read_text(encoding="utf-8"))
         g.pop("metadatos", None)
+        geometrias = [shape(f.pop("geometry")) for f in g["features"]]
         # Como texto, no como bytes: Git guarda el CSV con los fines de línea de cada sistema y el programa lo escribe con CRLF
-        tabla = (carpeta / "ageb_sector.csv").read_text(encoding="utf-8")
-        return (hashlib.sha256(json.dumps(g, sort_keys=True).encode()).hexdigest(), hashlib.sha256(tabla.encode()).hexdigest())
+        return g, geometrias, (carpeta / "ageb_sector.csv").read_text(encoding="utf-8")
+
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, str(AQUI / "sectorizar.py"), "--salida", tmp], check=True, capture_output=True)
-        assert huella(Path(tmp)) == huella(SALIDA), "la partición guardada no es la que produce el pipeline"
+        (nuevo, geos_nuevas, tabla_nueva), (guardado, geos, tabla) = partes(Path(tmp)), partes(SALIDA)
+    assert tabla_nueva == tabla, "la asignación guardada (ageb_sector.csv) no es la que produce el pipeline"
+    assert nuevo == guardado, "las propiedades guardadas no son las que produce el pipeline"
+    # Vértice por vértice, con 1e-9 grados de margen (una décima de milímetro): Windows y Linux difieren en el último
+    # dígito de algunas coordenadas, unos 2e-14 grados
+    iguales = shapely.equals_exact(geos_nuevas, geos, tolerance=1e-9)
+    assert iguales.all(), f"cambió la geometría de {[f['properties']['id'] for f, ok in zip(guardado['features'], iguales) if not ok]}"
 
 
 print(f"\n{'Todo pasa' if not fallas else f'{len(fallas)} fallas: ' + '; '.join(fallas)}")
