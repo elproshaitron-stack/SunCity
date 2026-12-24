@@ -159,8 +159,8 @@ Tamaño: **C** medio día, **M** uno o dos días, **G** tres o cuatro días. Una
 - [x] **A7 · M** `/metodo/` con método, glosario, fuentes y límites; sale de `docs/` sin duplicar. *Depende:* A6.
 - [x] **A8 · C** `404.html`, ícono del sitio, metadatos para compartir y `manifest.webmanifest`. *Nota:* la Vía B cambia su ícono propio por `compartido/marca/` en B1; la imagen para compartir y el `<base>` de `404.html` necesitan la dirección publicada (C15).
 - [x] **A9 · C** `compartido/mapa-estilo.js`: el estilo del mapa sale de `via-a/js/globo.js` para que la Vía B lo use. *Acepta:* el globo se ve igual.
-- [x] **C5 · G** Pruebas de punta a punta con Playwright en `pruebas/e2e/`: los flujos de las dos vías en 375, 768 y 1366 px y en tres motores. *Depende:* C4. *Evidencia:* matriz inicial de 81 casos en la [corrida del PR #43](https://github.com/elproshaitron-stack/SunCity/actions/runs/45490700208).
-- [x] **C6 · M** Capturas de referencia del catálogo; un cambio visual no declarado rompe el PR. *Depende:* A3, C5. El PR #43 compara 40 capturas de referencia en la imagen de Playwright.
+- [x] **C5 · G** Pruebas de punta a punta con Playwright en `pruebas/e2e/`: los flujos de las dos vías en 375, 768 y 1366 px y en tres motores. *Depende:* C4. *Evidencia:* 171 pruebas, 19 a cada tamaño y en cada motor, en las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks).
+- [x] **C6 · M** Capturas de referencia del catálogo; un cambio visual no declarado rompe el PR. *Depende:* A3, C5. El PR #43 compara 60 capturas de referencia, una por componente y por tema, en la imagen de Playwright.
 
 ### Fase 3. Pulido de cada vía
 
@@ -186,12 +186,12 @@ Vía B:
 
 ### Fase 4. Calidad
 
-- [x] **C7 · M** axe en el catálogo y en cada ruta, dentro de las pruebas de punta a punta. *Evidencia:* 30 escenarios automáticos con cero infracciones. El recorrido con lector de pantalla se registra aparte.
-- [x] **C8 · M** Presupuestos de Lighthouse en integración continua. Las cuatro rutas pasaron en la [corrida del PR #43](https://github.com/elproshaitron-stack/SunCity/actions/runs/45511732217). Las medianas están en [la auditoría](calidad/condiciones.md).
+- [x] **C7 · M** axe en el catálogo y en cada ruta, dentro de las pruebas de punta a punta. *Evidencia:* 36 escenarios de axe con cero infracciones y 15 recorridos automáticos con el tabulador. El recorrido con lector de pantalla se registra aparte.
+- [x] **C8 · M** Presupuestos de Lighthouse en integración continua. Las cuatro rutas pasan en las [comprobaciones del PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43/checks). Las medianas están en [la auditoría](calidad/condiciones.md). Con el diseño de D29 exigió que la escena 3D se encienda a pedido en pantallas angostas (D31).
 - [x] **C9 · M** Seguridad: política de seguridad de contenido, el script en línea de `via-a/index.html` pasa a un archivo, y se revisan los nueve usos de `innerHTML`; los que reciben texto de la dirección, de un CSV o de un nombre editable pasan a `textContent`. *Acepta:* una prueba inyecta HTML en un nombre de sector y no se ejecuta.
 - [x] **C10 · M** Sin red: con los dominios externos bloqueados, cada ruta abre, usa los respaldos y lo dice.
 - [x] **A15 · M** Recorrido manual con teclado y lector de pantalla en las cinco rutas; correcciones. *Depende:* A11, B5.
-- [x] **A16 · M** `docs/calidad/9241-110.md` y `docs/calidad/25010.md` llenos, con enlace a la evidencia de cada fila. *Depende:* C7, C8. *Nota:* llenos con lo medido hoy; las filas de compatibilidad y Lighthouse se completan cuando lleguen C5, C7 y C8.
+- [x] **A16 · M** `docs/calidad/9241-110.md` y `docs/calidad/25010.md` llenos, con enlace a la evidencia de cada fila. *Depende:* C7, C8. *Nota:* puestos al día el 24 de diciembre de 2026 sobre la interfaz de D29, con lo medido en C5, C7 y C8.
 - [ ] **B10 · M** Revisión de la Vía B en celular real: hoja inferior, alcance del pulgar, objetivos de 44 px. *Depende:* B4.
 
 ### Fase 5. Datos y publicación
@@ -234,10 +234,10 @@ flowchart LR
     C16 --> A18
 ```
 
-Al 24 de noviembre de 2026, dos frentes pueden avanzar en paralelo para cerrar A18:
+Al 24 de diciembre de 2026, dos frentes pueden avanzar en paralelo para cerrar A18:
 
-- **Calidad.** El verificador básico pasó en la [corrida del PR #41](https://github.com/elproshaitron-stack/SunCity/actions/runs/45486922614). El [PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43) integra C5–C8 y pasó la [matriz ampliada, el catálogo, axe y Lighthouse](https://github.com/elproshaitron-stack/SunCity/actions/runs/45511732217). Falta registrar el recorrido con lector de pantalla y la revisión en celular real (B10).
-- **Datos.** Navarrete y Mario resuelven D15 y entregan los polígonos y exportaciones. C13 termina cuando pasa la aceptación observada y quedan registradas la procedencia, la completitud y la revisión del procesamiento. C12 pide que la procedencia también sea visible en la interfaz.
+- **Calidad.** El [PR #43](https://github.com/elproshaitron-stack/SunCity/pull/43) integra C5–C8 sobre el diseño de D29 y pasa la [matriz de navegadores, el catálogo, axe y Lighthouse](https://github.com/elproshaitron-stack/SunCity/pull/43/checks). Falta registrar el recorrido con lector de pantalla y la revisión en celular real (B10).
+- **Datos.** Los sectores (D22) y los productos MODIS originales (D25) ya están en `via-b/datos/reales/`. Navarrete y Mario aprueban o cambian D26 y D27, y Navarrete, D22. C13 termina cuando llegan Yale y ECOSTRESS, pasa la aceptación observada y quedan registradas la procedencia, la completitud y la revisión del procesamiento.
 
 Antes de ampliar a otra ciudad, se propone que otra persona reconstruya los resultados de Hermosillo a partir de insumos versionados y compare la pendiente, el intervalo y el estado de cada sector. La siguiente ciudad sería un piloto de portabilidad con cobertura y referencias desérticas revisadas localmente.
 
@@ -251,4 +251,4 @@ Carga por persona: A 18 tareas, B 11, C 16. Si A se atrasa, A5, A8 y A14 pueden 
 | El cambio de mapa en la Vía B rompe algo que ya funciona | Ya ocurrió el cambio (PR #20): Leaflet salió y `aceptacion.py` sigue en 7 PASA. El enlace `?sector=` se rompió y se arregló en el PR #23 |
 | Las pruebas de punta a punta fallan por el mapa | Las pruebas sirven mosaicos locales de `pruebas/e2e/`, no de internet |
 | Servir las fuentes y el mapa desde el sitio lo hace pesado | Fuentes en WOFF2 solo con los pesos usados; el mapa se carga después del primer dibujo |
-| Los datos observados no llegan | La condición 10 permanece abierta y se pospone la etiqueta 1.0. El equipo puede seguir evaluando la versión 0.9 con los límites de D18 visibles |
+| Los datos observados no llegan | La condición 10 permanece abierta y se pospone la etiqueta 1.0. El equipo puede seguir evaluando la versión 0.9 con sus límites a la vista: faltan Yale y ECOSTRESS, y D22, D26 y D27 esperan aprobación |

@@ -33,11 +33,15 @@ for (const [ancho, viewport] of Object.entries(anchos)) {
   });
 }
 
-// Ventana alta: ninguna sección del catálogo se desplaza, y la barra fija no tapa la captura
+// Ventana alta: ninguna sección del catálogo se desplaza, y la barra fija no tapa la captura. Letras siempre en grises:
+// Chromium cambia al suavizado de color según si la página se desplaza, y eso volteaba capturas que nadie había tocado
 proyectos.push({
   name: 'visual',
   testMatch: 'catalogo-visual.spec.js',
-  use: { ...motores.chromium, viewport: { width: 1366, height: 2000 }, deviceScaleFactor: 1 },
+  use: {
+    ...motores.chromium, viewport: { width: 1366, height: 2000 }, deviceScaleFactor: 1,
+    launchOptions: { args: ['--disable-lcd-text'] },
+  },
 });
 
 module.exports = defineConfig({

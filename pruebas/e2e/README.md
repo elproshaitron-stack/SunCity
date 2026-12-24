@@ -16,9 +16,9 @@ El sector y los productos que buscan las pruebas salen de `via-b/datos/reales/` 
 
 ## Catálogo y accesibilidad
 
-`npm run axe` analiza las rutas y estados a los tres tamaños en Chromium. Cualquier infracción de las reglas seleccionadas hace fallar la prueba.
+`npm run axe` analiza las rutas y estados a los tres tamaños en Chromium. Cualquier infracción de las reglas seleccionadas hace fallar la prueba. También recorre cinco páginas con el tabulador, para lo que axe no ve: cada parada tiene que estar a la vista, sin nada que la tape, y al final el foco sale de la página.
 
-`npm run visual` compara las capturas del catálogo, una por componente y por tema, usando la imagen de Docker de Playwright que usa CI. Usa `npm run visual:actualizar` tras un cambio visual aprobado y revisa las diferencias antes de subir las capturas. Sin Docker, sube el cambio: la corrida falla y guarda en `capturas-nuevas` las que no coinciden; revísalas y cópialas a `capturas/` con el nombre que ya llevan.
+`npm run visual` compara las capturas del catálogo, una por componente y por tema, usando la imagen de Docker de Playwright que usa CI. Usa `npm run visual:actualizar` tras un cambio visual aprobado y revisa las diferencias antes de subir las capturas. Sin Docker, sube el cambio: la corrida falla y guarda en `capturas-nuevas` las que no coinciden; revísalas y cópialas a `capturas/` sin el `-actual` del final del nombre.
 
 ## Rendimiento móvil
 
