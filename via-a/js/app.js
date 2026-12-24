@@ -9,6 +9,7 @@
 import {dibujarSerieAnual} from '../../compartido/serie-anual.js';
 import {dominio, eje, marcas} from '../../compartido/regla.js';
 import {$, crear, cifra, cifraSigno, fmtPersonas, ancha, notaDeUbicacion, quieto} from '../../compartido/piezas.js';
+import {diferir} from '../../compartido/vista.js';
 import {crearEscenario} from './escenario.js';
 import {celda, lector} from './ciudades3d.js';
 import {crearConsola} from './consola.js';
@@ -31,7 +32,7 @@ const nombreLugar = l => l.nombre || `el punto ${cifra(l.lat)}, ${cifra(l.lon)}`
 const regionDe = l => l.ciudad ? `la región de ${l.nombre}` : l.nombre || `la región del punto ${cifra(l.lat)}, ${cifra(l.lon)}`;
 
 async function iniciar() {
-  const [ficha, resumen, siluetas, foto] = await Promise.all(['ciudades.json', 'norte.json', 'siluetas.geojson', 'escena/escena.json'].map(n => leer(n).catch(() => null)));
+  const [ficha, resumen] = await Promise.all(['ciudades.json', 'norte.json'].map(n => leer(n).catch(() => null)));
   const CIUDADES = ficha?.ciudades || MINIMAS, ciudadDe = id => CIUDADES.find(c => c.id === id);
   const HERMOSILLO = ciudadDe('hermosillo') || MINIMAS[0];
 
@@ -44,9 +45,18 @@ async function iniciar() {
   const resultadoDe = lector(resumen);
 
   /* ── Escena, consola y tabla ── */
-  const escenario = crearEscenario({ciudades:CIUDADES, siluetas:new Map((siluetas?.features || []).map(f => [f.properties.id, f.geometry])), foto, resultadoDe,
-    alElegirCiudad:id => elegirCiudad(id), alElegirPunto:(lat, lon) => fijarLugar({lat, lon}, {ir:true}),
-    alSenalar(id) { tabla.senalar(id); consola.marca(id ? resultadoDe(id, estado.variable, estado.mes)?.valor : estado.res?.pendiente_c_decada); }});
+  const escenario = diferir({
+    boton:$('encender'), ordenes:['elegir', 'senalar', 'mostrar', 'norte', 'planeta', 'acercar', 'entrada'],
+    // Las siluetas y las fotografías solo las usa la escena
+    datos:() => Promise.all(['siluetas.geojson', 'escena/escena.json'].map(n => leer(n).catch(() => null))),
+    crear([siluetas, foto]) {
+      const escena = crearEscenario({ciudades:CIUDADES, siluetas:new Map((siluetas?.features || []).map(f => [f.properties.id, f.geometry])), foto, resultadoDe,
+        alElegirCiudad:id => elegirCiudad(id), alElegirPunto:(lat, lon) => fijarLugar({lat, lon}, {ir:true}),
+        alSenalar(id) { tabla.senalar(id); consola.marca(id ? resultadoDe(id, estado.variable, estado.mes)?.valor : estado.res?.pendiente_c_decada); }});
+      if (!escena.disponible) $('timon').hidden = true;
+      return escena;
+    }});
+  const encender = () => { escenario.encender().catch(() => {}); };   // si no se puede, diferir ya lo avisó en la página
   const consola = crearConsola({
     alVariable(v) { estado.variable = v; cambiar(); }, alTemporada(m) { estado.mes = m; cambiar(); }});
   function elegirCiudad(id, op) { const c = ciudadDe(id); if (c) fijarLugar({lat:c.lat, lon:c.lon, nombre:completo(c), ciudad:c}, {ir:true, ...op}); }
@@ -63,6 +73,10 @@ async function iniciar() {
   }
   function pintarNorte(dura) {
     escenario.mostrar(estado.variable, estado.mes, dura);
+    // La fotografía con que abre el celular es la media del aire del año: cualquier otra cosa necesita la escena
+    const otra = estado.variable !== 'T2M' || estado.mes !== 0;
+    document.querySelector('.escenario').toggleAttribute('data-otra', otra);
+    if (otra) encender();
     tabla.pintar(estado.variable, estado.mes, estado.lugar?.ciudad?.id);
     escribirHallazgo();
   }
@@ -121,6 +135,8 @@ async function iniciar() {
     }, {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
   });
 
+  for (const b of ['ir', 'ubicar']) $(b).disabled = false;   // ya responden
+
   /* ── Datos ── */
   const claveDe = l => `${l.lat.toFixed(2)},${l.lon.toFixed(2)}`;
   function fijarLugar(lugar, {ir = false} = {}) {
@@ -130,6 +146,7 @@ async function iniciar() {
     estado.lugar = lugar;
     pintarLugar();
     escenario.elegir(lugar, ir);
+    if (ir) encender();   // elegir un lugar es volar hacia él
     tabla.elegir(lugar.ciudad?.id);
     const mio = ++pedido, clave = claveDe(lugar);
     if (cache[clave]) { ({json:estado.datos, origen:estado.origen} = cache[clave]); calcular(); return; }
@@ -319,7 +336,6 @@ async function iniciar() {
   $('alejar').addEventListener('click', () => escenario.acercar(-.8));
   $('ver-norte').addEventListener('click', () => escenario.norte());
   $('ver-planeta').addEventListener('click', () => escenario.planeta());
-  if (!escenario.disponible) $('timon').hidden = true;
 
   /* ── Arranque ── */
   const desdeURL = leerURL();
@@ -327,7 +343,7 @@ async function iniciar() {
   fijarLugar(desdeURL || {lat:HERMOSILLO.lat, lon:HERMOSILLO.lon, nombre:completo(HERMOSILLO), ciudad:HERMOSILLO});
   pintarNorte(1900);
   // Al abrir se ve el norte completo, con la cámara bajando hacia él; un enlace a un punto de fuera va directo a su lugar
-  if (desdeURL && !estado.lugar.ciudad) escenario.elegir(estado.lugar, true); else escenario.entrada();
+  if (desdeURL && !estado.lugar.ciudad) { escenario.elegir(estado.lugar, true); encender(); } else escenario.entrada();
 
   // Un enlace pegado en la misma pestaña, o Atrás, cambia solo el #: se vuelve a leer
   window.addEventListener('hashchange', () => {

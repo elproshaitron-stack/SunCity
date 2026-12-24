@@ -75,10 +75,10 @@
       caja.dataset.nombre = par[1];
       var c = t.content.cloneNode(true);
       c.querySelectorAll("[data-codigo-js]").forEach(function (e) { e.remove(); });
-      caja.appendChild(c);
-      caja.querySelectorAll("nav[aria-label]").forEach(function (nav) {
+      c.querySelectorAll("nav[aria-label]").forEach(function (nav) {
         nav.setAttribute("aria-label", nav.getAttribute("aria-label") + " · " + par[1]);
       });
+      caja.appendChild(c);
       sufijar(caja, par[2]);
       // Un diálogo hereda el tema de su caja aunque se muestre en la capa superior
       caja.querySelectorAll("dialog").forEach(function (d) { d.classList.add(par[0]); });

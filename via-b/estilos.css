@@ -4,7 +4,12 @@
  * Hermosillo: las pistas de tiempo, el expediente, el reloj térmico, las variantes y la ficha en papel.
  */
 
-.sin-mapa #mapa, .sin-datos #mapa { background: url(datos/escena/cerca-1440.webp) center / cover; }
+@media (min-width: 900px) { .sin-mapa #mapa { background: url(datos/escena/cerca-1440.webp) center / cover; } }
+/* Con lo que abre el celular: la escena del cambio por década. En "Una semana", o sin datos, solo el suelo */
+@media (max-width: 899.98px) { #mapa { background-image: url(datos/escena/celular.webp); } }
+@media (min-width: 600px) and (max-width: 899.98px) { #mapa { background-image: url(datos/escena/tableta.webp); } }
+@media (max-width: 899.98px) and (min-aspect-ratio: 3/2) { #mapa { background-image: url(datos/escena/acostado.webp); } }
+.escenario:is([data-otra], .sin-datos) #mapa { background: url(datos/escena/cerca-1440.webp) center / cover; }
 
 /* ── Consola: una semana ───────────────────────────────────────── */
 

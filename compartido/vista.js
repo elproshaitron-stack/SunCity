@@ -1,12 +1,13 @@
 /*
  * SunCity · Lo que las dos escenas comparten alrededor del motor (escena.js)
+ *   diferir()         crea la escena cuando hace falta: al abrir en pantallas anchas, al pedirla en celular
  *   camara()          centro y zoom para que unos puntos quepan en la parte libre de la pantalla, con la cámara inclinada
  *   crearResplandor() copia chica del lienzo, que CSS desenfoca y suma encima (.resplandor)
  *   crearRotulos()    nombres con un tallo hasta su bloque; si dos chocan, el de atrás sube o se guarda
  *   avisarEnEscena()  un aviso sobre la escena; sinMapa(), lo que se ve y se dice cuando el navegador no tiene WebGL
  *   montar()          agrega la capa de bloques y la repone si el navegador suelta la GPU y la recupera
  */
-import {crear, quieto} from './piezas.js';
+import {ancha, crear, quieto} from './piezas.js';
 
 /* La proyección se calcula de verdad (perspectiva incluida) y el zoom se busca por bisección: con la cámara inclinada
    no hay una fórmula directa. `techo(zoom)` son los píxeles que sobresale lo más alto de la escena. */
@@ -41,6 +42,74 @@ export function llevar(mapa, destino, dura) {
   if (quieto || !dura) mapa.jumpTo(destino);
   else mapa.easeTo({...destino, duration:dura, essential:false, easing:t => 1 - (1 - t) ** 3});
 }
+
+let biblioteca = null;
+/** MapLibre pesa 270 kB comprimido: se baja cuando una página va a encender su escena, y una sola vez. */
+export const traerMapLibre = () => biblioteca ||= new Promise((bien, mal) => {
+  if (window.maplibregl) { bien(); return; }
+  const guion = Object.assign(document.createElement('script'), {src:new URL('vendor/maplibre/maplibre-gl.js', import.meta.url).href, onload:bien,
+    onerror:() => { guion.remove(); biblioteca = null; mal(new Error('MapLibre no se pudo descargar')); }});
+  document.head.append(guion);
+});
+
+/** La escena 3D cuesta: MapLibre, la geometría y los sombreadores son varios segundos de un celular (C8). Por eso se crea cuando
+    hace falta. En pantallas anchas, al abrir. En las angostas la página abre con una fotografía de esa misma escena
+    (datos/escena/celular.webp) y se enciende con su botón, al tocarla o al pedir algo que la fotografía no muestra.
+
+    `datos` baja lo que solo la escena usa y `crear(datos)` la devuelve. Las `ordenes` se pueden dar antes de que exista: se
+    guarda la última de cada clase y se cumplen, en su orden, en cuanto está. `boton` es el que la enciende.
+    Si no se puede bajar, encender() falla con el motivo, la página ya lo avisó y el botón deja intentarlo otra vez. */
+export function diferir({datos = () => null, crear:crearla, ordenes, boton}) {
+  const escenario = document.querySelector('.escenario'), guardadas = new Map();
+  let viva = null, encendido = null, aviso = null;
+  async function prender() {
+    aviso?.remove(); aviso = null;
+    escenario.setAttribute('data-encendiendo', ''); window.SC?.cargando(boton, true);
+    try {
+      const [d] = await Promise.all([datos(), traerMapLibre()]);
+      viva = crearla(d);
+      for (const [orden, valores] of guardadas) viva[orden](...valores);
+      guardadas.clear();
+      await viva.listo;
+      if (!ancha()) await viva.fondoListo();   // la fotografía se queda hasta que hay con qué relevarla
+      return viva;
+    } catch (error) {
+      if (!viva) {
+        encendido = null;
+        escenario.setAttribute('data-fallo', '');
+        aviso = avisarEnEscena('No se pudo cargar la escena 3D. Revisa la conexión y vuelve a intentarlo; los resultados no dependen de ella.');
+      }
+      throw error;
+    } finally {
+      const conFoco = document.activeElement === boton;
+      escenario.removeAttribute('data-encendiendo'); window.SC?.cargando(boton, false);
+      if (viva) {   // el botón se va: quien lo activó con el teclado sigue en la escena
+        escenario.setAttribute('data-viva', '');
+        if (conFoco) document.querySelector('#mapa canvas')?.focus({preventScroll:true});
+      }
+    }
+  }
+  const encender = () => encendido ||= prender();
+  const tocar = () => { encender().catch(e => console.warn(e.message)); };
+  boton.addEventListener('click', tocar);
+  document.getElementById('mapa').addEventListener('click', () => { if (!viva && !ancha()) tocar(); });
+  // Al girar una tableta o agrandar la ventana, la página pasa a la versión en vivo
+  matchMedia('(min-width: 900px)').addEventListener('change', e => { if (e.matches) tocar(); });
+  escenario.setAttribute('data-encendible', '');   // el botón sale cuando ya responde
+  if (ancha()) queueMicrotask(tocar);
+  return {
+    encender, viva:() => viva,
+    ...Object.fromEntries(ordenes.map(orden => [orden, (...valores) => {
+      if (viva) return viva[orden](...valores);
+      guardadas.delete(orden); guardadas.set(orden, valores);
+    }]))
+  };
+}
+/** Se cumple cuando esas fuentes del mapa ya cargaron, o a los `tope` milisegundos. */
+export const fuentesListas = (mapa, ids, tope = 1500) => new Promise(fin => {
+  const ver = () => { if (mapa.style && ids.every(f => mapa.getSource(f) && mapa.isSourceLoaded(f))) { mapa.off('sourcedata', ver); fin(); } };
+  mapa.on('sourcedata', ver); ver(); setTimeout(fin, tope);
+});
 
 /** Agrega una capa propia. Cuando el navegador suelta la GPU (al dormir el equipo, con muchas pestañas o en un celular) y la
     recupera, MapLibre rehace su estilo, pero deja fuera las capas que no son suyas. `encima`: la capa que va arriba de ella. */
@@ -94,7 +163,10 @@ export function crearRotulos(mapa, contenedor, lista, {tallo = () => 34, orilla 
     return {prioridad:0, ...r, nodo, pieza, nombre, lectura, ancho:0, alto:0};
   });
   const marcar = (clase, id) => { for (const r of rotulos) r.nodo.classList.toggle(clase, r.id === id); };
-  let fijo = null;
+  let fijo = null, barra = 0;
+  // La barra va encima de la escena: un rótulo que quedaría debajo de ella se guarda
+  const medirBarra = () => { barra = document.querySelector('.sc-barra')?.offsetHeight || 0; };
+  medirBarra(); addEventListener('resize', medirBarra);
   return {
     /** textos(rotulo) → {nombre, lectura, estado, oculto} */
     escribir(textos) {
@@ -117,6 +189,8 @@ export function crearRotulos(mapa, contenedor, lista, {tallo = () => 34, orilla 
         if (!r.ancho) { r.ancho = r.pieza.offsetWidth; r.alto = r.pieza.offsetHeight; }
         visibles.push({r, x:p[0], y:p[1]});
       }
+      // El rótulo de un bloque tapa el punto y el tallo de los que quedan detrás, no al revés
+      visibles.sort((a, b) => a.y - b.y).forEach(({r}, k) => { if (r.orden !== k) { r.orden = k; r.nodo.style.setProperty('--orden', k + 1); } });
       // Primero el elegido y los de más prioridad; a igual prioridad, de adelante hacia atrás
       visibles.sort((a, b) => (b.r.id === fijo) - (a.r.id === fijo) || b.r.prioridad - a.r.prioridad || b.y - a.y);
       const puestos = [], largo = tallo();
@@ -129,7 +203,7 @@ export function crearRotulos(mapa, contenedor, lista, {tallo = () => 34, orilla 
           arriba = choque.arriba - r.alto - 5;
         }
         // Si para caber tendría que subir demasiado, se guarda: sigue en la lista, y aparece al acercarse
-        const guardado = inicio - arriba > subida && r.id !== fijo;
+        const guardado = (inicio - arriba > subida || arriba < barra) && r.id !== fijo;
         r.nodo.classList.toggle('rotulo--fuera', guardado);
         if (guardado) continue;
         puestos.push({izq, der:izq + r.ancho, arriba, abajo:arriba + r.alto});

@@ -6,7 +6,7 @@
  * queda en su tamaño real, sobre la fotografía de satélite y dentro del contorno punteado de su celda de MERRA-2, que es
  * de donde sale el dato.
  */
-import {avisarEnEscena, camara, capaDe, crearResplandor, crearRotulos, llevar, montar, sinMapa} from '../../compartido/vista.js';
+import {avisarEnEscena, camara, capaDe, crearResplandor, crearRotulos, fuentesListas, llevar, montar, sinMapa} from '../../compartido/vista.js';
 import {$, crear, token, quieto, ancha, cifraSigno, hojaDeMapLibre} from '../../compartido/piezas.js';
 import {APARECE, crearCiudades, celda, cuadro} from './ciudades3d.js';
 
@@ -239,6 +239,7 @@ export function crearEscenario({ciudades, siluetas, foto, resultadoDe, alElegirC
 
   return {
     disponible:!!mapa, listo:listo, elegir, senalar,
+    fondoListo:async () => { if (mapa && foto) await fuentesListas(mapa, ['norte'], 4000); },
     /** Levanta el cambio por década de todas las ciudades para una variable y una temporada. */
     async mostrar(v, m, dura = 1500) {
       variable = v; mes = m;
@@ -256,10 +257,7 @@ export function crearEscenario({ciudades, siluetas, foto, resultadoDe, alElegirC
       await listo;
       if (!mapa) return;
       if (ancha() && !quieto && foto) {
-        await new Promise(fin => {
-          const ver = () => { if (mapa.style && ['planeta', 'norte'].every(f => mapa.isSourceLoaded(f))) { mapa.off('sourcedata', ver); fin(); } };
-          mapa.on('sourcedata', ver); ver(); setTimeout(fin, 1500);
-        });
+        await fuentesListas(mapa, ['planeta', 'norte']);
         // Un cuadro completo con la cámara quieta: ahí se compila lo que falta, y esa pausa no se nota
         await new Promise(fin => { mapa.once('render', () => requestAnimationFrame(fin)); mapa.triggerRepaint(); });
       }

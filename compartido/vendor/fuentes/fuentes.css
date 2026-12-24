@@ -170,3 +170,20 @@
   font-display: swap;
   src: url(archivo-variable-latin.woff2) format('woff2');
 }
+/* Lo que se ve mientras llega Archivo: la fuente del equipo, llevada al ancho y a la línea base de Archivo. Así el cambio no mueve
+   los renglones (C8). Las proporciones salen de medir los textos del sitio con las dos fuentes, en los tres anchos que se usan */
+@font-face {
+  font-family: 'Archivo respaldo'; font-weight: 100 700; font-stretch: 75% 105%;
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 98.5%; ascent-override: 89.1%; descent-override: 21.3%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo respaldo'; font-weight: 100 700; font-stretch: 106% 119%;
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 114%; ascent-override: 77%; descent-override: 18.4%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo respaldo'; font-weight: 100 700; font-stretch: 120% 125%;
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 122.5%; ascent-override: 71.7%; descent-override: 17.1%; line-gap-override: 0%;
+}

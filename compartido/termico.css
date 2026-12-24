@@ -37,6 +37,10 @@ h1, h2 { font-family: var(--f-titulo); font-stretch: 125%; font-weight: 250; let
 .velo-escena { pointer-events: none; background: var(--velo-escena); transition: opacity 600ms var(--curva); }
 .sin-mapa :is(.resplandor, .rotulos, .timon) { display: none; }
 .sin-datos > :not(#mapa, .velo-escena, .avisos) { visibility: hidden; }
+/* Enciende la escena. En pantallas anchas se enciende sola: el botón solo sale si algo falló */
+.encender { display: none; z-index: 3; background: var(--superficie-elevada); }
+.encender:hover { background: var(--pizarra-800); }
+.escenario[data-fallo]:not([data-viva]) .encender { display: inline-flex; position: absolute; left: 50%; top: 46%; translate: -50% 0; }
 
 /* El aviso de la rueda y de los dos dedos: una pieza chica, no una cortina */
 .escenario .maplibregl-cooperative-gesture-screen {
@@ -46,8 +50,8 @@ h1, h2 { font-family: var(--f-titulo); font-stretch: 125%; font-weight: 250; let
 #mapa .maplibregl-canvas:focus-visible { outline: 2px solid var(--foco); outline-offset: -4px; border-radius: 0; }
 
 /* Rótulos: un tallo del bloque al nombre. El punto de anclaje es el (0, 0) de cada uno */
-.rotulos { overflow: hidden; pointer-events: none; }
-.rotulo { position: absolute; left: 0; top: 0; transition: opacity var(--dur) var(--curva); }
+.rotulos { overflow: hidden; isolation: isolate; pointer-events: none; }
+.rotulo { position: absolute; left: 0; top: 0; z-index: var(--orden, 1); transition: opacity var(--dur) var(--curva); }
 /* --tallo y --corre van sin unidad y solo mueven transform: así colocar no recalcula la página en cada cuadro */
 .rotulo::before { content: ""; position: absolute; left: -.5px; bottom: 0; width: 1px; height: 1px; transform: scaleY(var(--tallo, 34)); transform-origin: bottom; background: var(--luna); opacity: .55; }
 .rotulo::after { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--luna); }
@@ -64,7 +68,7 @@ h1, h2 { font-family: var(--f-titulo); font-stretch: 125%; font-weight: 250; let
 .rotulo[data-estado="sube"] .rotulo-lectura::before { background: var(--estado-sube); box-shadow: none; }
 .rotulo[data-estado="baja"] .rotulo-lectura::before { background: var(--estado-baja); box-shadow: none; }
 .rotulo--cero .rotulo-pieza { background: none; box-shadow: none; padding: 0; pointer-events: none; text-shadow: 0 1px 8px var(--pizarra-950); }
-.rotulo--encima, .rotulo--elegido { z-index: 2; }
+.rotulo--encima, .rotulo--elegido { z-index: 99; }
 .rotulo--encima .rotulo-pieza, .rotulo--elegido .rotulo-pieza { background: var(--luna); color: var(--pizarra-900); }
 .rotulo--encima .rotulo-lectura, .rotulo--elegido .rotulo-lectura { color: var(--pizarra-700); }
 .rotulo--fuera { opacity: 0; visibility: hidden; }
@@ -294,6 +298,13 @@ a.regla-fila:focus-visible { outline-offset: -2px; border-radius: 13px; }
   .sc-barra--cristal { padding: 0 var(--margen); min-height: 60px; }
   .escenario { display: flex; flex-direction: column; gap: var(--e-3); height: auto; min-height: 0; padding: 50svh var(--margen) var(--e-6); overflow: visible; }
   #mapa, .resplandor, .velo-escena, .rotulos { position: fixed; height: 100lvh; bottom: auto; }
+  /* La fotografía de la escena (cada página pone la suya en #mapa) se queda hasta que el lienzo en vivo la releva */
+  #mapa { background-position: center top; background-size: cover; transition: filter 400ms var(--curva); }
+  .escenario[data-encendiendo] #mapa { filter: brightness(.55) saturate(.6); }
+  #mapa .maplibregl-canvas { transition: opacity 700ms var(--curva); }
+  .escenario:not([data-viva]) :is(.maplibregl-canvas, .resplandor, .rotulos) { opacity: 0; }
+  .escenario:not([data-viva]) .timon { display: none; }
+  .escenario[data-encendible]:not([data-viva]) .encender { display: inline-flex; position: absolute; left: var(--margen); top: calc(50svh - 64px); translate: none; }
   .proa { display: contents; }
   .avisos, .buscador, .consola, .panel-sectores, .portada, .creditos { position: relative; inset: auto; width: auto; max-width: none; transform: none; }
   .avisos { order: 0; } .portada { order: 1; } .consola { order: 2; } .buscador { order: 3; } .panel-sectores { order: 4; } .creditos { order: 5; }
@@ -327,5 +338,5 @@ a.regla-fila:focus-visible { outline-offset: -2px; border-radius: 13px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .consola[aria-busy="true"] .termometro-barra { animation: none; }
-  .portada, .velo-escena, .panel-sectores, .rotulo { transition: none; }
+  .portada, .velo-escena, .panel-sectores, .rotulo, #mapa, #mapa .maplibregl-canvas { transition: none; }
 }

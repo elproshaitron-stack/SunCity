@@ -4,7 +4,11 @@
  * región: el panel del lugar con sus coordenadas, la pista de meses, la tabla del norte y la hoja en papel.
  */
 
-.sin-mapa #mapa { background: url(../datos/escena/norte-1700.webp) center / cover; }
+@media (min-width: 900px) { .sin-mapa #mapa { background: url(../datos/escena/norte-1700.webp) center / cover; } }
+/* Con lo que abre el celular: la escena de la media del aire, año completo. Con otra variable u otro mes, solo el suelo */
+@media (max-width: 899.98px) { #mapa { background-image: url(../datos/escena/celular.webp); } .escenario[data-otra] #mapa { background-image: url(../datos/escena/norte-1700.webp); } }
+@media (min-width: 600px) and (max-width: 899.98px) { .escenario:not([data-otra]) #mapa { background-image: url(../datos/escena/tableta.webp); } }
+@media (max-width: 899.98px) and (min-aspect-ratio: 3/2) { .escenario:not([data-otra]) #mapa { background-image: url(../datos/escena/acostado.webp); } }
 
 /* El título se asienta sobre el Pacífico, sin tapar la península */
 .portada h1 { max-width: 6.4em; font-size: clamp(2.1rem, 1.1rem + 1.6vw, 3.4rem); line-height: 1.02; }
@@ -164,7 +168,7 @@ td.norte-celda[data-estado="sin-datos"]::before { display: none; }
   @page { size: A4; margin: 14mm; }
   html { background: var(--blanco); }
   body { background: none; font-size: 10pt; }
-  sc-barra, .sc-saltar, sc-pie, .sc-toasts, .avisos, .lectura, .proa, .buscador, .timon, .creditos, #mapa, .resplandor, .velo-escena, .rotulos, .mira,
+  sc-barra, .sc-saltar, sc-pie, .sc-toasts, .avisos, .lectura, .proa, .buscador, .timon, .encender, .creditos, #mapa, .resplandor, .velo-escena, .rotulos, .mira,
   .coords, .estado-datos, .acciones, .solo-pantalla, #puente, #esqueleto, #lugar-nombre, #lugar-datos, .grafica-ver-tabla, .grafica .sc-tabla-marco, .sc-aviso__acciones { display: none !important; }
   .escenario { display: block; height: auto; min-height: 0; padding: 0; overflow: visible; background: none; }
   .panel-lugar { position: static; width: auto; height: auto; overflow: visible; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

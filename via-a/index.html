@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob: https://power.larc.nasa.gov https://gibs.earthdata.nasa.gov https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="../compartido/componentes.css">
   <link rel="stylesheet" href="../compartido/termico.css">
   <link rel="stylesheet" href="css/estilos.css">
-  <script defer src="../compartido/vendor/maplibre/maplibre-gl.js"></script>
+  <link rel="preload" href="../compartido/vendor/maplibre/maplibre-gl.js" as="script" media="(min-width: 900px)">
   <script defer src="../compartido/componentes.js"></script>
   <script defer src="js/tendencia.js"></script>
   <script defer src="js/power.js"></script>
@@ -44,6 +44,8 @@
       <div class="velo-escena" aria-hidden="true"></div>
       <div id="rotulos" class="rotulos" aria-hidden="true"></div>
       <p id="mira" class="mira" aria-hidden="true" hidden></p>
+      <!-- En pantallas angostas la escena abre como fotografía y este botón la enciende (compartido/vista.js, diferir) -->
+      <button id="encender" class="encender sc-boton sc-boton--secundario" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#relieve"/></svg>Explorar en 3D</button>
 
       <!-- Abajo a la izquierda: la pregunta, la variable y la temporada -->
       <div class="proa">
@@ -69,7 +71,7 @@
         <svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#buscar"/></svg>
         <label for="ciudad" class="sc-solo-lector">Elegir una ciudad</label>
         <select id="ciudad" class="buscador-lista"><option value="">Elegir una ciudad</option></select>
-        <button id="ubicar" class="sc-boton sc-boton--icono" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación" aria-describedby="ubicar-nota"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#ubicacion"/></svg></button>
+        <button id="ubicar" class="sc-boton sc-boton--icono" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación" aria-describedby="ubicar-nota" disabled><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#ubicacion"/></svg></button>
         <p id="ubicar-nota" class="ubicar-nota" aria-live="polite">Tu ubicación se redondea a unos 10 km y solo se usa para pedir la serie a NASA POWER. SunCity no la guarda.</p>
       </div>
 
@@ -98,7 +100,7 @@
           <div class="coords">
             <div class="sc-campo"><label class="sc-campo__etiqueta" for="lat">Latitud</label><input class="sc-campo__control" id="lat" type="number" step="0.01" min="-90" max="90" inputmode="decimal"></div>
             <div class="sc-campo"><label class="sc-campo__etiqueta" for="lon">Longitud</label><input class="sc-campo__control" id="lon" type="number" step="0.01" min="-180" max="180" inputmode="decimal"></div>
-            <button id="ir" class="sc-boton sc-boton--secundario" type="button">Usar este punto</button>
+            <button id="ir" class="sc-boton sc-boton--secundario" type="button" disabled>Usar este punto</button>
           </div>
 
           <!-- Lo único que se anuncia al cambiar: el veredicto en una frase, no toda la tarjeta -->
@@ -213,8 +215,8 @@
     </div>
   </main>
 
-  <sc-pie raiz="../" datos="NASA POWER, 1981-2025">
-    <p>Datos: <a href="https://power.larc.nasa.gov/" rel="noopener">NASA POWER</a>, API mensual, modelo MERRA-2, 1981-2025. Cálculo en tu navegador: Theil-Sen e intervalo del 95 % (Sen, 1968) y Mann-Kendall. Ciudades y siluetas: INEGI, Marco Geoestadístico (diciembre de 2025) y Censo 2020.</p>
+  <sc-pie raiz="../" datos="NASA POWER, 1981-2025" metadatos="datos/metadatos.json">
+    <p>Datos: <a href="https://power.larc.nasa.gov/" rel="noopener">NASA POWER</a>, API mensual, modelo MERRA-2, 1981-2025. El detalle de procedencia describe las copias guardadas. Cálculo en tu navegador: Theil-Sen e intervalo del 95 % (Sen, 1968) y Mann-Kendall. Ciudades y siluetas: INEGI, Marco Geoestadístico (diciembre de 2025) y Censo 2020.</p>
     <p>Fondo: NASA Earth Observatory (Blue Marble y Black Marble, por NASA GIBS); contiene datos modificados de Copernicus Sentinel (2026). Límites y caminos: OpenFreeMap, © OpenMapTiles, © colaboradores de OpenStreetMap.</p>
   </sc-pie>
 </body>

@@ -100,7 +100,7 @@
     marcar();
   }
 
-  fetch(FUENTE, { cache: "no-cache" })
+  fetch(FUENTE)
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (md) {
       texto.innerHTML = convertir(md);

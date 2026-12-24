@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob: https://gibs.earthdata.nasa.gov; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="../compartido/componentes.css">
   <link rel="stylesheet" href="../compartido/termico.css">
   <link rel="stylesheet" href="estilos.css">
-  <script defer src="../compartido/vendor/maplibre/maplibre-gl.js"></script>
+  <link rel="preload" href="../compartido/vendor/maplibre/maplibre-gl.js" as="script" media="(min-width: 900px)">
   <script defer src="../compartido/componentes.js"></script>
   <script type="module" src="app.js"></script>
 </head>
@@ -31,6 +31,8 @@
       <div class="velo-escena" aria-hidden="true"></div>
       <div id="rotulos" class="rotulos" aria-hidden="true"></div>
       <p id="mira" class="mira" aria-hidden="true" hidden></p>
+      <!-- En pantallas angostas la escena abre como fotografía y este botón la enciende (compartido/vista.js, diferir) -->
+      <button id="encender" class="encender sc-boton sc-boton--secundario" type="button"><svg class="sc-icono" aria-hidden="true"><use href="../compartido/iconos.svg#relieve"/></svg>Explorar en 3D</button>
 
       <!-- app.js ajusta estos avisos: datos de prueba, polígonos esquemáticos, datos parciales o error de carga -->
       <div class="avisos">

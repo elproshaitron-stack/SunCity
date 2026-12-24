@@ -59,7 +59,7 @@ export async function cargarDatos() {
 
   // Opcionales: si faltan, la página abre igual y lo dice (datos parciales)
   const faltantes = [];
-  const [ciclo, niveles, zoom, nombres, foto, trazos] = await Promise.all([
+  const [ciclo, niveles, zoom, nombres] = await Promise.all([
     cargarCSV('ciclo_diario.csv', ESQUEMA.ciclo_diario).then(c => {
       if (c.some(f => !['terra_1030', 'aqua_1330', 'terra_2230', 'aqua_0130'].includes(f.paso) || !['MOD11', 'MOD21'].includes(f.producto) || !['', '+', '-'].includes(f.yale_signo)))
         throw new Error('ciclo_diario.csv: hay pasos o productos desconocidos');
@@ -67,10 +67,7 @@ export async function cargarDatos() {
     }).catch(e => { faltantes.push(e.message); return []; }),
     cargarCSV('nivel.csv', ESQUEMA.nivel).catch(e => { faltantes.push(e.message); return []; }),
     sectorPrioritario ? cargar('ecostress_zoom.json', 'json').catch(() => null) : null,
-    cargar('nombres.json', 'json').catch(() => null),
-    // El fondo de la escena no es un dato: sin él, la ciudad se levanta sobre un fondo liso
-    cargar('escena.json', 'json', baseEscena).catch(() => null),
-    cargar('trazos.json', 'json', baseEscena).catch(() => null)
+    cargar('nombres.json', 'json').catch(() => null)
   ]);
   const primarios = new Map(resultados.filter(r => r.variante === ESQUEMA.variantes[0]).map(r => [r.sector, r]));
   const sinPrimario = sectores.filter(f => !primarios.has(f.properties.id)).map(f => f.properties.id);
@@ -78,7 +75,13 @@ export async function cargarDatos() {
   const sinSerie = sectores.filter(f => !series.some(s => s.sector === f.properties.id)).map(f => f.properties.id);
   if (sinSerie.length) faltantes.push(`serie.csv no trae la serie de ${sinSerie.join(', ')}`);
   const ultimoAnio = Math.max(2019, ...series.filter(s => Number.isFinite(s.valor)).map(s => s.anio));   // el último con dato, no el último pedido
-  return {geojson, sectores, series, resultados, primarios, ciclo, niveles, zoom, nombres, foto, trazos, faltantes, ultimoAnio};
+  return {geojson, sectores, series, resultados, primarios, ciclo, niveles, zoom, nombres, faltantes, ultimoAnio};
+}
+
+/** Lo que solo usa la escena: la fotografía del suelo y los trazos. No son datos; sin ellos, la ciudad se levanta sobre un fondo liso. */
+export async function cargarFondo() {
+  const [foto, trazos] = await Promise.all(['escena.json', 'trazos.json'].map(n => cargar(n, 'json', baseEscena).catch(() => null)));
+  return {foto, trazos};
 }
 
 export const rutaEscena = archivo => new URL(archivo, baseEscena).href;

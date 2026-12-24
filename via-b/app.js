@@ -2,12 +2,13 @@
  * SunCity · Vía B · Hermosillo por sectores
  * Une los módulos: datos, escenario (3D), consola de tiempo, lista de sectores, expediente, nombres y dirección.
  */
-import {cargarDatos} from './datos.js';
+import {cargarDatos, cargarFondo} from './datos.js';
 import {ESQUEMA} from './datos/esquema.js';
 import {RUTA_DATOS, datosDePrueba, poligonosEsquematicos} from './config.js';
 import {estadoSector, ESTADOS, insignia, sinTendencia} from './semaforo.js';
 import {nombreSector, nombreDeOrigen, guardarNombre, nombresPersonalizados, centroide} from './nombres.js';
 import {cifra, cifraSigno} from './tabla-datos.js';
+import {diferir} from '../compartido/vista.js';
 import {crearEscenario} from './escenario.js';
 import {crearConsola} from './consola.js';
 import {crearExpediente} from './expediente.js';
@@ -15,7 +16,8 @@ import {dominio, eje, marcas} from '../compartido/regla.js';
 import {$, crear, ancha, quieto, contraDesierto, fmtC, fmtKm2, fmtP, fmtPersonas, notaDeUbicacion, periodoConAnio, ponerIcono} from './formato.js';
 
 const GESTO = matchMedia('(hover: hover)').matches ? 'Pasa el cursor por' : 'Toca';
-const LECTURA = {semana:`${GESTO} la ciudad para leer cada celda.`, tendencia:`${GESTO} un sector para leer su cambio por década.`};
+const LECTURA = {semana:`${GESTO} la ciudad para leer cada celda.`, tendencia:`${GESTO} un sector para leer su cambio por década.`,
+  fotografia:'Elige "Explorar en 3D" para girar la ciudad y leer cada sector en ella.'};
 
 // ── La página. Se monta una sola vez, con los datos ya validados ──
 function montar(datos) {
@@ -33,8 +35,21 @@ function montar(datos) {
   }
 
   /* ── Escenario, consola y expediente ── */
-  const escenario = crearEscenario({datos, estadoDe, nombreDe,
-    alElegir:id => abrir(id, {disparador:filaDe(id)}), alSenalar:id => marcarFila(id), alLeer:leerPunto});
+  const CAPAS = [['sectores-ver', 'ciudad'], ['etiquetas-ver', 'nombres'], ['referencias-ver', 'referencias'], ['lst-ver', 'alrededores'], ['vias-ver', 'vias'],
+    ['sectores-opacidad', 'opacidadCiudad'], ['lst-opacidad', 'opacidadAlrededores']];
+  const valorDe = c => c.type === 'checkbox' ? c.checked : Number(c.value) / 100;
+  const movida = c => c.type === 'checkbox' ? c.checked !== c.defaultChecked : c.value !== c.defaultValue;
+  const escenario = diferir({
+    boton:$('encender'), datos:cargarFondo, ordenes:['elegir', 'senalar', 'mostrarTendencia', 'entrada', 'refrescarNombres', 'acercar', 'inicio', 'plano'],
+    crear(fondo) {
+      const escena = crearEscenario({datos:{...datos, ...fondo}, estadoDe, nombreDe,
+        alElegir:id => abrir(id, {disparador:filaDe(id)}), alSenalar:id => marcarFila(id), alLeer:leerPunto});
+      if (!escena.disponible) $('abrir-capas').parentElement.hidden = true;
+      // Lo que se haya cambiado en las capas mientras la escena no existía
+      for (const [control, capa] of CAPAS) if (movida($(control))) escena.capas[capa](valorDe($(control)));
+      if (consola.lente() === 'tendencia') $('lst-lectura').textContent = LECTURA.tendencia;
+      return escena;
+    }});
   const consola = crearConsola({series:datos.series,
     inicial:{anio:Number(inicial.get('anio')), periodo:inicial.get('periodo'), lente:inicial.get('vista')},
     alPeriodo:(p, op) => { escribirDireccion('replace'); expediente.semana(); return levantar(op); },
@@ -65,15 +80,19 @@ function montar(datos) {
   async function levantar(op) {
     const mio = ++turno, lente = consola.lente(), p = consola.periodo(), panel = $('t-consola').parentElement;
     consola.marca(null);
+    // La fotografía con que abre el celular es el cambio por década de los datos reales: con otra cosa, solo se ve el suelo
+    document.querySelector('.escenario').toggleAttribute('data-otra', lente === 'semana' || datosDePrueba);
     if (lente === 'tendencia') {
-      panel.removeAttribute('aria-busy'); consola.escala(null); $('lst-lectura').textContent = LECTURA.tendencia;
+      panel.removeAttribute('aria-busy'); consola.escala(null); $('lst-lectura').textContent = ancha() || escenario.viva() ? LECTURA.tendencia : LECTURA.fotografia;
       await escenario.mostrarTendencia(op);
       return true;
     }
     panel.setAttribute('aria-busy', 'true');
     try {
       $('lst-lectura').textContent = `Leyendo la semana del ${periodoConAnio(p)}…`;
-      await escenario.mostrarSemana(p.inicio, {...op, alTener(s) {
+      const escena = await escenario.encender();
+      if (mio !== turno) return true;
+      await escena.mostrarSemana(p.inicio, {...op, alTener(s) {
         panel.removeAttribute('aria-busy');
         consola.escala(s.desierto);
         const conDato = [...s.medias.values()].some(m => m.media !== null);
@@ -84,11 +103,11 @@ function montar(datos) {
     } catch (error) {
       if (mio !== turno) return true;   // la persona ya está viendo otra cosa: este fallo no le toca
       panel.removeAttribute('aria-busy'); consola.escala(null);
-      escenario.sinSemana(p.inicio);
+      escenario.viva()?.sinSemana(p.inicio);
       // Se queda en la semana, con el año y la fecha a la mano: de aquí se puede elegir otra, reintentar o volver al cambio por década
       const boton = crear('button', 'sc-boton sc-boton--secundario sc-boton--compacto', 'Reintentar'); boton.type = 'button';
       boton.addEventListener('click', () => { document.querySelector('input[name="lente"]:checked').focus(); expediente.semana(); levantar(); });
-      $('lst-lectura').replaceChildren(error.estado === 404
+      $('lst-lectura').replaceChildren(!escenario.viva() ? 'Una semana se ve en la escena 3D, y no se pudo cargar. Revisa la conexión y vuelve a intentarlo. ' : error.estado === 404
         ? `NASA GIBS no entregó la semana del ${periodoConAnio(p)}; puede que no la haya publicado. Elige otra semana o vuelve a intentarlo. `
         : `No se pudo leer la temperatura de NASA GIBS en la semana del ${periodoConAnio(p)}. Revisa la conexión y vuelve a intentarlo; "Cambio por década" no la necesita. `, boton);
       return false;
@@ -325,11 +344,10 @@ function montar(datos) {
     ponerIcono(b, plano ? 'relieve' : 'plano');
     escenario.plano(plano);
   });
-  for (const [control, capa] of [['sectores-ver', 'ciudad'], ['etiquetas-ver', 'nombres'], ['referencias-ver', 'referencias'], ['lst-ver', 'alrededores'], ['vias-ver', 'vias']])
-    $(control).addEventListener('change', e => escenario.capas[capa](e.target.checked));
-  for (const [control, capa] of [['sectores-opacidad', 'opacidadCiudad'], ['lst-opacidad', 'opacidadAlrededores']])
-    $(control).addEventListener('input', e => { const v = Number(e.target.value); $(`${control}-valor`).textContent = `${v} %`; escenario.capas[capa](v / 100); });
-  if (!escenario.disponible) $('abrir-capas').parentElement.hidden = true;
+  for (const [control, capa] of CAPAS) $(control).addEventListener('input', e => {
+    if (e.target.type === 'range') $(`${control}-valor`).textContent = `${e.target.value} %`;
+    escenario.viva()?.capas[capa](valorDe(e.target));
+  });
 
   /* ── Dirección (B8): sector, variante, semana y vista. Abrir un expediente agrega una entrada; Atrás lo cierra ── */
   expediente.ponerVariante(inicial.get('variante'));
@@ -360,8 +378,17 @@ function montar(datos) {
   if (expediente.abierto() && /^#exp-/.test(location.hash)) requestAnimationFrame(() => expediente.irA($(location.hash.slice(1)), false));
 
   // La entrada: la cámara baja hacia la ciudad mientras la primera pasada levanta los bloques
-  escenario.listo.then(() => escenario.entrada());
+  escenario.entrada();
+  if (consola.lente() === 'semana') escribirDireccion('replace');
   levantar({dura:1900});
+}
+
+// ── Pie: la procedencia del conjunto que eligió config.js (C12) ──
+document.querySelector('sc-pie').setAttribute('metadatos', new URL(`${RUTA_DATOS}metadatos.json`, import.meta.url).href);
+if (datosDePrueba) {
+  const pie = document.querySelector('sc-pie');
+  pie.setAttribute('datos', 'Datos inventados de prueba');
+  pie.querySelector('p').textContent = 'Datos inventados de prueba. Las series de los sectores son sintéticas.';
 }
 
 // ── Aviso de datos (B11): el de prueba sale solo con datos/prueba/; con datos reales sobre polígonos

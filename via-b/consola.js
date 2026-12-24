@@ -134,8 +134,10 @@ export function crearConsola({series, inicial, alPeriodo, alLente}) {
   }
 
   dibujarSemanas(); escribir(); escala(null);
-  // Una dirección que trae semana abre en esa semana; sin nada, el cambio por década (el resultado del estudio)
-  document.querySelector(`input[name="lente"][value="${inicial.lente === 'tendencia' || !inicial.periodo ? 'tendencia' : 'semana'}"]`).checked = true;
+  // Una dirección que trae semana abre en esa semana; sin nada, el cambio por década (el resultado del estudio). Si "Una semana" ya
+  // está marcada, la persona la eligió mientras llegaban los datos: se respeta
+  const abre = lente() === 'semana' || inicial.periodo && inicial.lente !== 'tendencia' ? 'semana' : 'tendencia';
+  document.querySelector(`input[name="lente"][value="${abre}"]`).checked = true;
   mostrarLente(); escala(null);
 
   return {

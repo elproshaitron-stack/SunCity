@@ -4,9 +4,9 @@ Herramienta para responder **qué variable climática cambia en una región, cu�
 
 > **Estado al 23 de diciembre de 2026 (versión 0.9.0):**
 > - **Vía A, real.** Consulta en vivo NASA POWER (MERRA-2, 1981-2025) para cualquier punto del planeta. Trae las 22 ciudades del norte de México con 250 mil habitantes o más, con su silueta de INEGI y una copia guardada de su serie por si NASA no responde (D30).
-> - **Vía B, datos reales de MODIS.** Las series, las tendencias, el semáforo, el ciclo diario y las variantes salen de los productos MODIS v061 originales (D25), sobre ocho sectores analíticos hechos con AGEB urbanas de INEGI (D22). No son divisiones oficiales.
+> - **Vía B, datos reales de MODIS.** Las series, las tendencias, el semáforo, el ciclo diario y las variantes salen de los productos MODIS v061 originales (D25), sobre ocho sectores analíticos hechos con AGEB urbanas de INEGI (D22). No son divisiones oficiales. La tendencia primaria usa 2001–2019.
 > - **Lo que espera un visto bueno.** Las referencias de desierto (D27) y MOD21 de 8 días (D26), de Navarrete y Mario; los sectores (D22), el diseño (D29) y las ciudades (D30), de Navarrete. Los resultados pueden cambiar si cambia D27.
-> - **Lo que falta.** El cotejo de Yale y el acercamiento de ECOSTRESS (D10).
+> - **Lo que falta.** El cotejo de Yale y el acercamiento de ECOSTRESS (D10). Consulta los [metadatos](via-b/datos/reales/metadatos.json), el [plan de cierre](docs/07-PLAN-DE-CIERRE.md) y la [evidencia para la 1.0](docs/calidad/condiciones.md).
 
 ## Qué se entrega
 
@@ -16,7 +16,7 @@ Una sola herramienta con dos niveles que comparten el mismo cálculo de tendenci
 |---|---|---|
 | Desarrollador | Navarrete | Mario |
 | Pregunta | ¿Qué variable cambia en mi región, cuánto, y es significativo? | ¿Qué sectores se calientan de noche más rápido que su desierto? |
-| Datos | NASA POWER (MERRA-2), 1981–2025, sin clave | MODIS a 1 km, 2001–2019; ECOSTRESS a 70 m |
+| Datos | NASA POWER (MERRA-2), 1981–2025, sin clave | MODIS v061 original (MOD11 y MOD21, Terra y Aqua), a 1 km. ECOSTRESS a 70 m pendiente para el acercamiento |
 | Escala | Celda de reanálisis: no distingue una ciudad | Sector de 9 km² o más |
 | Cálculo | Theil-Sen + Mann-Kendall en el navegador | La misma función en Python, con variantes y FDR |
 
@@ -67,10 +67,10 @@ SunCity/
 │   ├── iconos.svg         Juego único de íconos
 │   ├── termico.css        Maqueta común de las páginas con escena (D29)
 │   ├── escena.js          Motor 3D de la escena: bloques de dato sobre MapLibre
-│   ├── vista.js           Cámara, resplandor y rótulos de la escena
+│   ├── vista.js           Cámara, resplandor y rótulos de la escena, y cuándo se enciende (D31)
 │   ├── regla.js           Una estimación con su intervalo sobre un eje con el cero a la vista
 │   ├── piezas.js          Utilidades comunes: DOM, cifras y preferencias de quien mira
-│   ├── portada/           La escena de la portada y sus capturas para celular
+│   ├── portada/           La escena de la portada, y las capturas de las tres escenas para celular
 │   ├── revelado.py        Tono nocturno de las fotografías de fondo (solo para generarlas)
 │   ├── lst-noche.js       Temperatura de la superficie de noche (MODIS) desde NASA GIBS
 │   ├── serie-anual.js     Gráfica de la serie anual

@@ -275,8 +275,8 @@
 /* ── 2. Semánticos: tema térmico (Vía B) ─────────────────────── */
 .tema-termico {
   /* Una sola familia con eje de ancho: expandida y delgada para nombres y cifras grandes, normal para leer */
-  --f-titulo: "Archivo", "Segoe UI Variable Display", system-ui, sans-serif;
-  --f-texto: "Archivo", "Segoe UI Variable Text", system-ui, sans-serif;
+  --f-titulo: "Archivo", "Archivo respaldo", system-ui, sans-serif;
+  --f-texto: "Archivo", "Archivo respaldo", system-ui, sans-serif;
   --f-dato: var(--f-texto);
   --t-2xl: clamp(2.1rem, 1.2rem + 2.6vw, 3.6rem);
   --t-3xl: clamp(2.5rem, 1.3rem + 2.35vw, 4.25rem);

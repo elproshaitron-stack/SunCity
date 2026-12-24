@@ -393,6 +393,7 @@ def verificar(raiz=RAIZ):
     resultados.append(prueba(raiz, 'Esquema, datos reales', [py, 'via-b/datos/validar.py', 'via-b/datos/reales/']))
     resultados.append(prueba(raiz, 'Aceptación Vía B, datos de prueba', [py, 'via-b/pruebas/aceptacion.py', 'via-b/datos/prueba/']))
     resultados.append(aceptacion_reales(raiz))
+    resultados.append(prueba(raiz, 'Capturas de la escena', [py, 'compartido/portada/capturar.py', '--revisar']))
 
     errores = autoprueba()
     if errores:

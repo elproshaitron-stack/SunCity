@@ -44,13 +44,12 @@ async function cifras() {
 
 /* ── Escena viva ── */
 async function encender() {
-  const [, , {camara, crearResplandor, crearRotulos, montar}, {crearEscena, aCeldas}, {APARECE, crearCiudades, lector, pasoSuave}, {cargarDatos, rutaEscena}, {estadoSector, sinTendencia}, {colorCalor}, {centroide}, {hojaDeMapLibre, tokenRGB}] = await Promise.all([
-    new Promise((bien, mal) => document.head.append(Object.assign(document.createElement('script'), {src:new URL('compartido/vendor/maplibre/maplibre-gl.js', RAIZ).href, onload:bien, onerror:mal}))),
-    document.fonts.load('500 12px Archivo'), import('../vista.js'), import('../escena.js'), import('../../via-a/js/ciudades3d.js'), import('../../via-b/datos.js'), import('../../via-b/semaforo.js'),
+  const [, , {camara, crearResplandor, crearRotulos, montar}, {crearEscena, aCeldas}, {APARECE, crearCiudades, lector, pasoSuave}, {cargarDatos, cargarFondo, rutaEscena}, {estadoSector, sinTendencia}, {colorCalor}, {centroide}, {hojaDeMapLibre, tokenRGB}] = await Promise.all([
+    import('../vista.js').then(v => v.traerMapLibre()), document.fonts.load('500 12px Archivo'), import('../vista.js'), import('../escena.js'), import('../../via-a/js/ciudades3d.js'), import('../../via-b/datos.js'), import('../../via-b/semaforo.js'),
     import('../lst-noche.js'), import('../../via-b/nombres.js'), import('../piezas.js')]);
   hojaDeMapLibre();
-  const [ficha, resumen, siluetas, fotoA, hermosillo] = await Promise.all([json('via-a/datos/ciudades.json'), json('via-a/datos/norte.json'), json('via-a/datos/siluetas.geojson'), json('via-a/datos/escena/escena.json'), cargarDatos()]);
-  const {sectores, primarios, foto:fotoB, trazos} = hermosillo, estadoDe = id => estadoSector(primarios.get(id));
+  const [ficha, resumen, siluetas, fotoA, hermosillo, {foto:fotoB, trazos}] = await Promise.all([json('via-a/datos/ciudades.json'), json('via-a/datos/norte.json'), json('via-a/datos/siluetas.geojson'), json('via-a/datos/escena/escena.json'), cargarDatos(), cargarFondo()]);
+  const {sectores, primarios} = hermosillo, estadoDe = id => estadoSector(primarios.get(id));
 
   const foto = (e, url) => ({type:'image', url, coordinates:e.esquinas}), deA = n => foto(fotoA[n], new URL(`via-a/datos/escena/${fotoA[n].versiones[0].archivo}`, RAIZ).href);
   const zoom = (...p) => ['interpolate', ['linear'], ['zoom'], ...p], luna = token('--luna');

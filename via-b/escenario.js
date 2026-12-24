@@ -6,7 +6,7 @@
  * mismo periodo. La escala es fija, así dos semanas o dos años se comparan a simple vista.
  */
 import {crearEscena, aCeldas, aLonLat} from '../compartido/escena.js';
-import {camara, capaDe, crearResplandor, crearRotulos, llevar, montar, sinMapa} from '../compartido/vista.js';
+import {camara, capaDe, crearResplandor, crearRotulos, fuentesListas, llevar, montar, sinMapa} from '../compartido/vista.js';
 import {rutaEscena} from './datos.js';
 import {sinTendencia} from './semaforo.js';
 import {cifraSigno} from './tabla-datos.js';
@@ -296,7 +296,7 @@ export function crearEscenario({datos, estadoDe, nombreDe, alElegir, alSenalar, 
 
   return {
     disponible:!!mapa, listo:listo || Promise.resolve(), capas, mostrarSemana, sinSemana, mostrarTendencia, senalar,
-    lente:() => lente, semana:() => semana,
+    fondoListo:async () => { if (mapa && foto) await fuentesListas(mapa, ['cerca', 'lejos'], 4000); },
     /** Marca un sector (o ninguno) y lleva la cámara a él. */
     elegir(id, {dura = 1400} = {}) {
       elegido = id;
@@ -307,7 +307,7 @@ export function crearEscenario({datos, estadoDe, nombreDe, alElegir, alSenalar, 
       encuadrar(id, dura);
     },
     /** Al abrir: la cámara baja a la ciudad. En pantallas angostas ya abre en su sitio. */
-    entrada() { if (!elegido && !movida) encuadrar(null, ancha() ? 2600 : 0); },
+    async entrada() { await listo; if (!elegido && !movida) encuadrar(null, ancha() ? 2600 : 0); },
     inicio() { apartarPortada(!!elegido); encuadrar(elegido, 1100); },
     acercar(d) { movida = true; apartarPortada(true); mapa?.easeTo({zoom:mapa.getZoom() + d, duration:quieto ? 0 : 320}); },
     /** Desde arriba, o de vuelta al relieve. Si la persona ya movió la escena, se queda donde está. */

@@ -205,10 +205,10 @@ SunCity/
 │   ├── iconos.svg         Juego único de íconos
 │   ├── termico.css        Maqueta común de las páginas con escena (D29)
 │   ├── escena.js          Motor 3D de la escena: bloques de dato sobre MapLibre
-│   ├── vista.js           Cámara, resplandor y rótulos de la escena
+│   ├── vista.js           Cámara, resplandor y rótulos de la escena, y cuándo se enciende (D31)
 │   ├── regla.js           Una estimación con su intervalo sobre un eje con el cero a la vista
 │   ├── piezas.js          Utilidades comunes: DOM, cifras y preferencias de quien mira
-│   ├── portada/           La escena de la portada y sus capturas para celular
+│   ├── portada/           La escena de la portada, y las capturas de las tres escenas para celular
 │   ├── revelado.py        Tono nocturno de las fotografías de fondo (solo para generarlas)
 │   ├── lst-noche.js       Temperatura de la superficie de noche (MODIS) desde NASA GIBS
 │   ├── serie-anual.js     Gráfica de la serie anual
