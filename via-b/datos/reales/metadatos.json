@@ -3,121 +3,310 @@
  "conjunto": "via-b/datos/reales",
  "naturaleza": "observado",
  "descripcion": "Temperatura de superficie nocturna de MODIS por sector de Hermosillo y referencias de desierto",
- "fuente": "NASA GIBS, capas MODIS L3 Land Surface Temperature 8-Day (MOD11A2 y MYD11A2 v6.1)",
- "via": "NASA GIBS, leído por la paleta oficial con exportar_gibs.py (D18)",
+ "fuente": "Productos MODIS v061 originales de NASA LP DAAC (MOD11A2, MYD11A2, MOD21A2, MYD21A2; NDVI de MOD13Q1), COG de Microsoft Planetary Computer (D25)",
+ "via": "Microsoft Planetary Computer (COG de NASA LP DAAC), leído con exportar_pc.py (D25)",
  "productos": [
   {
-   "producto": "MYD11A2",
+   "producto": "MYD11A2 v061",
    "uso": "MOD11_Aqua"
   },
   {
-   "producto": "MOD11A2",
+   "producto": "MOD11A2 v061",
    "uso": "MOD11_Terra"
+  },
+  {
+   "producto": "MYD21A2 v061",
+   "uso": "MOD21_Aqua"
+  },
+  {
+   "producto": "MOD21A2 v061",
+   "uso": "MOD21_Terra"
   }
  ],
+ "calidad": {
+  "filtro_qc": {
+   "MOD11": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K",
+   "MOD21": "bits 0-1 <= 1 (bueno o nominal)"
+  },
+  "qc_por_producto": {
+   "MOD11_Terra_noche": {
+    "con_valor": 152472,
+    "descartadas": 568,
+    "fraccion_descartada": 0.0037,
+    "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+   },
+   "MOD11_Terra_dia": {
+    "con_valor": 114496,
+    "descartadas": 3078,
+    "fraccion_descartada": 0.0269,
+    "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+   },
+   "MOD11_Aqua_noche": {
+    "con_valor": 108364,
+    "descartadas": 511,
+    "fraccion_descartada": 0.0047,
+    "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+   },
+   "MOD11_Aqua_dia": {
+    "con_valor": 114861,
+    "descartadas": 20955,
+    "fraccion_descartada": 0.1824,
+    "filtro": "bits 0-1 = 0, o bits 0-1 = 1 con error de LST (bits 6-7) <= 2 K"
+   },
+   "MOD21_Terra_noche": {
+    "con_valor": 118162,
+    "descartadas": 0,
+    "fraccion_descartada": 0.0,
+    "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+   },
+   "MOD21_Terra_dia": {
+    "con_valor": 113875,
+    "descartadas": 0,
+    "fraccion_descartada": 0.0,
+    "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+   },
+   "MOD21_Aqua_noche": {
+    "con_valor": 106825,
+    "descartadas": 0,
+    "fraccion_descartada": 0.0,
+    "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+   },
+   "MOD21_Aqua_dia": {
+    "con_valor": 113602,
+    "descartadas": 0,
+    "fraccion_descartada": 0.0,
+    "filtro": "bits 0-1 <= 1 (bueno o nominal)"
+   }
+  },
+  "temporadas_incompletas": {
+   "MOD11_Terra_noche": [
+    {
+     "anio": 2025,
+     "compuestos": 4,
+     "ultimo": "2025-06-26"
+    }
+   ]
+  }
+ },
  "version": {
   "coleccion_modis": "6.1 (061)",
   "procesamiento": "via-b/procesamiento/procesar.py"
  },
  "poligonos": {
-  "archivo": "via-b/datos/prueba/sectores.geojson",
-  "esquematicos": true,
-  "nota": "Polígonos esquemáticos mientras D15 siga abierta"
+  "archivo": "via-b/datos/sectorizacion/hermosillo/sectores_mapa.geojson",
+  "esquematicos": false,
+  "nota": ""
  },
  "fechas": {
-  "generado": "2026-11-15T12:56:13-07:00",
-  "descarga": "2026-11-15",
+  "generado": "2026-12-11T20:08:31-07:00",
+  "descarga": "2026-12-11",
   "descarga_origen": "export/origen.json",
   "periodo_desde": "2001-06-01",
   "periodo_hasta": "2025-08-31",
   "temporada": "junio a agosto de cada año (D14)"
  },
  "completitud": {
-  "regla": "D03: polígono-año válido si al menos 50% de los píxeles tienen dato y cada píxel tiene en promedio 3 compuestos (MOD11) o 10 noches (MOD21)",
+  "regla": "D03: polígono-año válido si al menos 50% de los píxeles tienen dato y cada píxel tiene en promedio 3 compuestos (MOD11) o 3 noches (MOD21)",
   "por_producto": {
    "MOD11_Aqua_dia": {
     "anios": {
      "pedidos": 25,
-     "completos": 23,
+     "completos": 17,
      "sin_ningun_poligono_valido": [
       2001,
-      2002
+      2002,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
      ],
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 184,
-     "descartados": 16,
+     "validos": 153,
+     "descartados": 72,
      "motivos_de_descarte": {
-      "sin_dato": 16
+      "sin_dato": 72
      }
     }
    },
    "MOD11_Aqua_noche": {
     "anios": {
      "pedidos": 25,
-     "completos": 23,
+     "completos": 17,
      "sin_ningun_poligono_valido": [
       2001,
-      2002
+      2002,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
      ],
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 184,
-     "descartados": 16,
+     "validos": 153,
+     "descartados": 72,
      "motivos_de_descarte": {
-      "sin_dato": 16
+      "sin_dato": 72
      }
     }
    },
    "MOD11_Terra_dia": {
     "anios": {
      "pedidos": 25,
-     "completos": 25,
-     "sin_ningun_poligono_valido": [],
+     "completos": 17,
+     "sin_ningun_poligono_valido": [
+      2001,
+      2002,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 200,
-     "descartados": 0,
-     "motivos_de_descarte": {}
+     "validos": 153,
+     "descartados": 72,
+     "motivos_de_descarte": {
+      "sin_dato": 72
+     }
     }
    },
    "MOD11_Terra_noche": {
     "anios": {
      "pedidos": 25,
-     "completos": 25,
-     "sin_ningun_poligono_valido": [],
+     "completos": 24,
+     "sin_ningun_poligono_valido": [
+      2025
+     ],
      "con_poligonos_descartados": []
     },
     "poligono_anios": {
-     "validos": 200,
-     "descartados": 0,
-     "motivos_de_descarte": {}
+     "validos": 216,
+     "descartados": 9,
+     "motivos_de_descarte": {
+      "sin_dato": 9
+     }
+    }
+   },
+   "MOD21_Aqua_dia": {
+    "anios": {
+     "pedidos": 25,
+     "completos": 17,
+     "sin_ningun_poligono_valido": [
+      2001,
+      2002,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "con_poligonos_descartados": []
+    },
+    "poligono_anios": {
+     "validos": 153,
+     "descartados": 72,
+     "motivos_de_descarte": {
+      "sin_dato": 72
+     }
+    }
+   },
+   "MOD21_Aqua_noche": {
+    "anios": {
+     "pedidos": 25,
+     "completos": 17,
+     "sin_ningun_poligono_valido": [
+      2001,
+      2002,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "con_poligonos_descartados": []
+    },
+    "poligono_anios": {
+     "validos": 153,
+     "descartados": 72,
+     "motivos_de_descarte": {
+      "sin_dato": 72
+     }
+    }
+   },
+   "MOD21_Terra_dia": {
+    "anios": {
+     "pedidos": 25,
+     "completos": 17,
+     "sin_ningun_poligono_valido": [
+      2001,
+      2002,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "con_poligonos_descartados": []
+    },
+    "poligono_anios": {
+     "validos": 153,
+     "descartados": 72,
+     "motivos_de_descarte": {
+      "sin_dato": 72
+     }
+    }
+   },
+   "MOD21_Terra_noche": {
+    "anios": {
+     "pedidos": 25,
+     "completos": 19,
+     "sin_ningun_poligono_valido": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "con_poligonos_descartados": []
+    },
+    "poligono_anios": {
+     "validos": 171,
+     "descartados": 54,
+     "motivos_de_descarte": {
+      "sin_dato": 54
+     }
     }
    }
   },
-  "productos_ausentes": [
-   "MOD21_Aqua_dia",
-   "MOD21_Aqua_noche",
-   "MOD21_Terra_dia",
-   "MOD21_Terra_noche"
-  ],
+  "productos_ausentes": [],
   "anios_validos_por_sector_primario": {
-   "S01": 19,
-   "S02": 19,
-   "S03": 19,
-   "S04": 19,
-   "S05": 19,
-   "S06": 19
+   "HMO-C": 19,
+   "HMO-N": 19,
+   "HMO-NE": 19,
+   "HMO-SE": 19,
+   "HMO-S": 19,
+   "HMO-SO": 19,
+   "HMO-O": 19,
+   "HMO-NO": 19
   },
   "minimo_anios": 15
  },
  "limites": [
-  "sin MOD21",
-  "sin filtro de bits QC (D03 solo por cobertura y observaciones)",
-  "resolución de 0.6 K por la paleta",
-  "sin población, NDVI ni Yale"
+  "sin población de GPW (se usa la del Censo 2020 del GeoJSON)",
+  "sin Yale"
  ]
 }

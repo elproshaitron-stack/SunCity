@@ -21,6 +21,12 @@ Diferencias con el export de Earth Engine (registradas en docs/DECISIONES.md, D1
   - Sin población ni NDVI: suncity_extra.csv lleva solo el área de cada polígono.
   - Sin Yale: no se escribe suncity_yale.csv y el ciclo diario va sin el signo de Yale.
 
+Cómo se pasa de celdas a polígonos (D23): cada celda de la rejilla de GIBS se recorta con el polígono y
+pesa por el área geodésica de la intersección (sectorizacion/celdas.py). La media del polígono es la
+media ponderada de las celdas con dato, y la cobertura de D03 es la fracción del área con dato.
+`pix_validos` y `pix_total` se escriben en celdas equivalentes (área entre área de una celda), así que
+`procesar.py` sigue calculando la cobertura como su cociente.
+
 Requiere Pillow, además de lo de requirements.txt.
 """
 import argparse
@@ -38,15 +44,19 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from shapely.geometry import shape
 
 AQUI = Path(__file__).resolve().parent
 VIA_B = AQUI.parent
 sys.path.insert(0, str(AQUI))
 import parametros as P  # noqa: E402
+sys.path.insert(0, str(AQUI / "sectorizacion"))
+from celdas import NIVEL as NIVEL_REJILLA, celdas_ponderadas  # noqa: E402
+from comun import area_geodesica_km2  # noqa: E402
 
 GIBS = "https://gibs.earthdata.nasa.gov"
 PALETA = f"{GIBS}/colormaps/v1.3/MODIS_Land_Surface_Temp.xml"
-NIVEL = 7
+NIVEL = NIVEL_REJILLA
 AGENTE = "SunCity-procesamiento/1.0"
 
 # producto del export → capa de GIBS, satélite, paso y primer año con datos
@@ -90,60 +100,6 @@ def paleta():
     return mapa
 
 
-def a_mosaico(lon, lat):
-    n = 2 ** NIVEL
-    r = math.radians(lat)
-    return (lon + 180) / 360 * n, (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n
-
-
-def a_lonlat(tx, ty):
-    n = 2 ** NIVEL
-    return tx / n * 360 - 180, math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * ty / n))))
-
-
-def dentro(x, y, anillo):
-    si = False
-    j = len(anillo) - 1
-    for i in range(len(anillo)):
-        xi, yi = anillo[i]
-        xj, yj = anillo[j]
-        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
-            si = not si
-        j = i
-    return si
-
-
-def pixeles_de(geom):
-    """Lista de (mosaico_x, mosaico_y, i, j) cuyo centro cae dentro del polígono."""
-    poligonos = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
-    salida = []
-    for anillos in poligonos:
-        xs = [p[0] for p in anillos[0]]
-        ys = [p[1] for p in anillos[0]]
-        x0, y0 = a_mosaico(min(xs), max(ys))
-        x1, y1 = a_mosaico(max(xs), min(ys))
-        for gx in range(math.floor(x0 * 256), math.floor(x1 * 256) + 1):
-            for gy in range(math.floor(y0 * 256), math.floor(y1 * 256) + 1):
-                lon, lat = a_lonlat((gx + .5) / 256, (gy + .5) / 256)
-                if dentro(lon, lat, anillos[0]) and not any(dentro(lon, lat, h) for h in anillos[1:]):
-                    salida.append((gx // 256, gy // 256, gx % 256, gy % 256))
-    return salida
-
-
-def area_km2(geom):
-    """Área geodésica aproximada (fórmula esférica), en km²."""
-    R = 6371.0088
-    poligonos = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
-    total = 0.0
-    for anillos in poligonos:
-        for k, anillo in enumerate(anillos):
-            s = 0.0
-            for (l1, f1), (l2, f2) in zip(anillo, anillo[1:]):
-                s += math.radians(l2 - l1) * (2 + math.sin(math.radians(f1)) + math.sin(math.radians(f2)))
-            total += abs(s) * R * R / 2 * (1 if k == 0 else -1)
-    return total
-
-
 def compuestos(anio):
     """Inicio de cada compuesto de 8 días que empieza dentro de la temporada (D14)."""
     fechas = []
@@ -156,7 +112,8 @@ def compuestos(anio):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--geojson", type=Path, default=VIA_B / "datos" / "prueba" / "sectores.geojson")
+    ap.add_argument("--geojson", type=Path,
+                    default=VIA_B / "datos" / "sectorizacion" / "hermosillo" / "sectores_completo.geojson")
     ap.add_argument("--salida", type=Path, default=VIA_B / "datos" / "reales" / "export")
     ap.add_argument("--hilos", type=int, default=8)
     a = ap.parse_args()
@@ -164,8 +121,8 @@ def main():
 
     geo = json.loads(a.geojson.read_text(encoding="utf-8"))
     poligonos = [(f["properties"]["id"], f["properties"]["tipo"], f["geometry"]) for f in geo["features"]]
-    pix = {pid: pixeles_de(g) for pid, _, g in poligonos}
-    mosaicos = sorted({(mx, my) for lista in pix.values() for mx, my, _, _ in lista})
+    pix = {pid: celdas_ponderadas(shape(g)) for pid, _, g in poligonos}
+    mosaicos = sorted({(mx, my) for lista in pix.values() for mx, my, *_ in lista})
     colores = paleta()
     por_clave = {(r << 16) | (g << 8) | b: v for (r, g, b), v in colores.items()}
     print(f"Paleta: {len(colores)} colores. Polígonos: {len(poligonos)}. Mosaicos de nivel {NIVEL}: {mosaicos}")
@@ -214,21 +171,26 @@ def main():
         for anio in range(P.ANIO_INICIO, P.ANIO_FIN + 1):
             fechas = compuestos(anio) if anio >= desde else []
             for pid, tipo, _ in poligonos:
-                # Por píxel: media de los compuestos válidos de la temporada (D02); luego media del polígono
-                medias, obs = [], []
-                for mx, my, i, j in pix[pid]:
+                # Por celda: media de los compuestos válidos de la temporada (D02); luego media del
+                # polígono ponderada por el área de cada celda dentro del polígono (D23)
+                medias, pesos, obs, equiv_ok, equiv_total = [], [], [], 0.0, 0.0
+                for mx, my, i, j, w, a_celda in pix[pid]:
+                    equiv_total += w / a_celda
                     vals = [rejillas[(prod, capa, anio, f, mx, my)][j, i] for f in fechas
                             if (prod, capa, anio, f, mx, my) in rejillas]
                     vals = [v for v in vals if np.isfinite(v)]
-                    obs.append(len(vals))
                     if vals:
                         medias.append(float(np.mean(vals)))
+                        pesos.append(w)
+                        obs.append(len(vals))
+                        equiv_ok += w / a_celda
                 filas.append({
                     "poligono": pid, "tipo": tipo, "producto": prod, "algoritmo": "MOD11", "satelite": sat,
                     "paso": paso, "anio": anio,
-                    "lst_k": round(float(np.mean(medias)), 4) if medias else "",
-                    "pix_validos": len(medias), "pix_total": len(pix[pid]),
-                    "obs_media": round(float(np.mean([o for o in obs if o])), 3) if medias else 0,
+                    "lst_k": round(float(np.average(medias, weights=pesos)), 4) if medias else "",
+                    "pix_validos": round(equiv_ok, 3), "pix_total": round(equiv_total, 3),
+                    "obs_media": round(float(np.average(obs, weights=pesos)), 3) if medias else 0,
+                    "celdas_con_dato": len(medias), "celdas_tocadas": len(pix[pid]),
                     "n_imagenes": len([f for f in fechas if any((prod, capa, anio, f, mx, my) in rejillas for mx, my in mosaicos)]),
                 })
     with open(a.salida / "suncity_lst.csv", "w", newline="", encoding="utf-8") as f:
@@ -239,11 +201,13 @@ def main():
         w = csv.writer(f)
         w.writerow(["poligono", "tipo", "poblacion_2020", "ndvi_temporada", "area_km2"])
         for pid, tipo, g in poligonos:
-            w.writerow([pid, tipo, "", "", round(area_km2(g), 3)])
+            w.writerow([pid, tipo, "", "", round(area_geodesica_km2(shape(g)), 3)])
     (a.salida / "origen.json").write_text(json.dumps({
         "fuente": "NASA GIBS, capas MODIS L3 Land Surface Temperature 8-Day (MOD11A2 y MYD11A2 v6.1)",
         "paleta": PALETA, "nivel_mosaico": NIVEL, "temporada_meses": [P.MES_INICIO, P.MES_FIN],
-        "anios": [P.ANIO_INICIO, P.ANIO_FIN], "geojson": str(a.geojson.relative_to(VIA_B.parent)).replace("\\", "/"),
+        "anios": [P.ANIO_INICIO, P.ANIO_FIN],
+        "ponderacion": "área geodésica de la intersección celda ∩ polígono (D23); pix_* en celdas equivalentes",
+        "geojson": str(a.geojson.relative_to(VIA_B.parent)).replace("\\", "/"),
         "mosaicos_leidos": len(rejillas), "mosaicos_pedidos": len(trabajos),
         "coincidencia_paleta": round(coincidencia[0] / coincidencia[1], 6),
         "generado": date.today().isoformat(),

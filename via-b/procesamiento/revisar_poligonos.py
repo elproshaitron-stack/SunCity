@@ -4,7 +4,8 @@ Es lo primero que se corre cuando lleguen los polígonos reales (D15). Comprueba
   - que sea una FeatureCollection con Polygon o MultiPolygon;
   - identificadores `id` presentes y únicos;
   - `tipo` igual a `sector` o `referencia`, con al menos un sector;
-  - que existan las referencias `RA` y `RB` (con tipo `referencia`);
+  - que existan las referencias `RA` y `RB` (con tipo `referencia`), o bien referencias objetivas de D27
+    (propiedad `ensamble`) con al menos un miembro del ensamble;
   - geometría válida: coordenadas finitas en rango, anillos cerrados de 4 puntos o más,
     sin autointersecciones (aristas que se cruzan o se tocan, o que regresan sobre sí);
   - área geodésica de cada sector de 9 km² o más (D15);
@@ -266,7 +267,12 @@ def revisar(geo, tolerancia_km2=0.001):
              for f in geo["features"] if isinstance(f, dict)}
     if not any(t == "sector" for t in tipos.values()):
         problemas.append("No hay ningún polígono con tipo 'sector'")
-    for ref in REFERENCIAS:
+    objetivas = [(f.get("properties") or {}) for f in geo["features"] if isinstance(f, dict)
+                 and "ensamble" in ((f.get("properties") or {}))]
+    if objetivas:  # D27: ensamble de bloques de desierto; RA y RB ya no hacen falta
+        if not any(o.get("ensamble") and o.get("tipo") == "referencia" for o in objetivas):
+            problemas.append("Las referencias objetivas (D27) no tienen ningún miembro del ensamble")
+    for ref in ([] if objetivas else REFERENCIAS):
         if ref not in tipos:
             problemas.append(f"Falta la referencia {ref}")
         elif tipos[ref] != "referencia":

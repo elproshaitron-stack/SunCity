@@ -12,7 +12,7 @@
  *   import * as LST from '../compartido/lst-noche.js';
  *   LST.CAPA, LST.urlMosaicos(fecha), LST.periodos(anio, meses), LST.paleta()
  *   await LST.valorEn(fecha, lon, lat)        → °C o null
- *   await LST.mediaEn(fecha, geometriaGeoJSON) → {media, n} (n = píxeles con dato)
+ *   await LST.mediaEn(fecha, geometriaGeoJSON) → {media, n, total, cobertura} (media ponderada por área, D23)
  */
 
 export const CAPA = 'MODIS_Terra_L3_Land_Surface_Temp_8Day_Night';
@@ -160,39 +160,58 @@ export async function imagen(fecha, [oeste, sur, este, norte]) {
   };
 }
 
-function dentro(punto, anillo) {
-  let si = false;
-  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
-    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
-    if ((yi > punto[1]) !== (yj > punto[1]) && punto[0] < (xj - xi) * (punto[1] - yi) / (yj - yi) + xi) si = !si;
+// Recorte de un anillo con un rectángulo (Sutherland-Hodgman). El rectángulo es convexo, así que el área
+// del resultado es exacta aunque queden aristas sobre el borde del rectángulo.
+function recortar(anillo, [x0, y0, x1, y1]) {
+  let puntos = anillo;
+  const lados = [[p => p[0] >= x0, (a, b) => [x0, a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0])]],
+    [p => p[0] <= x1, (a, b) => [x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0])]],
+    [p => p[1] >= y0, (a, b) => [a[0] + (b[0] - a[0]) * (y0 - a[1]) / (b[1] - a[1]), y0]],
+    [p => p[1] <= y1, (a, b) => [a[0] + (b[0] - a[0]) * (y1 - a[1]) / (b[1] - a[1]), y1]]];
+  for (const [dentroDe, cruce] of lados) {
+    const entrada = puntos; puntos = [];
+    for (let k = 0; k < entrada.length; k++) {
+      const a = entrada[(k + entrada.length - 1) % entrada.length], b = entrada[k];
+      if (dentroDe(b)) { if (!dentroDe(a)) puntos.push(cruce(a, b)); puntos.push(b); }
+      else if (dentroDe(a)) puntos.push(cruce(a, b));
+    }
+    if (!puntos.length) return 0;
   }
-  return si;
-}
-function dentroPoligono(punto, anillos) {
-  return dentro(punto, anillos[0]) && !anillos.slice(1).some(h => dentro(punto, h));
+  let area = 0;
+  for (let k = 0; k < puntos.length; k++) {
+    const [xa, ya] = puntos[k], [xb, yb] = puntos[(k + 1) % puntos.length];
+    area += xa * yb - xb * ya;
+  }
+  return Math.abs(area) / 2;
 }
 
-/* Media de los píxeles cuyo centro cae dentro del polígono (Polygon o MultiPolygon) */
+/* Media ponderada por área (D23): cada píxel de la rejilla de GIBS pesa por la parte de su superficie
+   que cae dentro del polígono (Polygon o MultiPolygon, con huecos). La rejilla no se modifica.
+   Devuelve la media, las celdas con dato y tocadas, y la cobertura: fracción del área con dato. */
 export async function mediaEn(fecha, geometria) {
   const poligonos = geometria.type === 'MultiPolygon' ? geometria.coordinates : [geometria.coordinates];
-  let suma = 0, n = 0, total = 0;
+  const pesos = new Map();
   for (const anillos of poligonos) {
     const xs = anillos[0].map(p => p[0]), ys = anillos[0].map(p => p[1]);
     const [x0, y0] = aMosaico(Math.min(...xs), Math.max(...ys));
     const [x1, y1] = aMosaico(Math.max(...xs), Math.min(...ys));
-    for (let mx = Math.floor(x0); mx <= Math.floor(x1); mx++) for (let my = Math.floor(y0); my <= Math.floor(y1); my++) {
-      const m = await mosaico(fecha, mx, my);
-      const a = m.ancho;
-      const i0 = Math.max(0, Math.floor((x0 - mx) * a)), i1 = Math.min(a - 1, Math.floor((x1 - mx) * a));
-      const j0 = Math.max(0, Math.floor((y0 - my) * a)), j1 = Math.min(a - 1, Math.floor((y1 - my) * a));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const centro = aLonLat(mx + (i + .5) / a, my + (j + .5) / a);
-        if (!dentroPoligono(centro, anillos)) continue;
-        total++;
-        const v = m.valores[j * a + i];
-        if (Number.isFinite(v)) { suma += v; n++; }
-      }
+    const a = 256;
+    for (let gx = Math.floor(x0 * a); gx <= Math.floor(x1 * a); gx++) for (let gy = Math.floor(y0 * a); gy <= Math.floor(y1 * a); gy++) {
+      const [oeste, norte] = aLonLat(gx / a, gy / a), [este, sur] = aLonLat((gx + 1) / a, (gy + 1) / a);
+      const caja = [oeste, sur, este, norte];
+      // Fracción de la celda dentro del polígono (área en grados; dentro de una celda la escala es constante)
+      const w = (recortar(anillos[0], caja) - anillos.slice(1).reduce((s, h) => s + recortar(h, caja), 0)) / ((este - oeste) * (norte - sur));
+      if (w > 1e-9) pesos.set(`${gx},${gy}`, (pesos.get(`${gx},${gy}`) || 0) + w);
     }
   }
-  return {media: n ? suma / n : null, n, total};
+  let suma = 0, pesoDato = 0, pesoTotal = 0, n = 0;
+  for (const [clave, w] of pesos) {
+    const [gx, gy] = clave.split(',').map(Number);
+    const m = await mosaico(fecha, Math.floor(gx / 256), Math.floor(gy / 256));
+    const v = m.valores[((gy % 256) * m.ancho / 256 | 0) * m.ancho + ((gx % 256) * m.ancho / 256 | 0)];
+    pesoTotal += w;
+    if (Number.isFinite(v)) { suma += w * v; pesoDato += w; n++; }
+  }
+  return {media: pesoDato ? suma / pesoDato : null, n, total: pesos.size, cobertura: pesoTotal ? pesoDato / pesoTotal : 0,
+    celdasEquivalentes: pesoTotal};
 }

@@ -1,7 +1,7 @@
 import {dibujarSerieAnual} from '../compartido/serie-anual.js';
 import {ESQUEMA} from './datos/esquema.js';
 import {RUTA_DATOS, datosDePrueba, poligonosEsquematicos, pasosAqua, sectorPrioritario} from './config.js';
-import {estadoSector, ESTADOS, insignia} from './semaforo.js';
+import {estadoSector, ESTADOS, insignia, sinTendencia} from './semaforo.js';
 import {dibujarVariantes, ETIQUETAS} from './variantes.js';
 import {nombreSector, guardarNombre, nombresPersonalizados, centroide} from './nombres.js';
 import {dibujarCicloDiario} from './ciclo-diario.js';
@@ -16,6 +16,12 @@ const base = new URL(RUTA_DATOS, import.meta.url);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmtC = v => `${v.toFixed(1)} °C`;
 const fmtDif = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} °C`;
+const fmtKm2 = v => `${v.toLocaleString('es-MX', {minimumFractionDigits:1, maximumFractionDigits:1})} km²`;
+const fmtPct = v => `${Math.round(v * 100)} %`;
+// Todas las coordenadas de un Polygon o MultiPolygon
+const vertices = g => (g.type === 'MultiPolygon' ? g.coordinates.flat(2) : g.coordinates.flat(1));
+const cajaDe = geometrias => geometrias.flatMap(vertices)
+  .reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [180, 90, -180, -90]);
 const fmtP = p => Number.isFinite(p) ? (p < 0.001 ? 'menor que 0.001' : p.toPrecision(2)) : '—';
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function nombrePeriodo({inicio, fin}) {
@@ -156,16 +162,19 @@ function montar(datos) {
   // Etiqueta fija de cada sector en el mapa: nombre y lectura corta (con guion ASCII: las fuentes del mapa no traen el signo menos)
   function corto(id) {
     const r = primarios.get(id), e = estadoDe(id);
-    if (e === 'sin-calculo') return 'Sin cálculo';
-    if (e === 'neutro') return 'Sin evidencia';
+    if (e === 'sin-datos') return 'Sin datos';
+    if (e === 'insuficiente') return 'Datos insuficientes';
+    if (e === 'neutro') return `${r.pendiente_c_decada > 0 ? '+' : '-'}${Math.abs(r.pendiente_c_decada).toFixed(2)} °C/década · n.s.`;
     return `${r.pendiente_c_decada > 0 ? '+' : '-'}${Math.abs(r.pendiente_c_decada).toFixed(2)} °C/década`;
   }
   const puntosEtiqueta = () => ({type:'FeatureCollection', features:sectores.map(f => {
     const [lat, lon] = centroide(f);
     return {type:'Feature', id:f.properties.id, geometry:{type:'Point', coordinates:[lon, lat]},
-      properties:{id:f.properties.id, nombre:nombreDe(f).nombre, corto:corto(f.properties.id)}};
+      properties:{id:f.properties.id, nombre:nombreDe(f).nombre, corto:corto(f.properties.id),
+        rumbo:f.properties.rumbo || nombreDe(f).nombre, area:f.properties.area_km2 || 0}};
   })});
-  const paleta = {sube:token('--estado-sube'), baja:token('--estado-baja'), neutro:token('--estado-neutro'), 'sin-calculo':token('--estado-neutro')};
+  const paleta = {sube:token('--estado-sube'), baja:token('--estado-baja'), neutro:token('--estado-neutro'),
+    insuficiente:token('--estado-neutro'), 'sin-datos':token('--estado-neutro')};
   for (const f of sectores) {
     f.properties.estado = estadoDe(f.properties.id);
     f.properties.color = paleta[f.properties.estado];
@@ -188,8 +197,7 @@ function montar(datos) {
   // ── Mapa (MapLibre). Sin mapa, el selector y la tabla siguen abriendo cada sector ──
   let mapa = null, mapaListo = false;
   const enCuantoCargue = fn => { if (!mapa) return; if (mapaListo) fn(); else mapa.once('load', fn); };
-  const caja = geojson.features.flatMap(f => f.geometry.coordinates[0])
-    .reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [180, 90, -180, -90]);
+  const caja = cajaDe(geojson.features.map(f => f.geometry));
   // Área de la capa de MODIS: la ciudad, sus desiertos de referencia y unos 18 km alrededor
   const AREA = [caja[0] - .18, caja[1] - .18, caja[2] + .18, caja[3] + .18];
   const esquinasArea = [[AREA[0], AREA[3]], [AREA[2], AREA[3]], [AREA[2], AREA[1]], [AREA[0], AREA[1]]];
@@ -202,24 +210,44 @@ function montar(datos) {
     estilo.sources.etiquetas = {type:'geojson', data:puntosEtiqueta()};
     const esSector = ['==', ['get', 'tipo'], 'sector'], esReferencia = ['==', ['get', 'tipo'], 'referencia'];
     const elegido = ['boolean', ['feature-state', 'elegido'], false], encima = ['boolean', ['feature-state', 'encima'], false];
-    const sinCalculo = ['==', ['get', 'estado'], 'sin-calculo'];
+    const sinCalculo = ['in', ['get', 'estado'], ['literal', ['insuficiente', 'sin-datos']]];
+    const opacidadLst = Number($('lst-opacidad').value) / 100, opacidadSectores = Number($('sectores-opacidad').value) / 100;
     MapaEstilo.insertarAntes(estilo, MapaEstilo.PRIMERA_LINEA, [
-      {id:'lst', type:'raster', source:'lst', paint:{'raster-opacity':.8, 'raster-resampling':'nearest', 'raster-fade-duration':0}}
+      // 'nearest': cada celda de MODIS se ve como el cuadro de ~1 km que es; sin interpolación que invente detalle
+      {id:'lst', type:'raster', source:'lst', paint:{'raster-opacity':opacidadLst, 'raster-opacity-transition':{duration:quieto ? 0 : 200},
+        'raster-resampling':'nearest', 'raster-fade-duration':0}}
     ]);
     MapaEstilo.insertarAntes(estilo, MapaEstilo.PRIMER_NOMBRE, [
-      {id:'referencias', type:'fill', source:'zonas', filter:esReferencia, paint:{'fill-color':token('--superficie-2'), 'fill-opacity':.5}},
-      {id:'referencias-borde', type:'line', source:'zonas', filter:esReferencia, paint:{'line-color':token('--texto'), 'line-width':2, 'line-dasharray':[3, 2]}},
-      {id:'sectores', type:'fill', source:'zonas', filter:esSector, paint:{'fill-color':token('--superficie'), 'fill-opacity':['case', elegido, .5, encima, .4, .3]}},
+      {id:'referencias', type:'fill', source:'zonas', filter:esReferencia, paint:{'fill-color':token('--superficie-2'), 'fill-opacity':.35}},
+      {id:'referencias-borde', type:'line', source:'zonas', filter:esReferencia, paint:{'line-color':token('--texto'), 'line-width':1.5, 'line-dasharray':[3, 2]}},
+      // Relleno casi transparente: deja ver la capa de temperatura. Solo se aclara al pasar el cursor o al elegir
+      {id:'sectores', type:'fill', source:'zonas', filter:esSector, paint:{'fill-color':token('--superficie'),
+        'fill-opacity':['case', elegido, .22, encima, .14, 0]}},
       // Selección y foco: un anillo oscuro por fuera del borde de color, que no se pierde sobre la capa de temperatura
-      {id:'sectores-seleccion', type:'line', source:'zonas', filter:esSector, paint:{'line-color':token('--texto'), 'line-width':['case', elegido, 10, encima, 8, 0]}},
-      {id:'sectores-contorno', type:'line', source:'zonas', filter:esSector, paint:{'line-color':token('--superficie'), 'line-width':['case', elegido, 6, 5]}},
-      {id:'sectores-borde', type:'line', source:'zonas', filter:['all', esSector, ['!', sinCalculo]], paint:{'line-color':['get', 'color'], 'line-width':['case', elegido, 3.5, 2.5]}},
-      {id:'sectores-borde-punteado', type:'line', source:'zonas', filter:['all', esSector, sinCalculo], paint:{'line-color':['get', 'color'], 'line-width':['case', elegido, 3.5, 2.5], 'line-dasharray':[1, 1.5]}}
+      {id:'sectores-seleccion', type:'line', source:'zonas', filter:esSector, layout:{'line-join':'round'},
+        paint:{'line-color':token('--texto'), 'line-width':['case', elegido, 7, encima, 5, 0]}},
+      // Halo claro y fino bajo el borde de color: separa sectores vecinos sin tapar las celdas de MODIS
+      {id:'sectores-contorno', type:'line', source:'zonas', filter:esSector, layout:{'line-join':'round'},
+        paint:{'line-color':token('--superficie'), 'line-opacity':.85, 'line-width':['interpolate', ['linear'], ['zoom'], 10, 2.5, 13, 4]}},
+      {id:'sectores-borde', type:'line', source:'zonas', filter:['all', esSector, ['!', sinCalculo]], layout:{'line-join':'round'},
+        paint:{'line-color':['get', 'color'], 'line-width':['interpolate', ['linear'], ['zoom'], 10, ['case', elegido, 2.5, 1.25], 13, ['case', elegido, 3.5, 2]]}},
+      {id:'sectores-borde-punteado', type:'line', source:'zonas', filter:['all', esSector, sinCalculo],
+        paint:{'line-color':['get', 'color'], 'line-width':['case', elegido, 2.5, 1.5], 'line-dasharray':[1, 1.5]}}
     ]);
+    // Etiquetas en el polo de inaccesibilidad de cada sector (dentro del polígono). Lejos: la clave del
+    // rumbo (NO, C, SE…); desde el zoom 10: nombre y lectura. MapLibre descarta las que chocan (text-allow-overlap falso) y prioriza los
+    // sectores grandes (symbol-sort-key), con anclas alternativas antes de esconder una.
     estilo.layers.push({id:'sectores-etiqueta', type:'symbol', source:'etiquetas', layout:{
-      'text-field':['format', ['get', 'nombre'], {'text-font':['literal', ['Noto Sans Bold']]}, '\n', {}, ['get', 'corto'], {'text-font':['literal', ['Noto Sans Regular']], 'font-scale':.92}],
-      'text-font':['Noto Sans Regular'], 'text-size':12, 'text-max-width':7, 'text-line-height':1.25, 'text-padding':1},
-      paint:{'text-color':token('--texto'), 'text-halo-color':token('--superficie'), 'text-halo-width':1.8}});
+      // Las propiedades de layout se evalúan al zoom entero del mosaico: los umbrales van en enteros
+      'text-field':['step', ['zoom'],
+        ['get', 'rumbo'],
+        10, ['format', ['get', 'nombre'], {'text-font':['literal', ['Noto Sans Bold']]}, '\n', {}, ['get', 'corto'], {'text-font':['literal', ['Noto Sans Regular']], 'font-scale':.9}]],
+      'text-font':['Noto Sans Bold'], 'text-size':['interpolate', ['linear'], ['zoom'], 9, 10.5, 12, 13, 14, 15],
+      'text-max-width':12, 'text-line-height':1.25, 'text-padding':4,
+      'text-variable-anchor':['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset':.4, 'text-justify':'auto',
+      'symbol-sort-key':['-', 0, ['get', 'area']], 'text-allow-overlap':false, 'text-optional':false},
+      paint:{'text-color':token('--texto'), 'text-halo-color':token('--superficie'), 'text-halo-width':1.8,
+        'text-opacity-transition':{duration:quieto ? 0 : 200}}});
     const angosto = matchMedia('(max-width: 900px)').matches;
     mapa = new maplibregl.Map({
       container:'mapa', style:estilo, bounds:caja, fitBoundsOptions:{padding:32}, maxZoom:14, minZoom:8,
@@ -238,8 +266,11 @@ function montar(datos) {
     mapa.on('load', () => {
       mapaListo = true;
       for (const e of ['sube', 'baja']) { const t = trama(e); mapa.addImage(`trama-${e}`, t.imagen, {pixelRatio:t.pixelRatio}); }
+      // La trama dice el estado sin depender del color (AGENTS.md). Su opacidad la controla la persona,
+      // para poder ver la capa de temperatura debajo sin perder el estado.
       mapa.addLayer({id:'sectores-trama', type:'fill', source:'zonas', filter:['all', esSector, ['in', ['get', 'estado'], ['literal', ['sube', 'baja']]]],
-        paint:{'fill-pattern':['concat', 'trama-', ['get', 'estado']], 'fill-opacity':.75}}, 'sectores-seleccion');
+        paint:{'fill-pattern':['concat', 'trama-', ['get', 'estado']], 'fill-opacity':opacidadSectores,
+          'fill-opacity-transition':{duration:quieto ? 0 : 200}}}, 'sectores-seleccion');
     });
   } catch {
     mapa = null;
@@ -320,12 +351,23 @@ function montar(datos) {
   $('lst-anio').addEventListener('change', () => { llenarPeriodos($('lst-periodo').selectedIndex); cambiarPeriodo(); });
   $('lst-periodo').addEventListener('change', cambiarPeriodo);
   $('lst-ver').addEventListener('change', e => enCuantoCargue(() => mapa.setLayoutProperty('lst', 'visibility', e.target.checked ? 'visible' : 'none')));
+  // Capas: visibilidad y opacidad independientes. La de temperatura no cambia sus datos, solo su transparencia
+  const CAPAS = {
+    'sectores-ver': ['sectores', 'sectores-seleccion', 'sectores-contorno', 'sectores-borde', 'sectores-borde-punteado', 'sectores-trama'],
+    'etiquetas-ver': ['sectores-etiqueta'],
+    'referencias-ver': ['referencias', 'referencias-borde']
+  };
+  for (const [control, capas] of Object.entries(CAPAS)) $(control).addEventListener('change', e => enCuantoCargue(() =>
+    capas.forEach(c => mapa.getLayer(c) && mapa.setLayoutProperty(c, 'visibility', e.target.checked ? 'visible' : 'none'))));
+  const leerOpacidad = (control, salida) => { const v = Number($(control).value); $(salida).textContent = `${v} %`; return v / 100; };
+  $('lst-opacidad').addEventListener('input', () => { const v = leerOpacidad('lst-opacidad', 'lst-opacidad-valor'); enCuantoCargue(() => mapa.setPaintProperty('lst', 'raster-opacity', v)); });
+  $('sectores-opacidad').addEventListener('input', () => { const v = leerOpacidad('sectores-opacidad', 'sectores-opacidad-valor'); enCuantoCargue(() => mapa.getLayer('sectores-trama') && mapa.setPaintProperty('sectores-trama', 'fill-opacity', v)); });
 
   // ── Tabla de sectores (B3): la alternativa al mapa ──
   function llenarTabla() {
     const fmtPob = new Intl.NumberFormat('es-MX');
     const filas = sectores.map(f => {
-      const id = f.properties.id, r = primarios.get(id), e = estadoDe(id), calc = e !== 'sin-calculo';
+      const id = f.properties.id, r = primarios.get(id), e = estadoDe(id), calc = !sinTendencia(e);
       const tr = crear('tr'); tr.dataset.id = id;
       const th = crear('th'); th.scope = 'row'; th.dataset.orden = nombreDe(f).nombre;
       const a = crear('a', 'enlace-sector', nombreDe(f).nombre); a.href = `?sector=${encodeURIComponent(id)}`; a.dataset.id = id;
@@ -336,12 +378,13 @@ function montar(datos) {
         return td;
       };
       const estado = celda('Estado', null, undefined, false);
-      estado.dataset.orden = ['sube', 'neutro', 'baja', 'sin-calculo'].indexOf(e);
+      estado.dataset.orden = ['sube', 'neutro', 'baja', 'insuficiente', 'sin-datos'].indexOf(e);
       estado.append(insignia(e));
       tr.append(th,
-        celda('Cambio por década', calc ? `${cifraSigno(r.pendiente_c_decada)} °C` : 'Sin cálculo', calc ? r.pendiente_c_decada : NaN),
+        celda('Cambio por década', calc ? `${cifraSigno(r.pendiente_c_decada)} °C` : ESTADOS[e].texto, calc ? r.pendiente_c_decada : NaN),
         celda('Intervalo del 95 %', calc ? `${cifra(r.ic95_inf)} a ${cifra(r.ic95_sup)}` : '—', calc ? r.ic95_inf : NaN),
         celda('p ajustado', calc ? fmtP(r.p_fdr) : '—', calc ? r.p_fdr : NaN),
+        celda('Superficie', Number.isFinite(f.properties.area_km2) ? fmtKm2(f.properties.area_km2) : 'Sin datos', f.properties.area_km2 ?? NaN),
         celda(datosDePrueba ? 'Población inventada' : 'Población', Number.isFinite(f.properties.poblacion) ? fmtPob.format(f.properties.poblacion) : 'Sin datos', f.properties.poblacion ?? NaN),
         estado);
       return tr;
@@ -366,22 +409,28 @@ function montar(datos) {
   async function leerSector(id) {
     const turno = ++turnoSector, f = porId(id);
     const destino = $('modis-lectura');
-    $('modis-periodo').textContent = `Temperatura de la superficie de noche medida por MODIS Terra, ${textoPeriodo()}. Media de los píxeles de 1 km cuyo centro cae dentro de cada polígono.`;
+    $('modis-periodo').textContent = `Temperatura de la superficie de noche medida por MODIS Terra, ${textoPeriodo()}. Media de las celdas de 1 km ponderada por el área de cada celda que cae dentro del polígono.`;
     esqueleto(destino, 3);
     try {
       const [sector, ...refs] = await Promise.all([LST.mediaEn(periodo.inicio, f.geometry), ...referencias.map(r => LST.mediaEn(periodo.inicio, r.geometry))]);
       if (turno !== turnoSector) return;
       const dl = crear('dl');
       const fila = (t, v) => dl.append(crear('dt', null, t), crear('dd', null, v));
-      const valor = m => m.media === null ? 'Sin dato (nubes)' : `${fmtC(m.media)} · ${m.n} de ${m.total} píxeles`;
+      const valor = m => m.media === null ? 'Sin dato (nubes)' : `${fmtC(m.media)} · ${fmtPct(m.cobertura)} del área con dato (${m.n} de ${m.total} celdas)`;
       fila('Este sector', valor(sector));
       referencias.forEach((r, k) => fila(r.properties.nombre, valor(refs[k])));
-      const refA = refs[0];
-      const p = crear('p', null, sector.media !== null && refA && refA.media !== null
-        ? `Diferencia con ${referencias[0].properties.nombre}: ${fmtDif(sector.media - refA.media)} en este periodo. Es un solo compuesto de 8 días, no una tendencia.`
+      // D27: la referencia es la media de los bloques del ensamble, solo si todos tienen dato; sin ensamble (datos de prueba), la primera
+      const enEnsamble = referencias.map((r, k) => [r, refs[k]]).filter(([r]) => r.properties.ensamble !== undefined ? r.properties.ensamble : r === referencias[0]);
+      const completos = enEnsamble.length && enEnsamble.every(([, m]) => m.media !== null);
+      const refMedia = completos ? enEnsamble.reduce((s, [, m]) => s + m.media, 0) / enEnsamble.length : null;
+      const nombreRef = enEnsamble.length > 1 ? `la media de los ${enEnsamble.length} desiertos de referencia` : enEnsamble.length ? enEnsamble[0][0].properties.nombre : '';
+      const p = crear('p', null, sector.media !== null && refMedia !== null
+        ? `Diferencia con ${nombreRef}: ${fmtDif(sector.media - refMedia)} en este periodo. Es un solo compuesto de 8 días, no una tendencia.`
         : 'No hay dato suficiente en este periodo para comparar el sector con su desierto. Prueba otro periodo.');
       const partes = [dl, p];
       if (datosDePrueba || poligonosEsquematicos) partes.push(crear('p', 'nota', 'Las temperaturas son reales; el polígono del sector todavía es esquemático (D15).'));
+      else if (referencias.some(r => r.properties.clase === 'referencia_desierto_objetiva')) partes.push(crear('p', 'nota', 'Lectura del mapa de NASA GIBS. Las referencias son bloques de desierto elegidos con criterios fijos (D27, pendiente de aprobación).'));
+      else if (referencias.length) partes.push(crear('p', 'nota', 'Las referencias de desierto siguen siendo cuadros esquemáticos (D15).'));
       destino.removeAttribute('aria-busy');
       destino.replaceChildren(...partes);
     } catch {
@@ -457,14 +506,18 @@ function montar(datos) {
   });
 
   // ── Ubicación (B6): abre el sector que contiene el punto o dice que queda fuera ──
-  // Dentro de un polígono: rayo hacia el este, contando cruces con el primer anillo
-  function contiene(f, lon, lat) {
-    const anillo = f.geometry.coordinates[0]; let dentro = false;
+  // Dentro de un polígono: rayo hacia el este, contando cruces (Polygon o MultiPolygon, con huecos)
+  function enAnillo(anillo, lon, lat) {
+    let dentro = false;
     for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
       const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
       if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) dentro = !dentro;
     }
     return dentro;
+  }
+  function contiene(f, lon, lat) {
+    const g = f.geometry, poligonos = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+    return poligonos.some(([exterior, ...huecos]) => enAnillo(exterior, lon, lat) && !huecos.some(h => enAnillo(h, lon, lat)));
   }
   const km = (lat1, lon1, lat2, lon2) => Math.hypot((lat2 - lat1) * 111.195, (lon2 - lon1) * 111.195 * Math.cos((lat1 + lat2) * Math.PI / 360));
   $('ubicar').addEventListener('click', () => {
@@ -476,7 +529,7 @@ function montar(datos) {
     decir('Esperando tu permiso y la posición…');
     navigator.geolocation.getCurrentPosition(p => {
       ocupado(false);
-      // Redondeo a 0.01° (alrededor de 1 km, el tamaño del píxel de MODIS): basta para elegir un sector de 3 km
+      // Redondeo a 0.01° (alrededor de 1 km, el tamaño del píxel de MODIS): basta para elegir un sector de 15 km² o más
       const lat = Math.round(p.coords.latitude * 100) / 100, lon = Math.round(p.coords.longitude * 100) / 100;
       const coords = `${cifra(lat)}, ${cifra(lon)}`;
       const dentro = sectores.find(f => contiene(f, lon, lat));
@@ -579,10 +632,11 @@ function montar(datos) {
     $('resumen-insignia').replaceChildren(insignia(e));
     const cifras = $('resumen-cifras'); cifras.replaceChildren();
     const cifraDl = (t, v) => { const d = crear('div', 'sc-cifra'); d.append(crear('dt', null, t), crear('dd', null, v)); cifras.append(d); };
-    if (e === 'sin-calculo') {
-      $('resumen-texto').textContent = r
-        ? `Este sector no tiene tendencia calculada: solo hay ${r.n_anios} años válidos y no alcanzan el mínimo. Abajo están los datos que sí hay.`
-        : 'Este sector no tiene tendencia calculada: los datos no traen su resultado primario. Abajo están los datos que sí hay.';
+    if (sinTendencia(e)) {
+      $('resumen-texto').textContent = e === 'insuficiente'
+        ? `Información insuficiente: solo hay ${r.n_anios} años válidos y el mínimo para calcular una tendencia es 15 (D08). Abajo están los datos que sí hay.`
+        : r ? 'Sin datos: la fuente no trae ningún año válido para este sector, así que no hay tendencia que calcular.'
+          : 'Sin datos: los archivos no traen el resultado primario de este sector. Abajo están los datos que sí hay.';
       cifraDl('Años válidos', r ? String(r.n_anios) : '—');
       return;
     }
@@ -591,11 +645,37 @@ function montar(datos) {
       ? `De noche, este sector se calienta más rápido que su desierto de referencia: la diferencia crece unos ${cifra(r.pendiente_c_decada)} °C por década (entre ${cifra(r.ic95_inf)} y ${cifra(r.ic95_sup)} °C con 95 % de confianza).`
       : e === 'baja'
         ? `De noche, la diferencia entre este sector y su desierto de referencia se reduce unos ${cifra(Math.abs(r.pendiente_c_decada))} °C por década (intervalo del 95 %: ${ic}).`
-        : `Con ${r.n_anios} años de datos no hay evidencia suficiente de que la diferencia nocturna con el desierto cambie: ${r.p_fdr >= 0.05 ? `el p ajustado (${fmtP(r.p_fdr)}) no baja de 0.05` : 'el intervalo del 95 % incluye el cero'}. Gris no significa sin tendencia: 19 años pueden no alcanzar para pendientes chicas.`;
+        : `Tendencia no significativa: con ${r.n_anios} años la pendiente estimada es ${cifraSigno(r.pendiente_c_decada)} °C por década, pero ${r.p_fdr >= 0.05 ? `el p ajustado (${fmtP(r.p_fdr)}) no baja de 0.05` : 'el intervalo del 95 % incluye el cero'}. Gris no significa sin tendencia: 19 años pueden no alcanzar para pendientes chicas.`;
     cifraDl('Cambio por década', pend);
     cifraDl('Intervalo del 95 %', ic);
     cifraDl('p ajustado (FDR)', fmtP(r.p_fdr));
     cifraDl('Años', `${r.n_anios} · 2001–2019`);
+  }
+
+  // Ficha del sector: geometría, cobertura e incertidumbre, con su procedencia
+  function ficha(f, r) {
+    const p = f.properties, dl = crear('dl', 'ficha-datos');
+    const fila = (t, v) => dl.append(crear('dt', null, t), crear('dd', null, v));
+    const analitico = p.clase === 'sector_analitico';
+    fila('Tipo', analitico ? 'Sector analítico de SunCity. No es una división administrativa oficial' : 'Polígono esquemático');
+    fila('Superficie', Number.isFinite(p.area_km2) ? `${fmtKm2(p.area_km2)}${Number.isFinite(p.celdas_modis_equivalentes) ? ` · unas ${Math.round(p.celdas_modis_equivalentes)} celdas de MODIS de 1 km` : ''}` : 'Sin datos');
+    const anios = Array.isArray(p.anios_primario) ? `${p.anios_primario[0]}–${p.anios_primario[1]}` : '2001–2019';
+    fila('Periodo analizado', `${anios}, junio a agosto, MODIS Terra de noche (22:30)`);
+    fila('Cobertura de datos', Number.isFinite(p.cobertura_media_primario)
+      ? `${p.anios_validos_primario} años válidos; en promedio ${fmtPct(p.cobertura_media_primario)} del área con dato cada temporada`
+      : 'Sin datos');
+    fila('Incertidumbre', r && Number.isFinite(r.pendiente_c_decada)
+      ? `IC 95 %: ${cifra(r.ic95_inf)} a ${cifra(r.ic95_sup)} °C por década. Pendiente mínima detectable: ${Number.isFinite(p.pendiente_min_detectable_c_decada) ? `${cifra(p.pendiente_min_detectable_c_decada)} °C por década` : 'no calculada'}`
+      : 'No calculable sin tendencia');
+    const ir = p.incertidumbre_referencia;
+    if (ir && ir.miembros) fila('Incertidumbre de la referencia', ir.miembros > 1
+      ? `Contra cada uno de los ${ir.miembros} desiertos de referencia la pendiente va de ${cifra(ir.pendiente_min)} a ${cifra(ir.pendiente_max)} °C por década.${Array.isArray(ir.ic95_bootstrap) ? ` Sumando esa variación a la de la serie, el intervalo del 95 % es de ${cifra(ir.ic95_bootstrap[0])} a ${cifra(ir.ic95_bootstrap[1])} °C por década (informativo; el color usa el IC de arriba, D16).` : ''}`
+      : 'Hay un solo desierto de referencia: su incertidumbre no se puede estimar.');
+    fila('Unidades incluidas', Number.isFinite(p.n_agebs) ? `${p.n_agebs} AGEB urbanas de INEGI completas${p.partes > 1 ? `, en ${p.partes} partes separadas` : ''}` : 'Sin datos');
+    const colonias = Array.isArray(p.colonias_osm) ? p.colonias_osm : [];
+    fila('Colonias de referencia', colonias.length ? `${colonias.join(', ')} (nombres de OpenStreetMap, lista incompleta)` : 'OpenStreetMap no tiene nombres de colonia dentro de este sector');
+    fila('Fuente cartográfica', p.fuente_cartografica || 'Sin dato de procedencia');
+    $('ficha-sector').replaceChildren(dl);
   }
 
   function abrir(id, {desdeHistorial = false, disparador = null} = {}) {
@@ -609,6 +689,7 @@ function montar(datos) {
     marcarElegido(id);
     $('impresion-origen').textContent = location.href;
     resumen(id);
+    ficha(f, r);
     leerSector(id);
     if (datosSerie.length && r) dibujarSerieAnual($('serie-anual'), {anios:datosSerie.map(d => d.anio), valores:datosSerie.map(d => d.valor), resultado:r, unidad:'°C', aniosPunteados:datosSerie.filter(d => d.anio > 2019).map(d => d.anio)});
     else $('serie-anual').replaceChildren(vacio('Sin serie anual para este sector', 'serie.csv o resultados.csv no traen sus datos. Vuelve a generarlos con via-b/procesamiento.'));
@@ -626,7 +707,7 @@ function montar(datos) {
       : `entre ${fmtDif(Math.min(...valoresNivel))} y ${fmtDif(Math.max(...valoresNivel))}`;
     for (const [titulo, texto] of [
       ['Nivel medio 2001–2019 (Modelo F)', textoNivel],
-      [datosDePrueba ? 'Población inventada' : 'Población (GPW 2020)',
+      [datosDePrueba ? 'Población inventada' : `Población (${f.properties.poblacion_fuente || 'sin fuente'})`,
         Number.isFinite(f.properties.poblacion) ? new Intl.NumberFormat('es-MX').format(f.properties.poblacion) : 'Sin datos']
     ]) dl.append(crear('dt', null, titulo), crear('dd', null, texto));
     lectura.append(dl);
@@ -637,16 +718,18 @@ function montar(datos) {
     if (id === sectorPrioritario && zoom?.sector_id === id) dibujarZoom(zoomContenedor, zoom, datosDePrueba);
     else zoomContenedor.append(crear('p', null, id === sectorPrioritario
       ? 'El sector prioritario todavía no tiene datos de ECOSTRESS.'
-      : 'El zoom a 70 m solo se muestra en el sector prioritario.'));
+      : porId(sectorPrioritario) ? 'El zoom a 70 m solo se muestra en el sector prioritario.'
+        : 'Todavía no hay datos de ECOSTRESS para estos sectores (AppEEARS, D10).'));
     if (!yaAbierto || !desdeHistorial) $('titulo-sector').focus({preventScroll:true});
     if (mapa) requestAnimationFrame(() => {
       mapa.resize();
-      const [lat, lon] = centroide(f);
-      mapa[quieto ? 'jumpTo' : 'easeTo']({center:[lon, lat]});
+      // Encuadra el sector completo; el panel lateral ya cambió el tamaño del mapa
+      const [o, s, e, n] = cajaDe([f.geometry]);
+      mapa.fitBounds([[o, s], [e, n]], {padding:40, maxZoom:13, duration:quieto ? 0 : 600});
     });
   }
 
-  $('estado').textContent = `${sectores.length} sectores${datosDePrueba ? ' de prueba' : poligonosEsquematicos ? ' esquemáticos con datos reales de MODIS' : ''} · Toca un polígono, usa la tabla o el selector.`;
+  $('estado').textContent = `${sectores.length} sectores${datosDePrueba ? ' de prueba' : poligonosEsquematicos ? ' esquemáticos con datos reales de MODIS' : ' analíticos con datos reales de MODIS'} · Toca un polígono, usa la tabla o el selector.`;
   const idEnlace = inicial.get('sector');
   if (porId(idEnlace)) abrir(idEnlace, {desdeHistorial:true});
   // Ancla a una sección (por ejemplo ?sector=S01#exp-serie)
@@ -665,7 +748,6 @@ if (datosDePrueba) {
   $('mapa-descripcion').textContent = 'Color y trama: p FDR menor que 0.05 e intervalo del 95 % del lado de la pendiente. Polígonos esquemáticos y población inventada.';
 } else if (!poligonosEsquematicos) {
   $('aviso-prueba').hidden = true;
-  $('mapa-descripcion').textContent = 'Color y trama: p FDR menor que 0.05 e intervalo del 95 % del lado de la pendiente.';
 }
 
 // ── Arranque con estados de carga y error (B5) ──
