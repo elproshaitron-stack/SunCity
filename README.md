@@ -2,11 +2,11 @@
 
 Herramienta para responder **qué variable climática cambia en una región, cuánto por década y si el cambio es significativo**. Proyecto del equipo para NASA Space Apps Challenge 2026, sede Hermosillo (14 y 15 de noviembre de 2026).
 
-> **Estado al 23 de diciembre de 2026 (versión 0.9.0):**
+> **Estado al 24 de diciembre de 2026, versión 2.0.0 ([qué cambió](CHANGELOG.md)):**
 > - **Vía A, real.** Consulta en vivo NASA POWER (MERRA-2, 1981-2025) para cualquier punto del planeta. Trae las 22 ciudades del norte de México con 250 mil habitantes o más, con su silueta de INEGI y una copia guardada de su serie por si NASA no responde (D30).
 > - **Vía B, datos reales de MODIS.** Las series, las tendencias, el semáforo, el ciclo diario y las variantes salen de los productos MODIS v061 originales (D25), sobre ocho sectores analíticos hechos con AGEB urbanas de INEGI (D22). No son divisiones oficiales. La tendencia primaria usa 2001–2019.
-> - **Lo que espera un visto bueno.** Las referencias de desierto (D27) y MOD21 de 8 días (D26), de Navarrete y Mario; los sectores (D22), el diseño (D29) y las ciudades (D30), de Navarrete. Los resultados pueden cambiar si cambia D27.
-> - **Lo que falta.** El cotejo de Yale y el acercamiento de ECOSTRESS (D10). Consulta los [metadatos](via-b/datos/reales/metadatos.json), el [plan de cierre](docs/07-PLAN-DE-CIERRE.md) y la [evidencia para la 1.0](docs/calidad/condiciones.md).
+> - **Lo que espera un visto bueno.** Las referencias de desierto (D27), MOD21 de 8 días (D26) y la escena a pedido en el celular (D31), de Navarrete y Mario; los sectores (D22), el diseño (D29) y las ciudades (D30), de Navarrete. Los resultados pueden cambiar si cambia D27.
+> - **Lo que falta.** El cotejo de Yale, el acercamiento de ECOSTRESS (D10), una dirección pública y la revisión con lector de pantalla y en un celular real. Consulta los [metadatos](via-b/datos/reales/metadatos.json), el [plan de cierre](docs/07-PLAN-DE-CIERRE.md) y el [estado de sus diez condiciones](docs/calidad/condiciones.md).
 
 ## Qué se entrega
 
@@ -25,7 +25,7 @@ El pitch vende la Vía A; el trabajo científico vive en la Vía B.
 ```mermaid
 flowchart LR
     P[("NASA POWER<br/>MERRA-2")] --> A["Vía A<br/>navegador, JavaScript"]
-    M[("MODIS y ECOSTRESS<br/>Earth Engine, AppEEARS")] --> B["Vía B<br/>Python + interfaz"]
+    M[("MODIS v061<br/>Planetary Computer")] --> B["Vía B<br/>Python + interfaz"]
     C["compartido/<br/>objeto de resultado<br/>componente de serie anual"]
     A --- C
     B --- C
@@ -36,16 +36,17 @@ flowchart LR
 
 | Documento | Contenido |
 |---|---|
+| [CHANGELOG.md](CHANGELOG.md) | Qué cambia en cada versión, empezando por los resultados |
 | [docs/01-PLAN.md](docs/01-PLAN.md) | Decisión, alcance, equipo, riesgos, qué no se afirma |
 | [docs/02-FASES.md](docs/02-FASES.md) | Fases, puertas, entregables, pruebas de aceptación, orden de recorte |
 | [docs/03-ARQUITECTURA.md](docs/03-ARQUITECTURA.md) | Diagramas: componentes, flujos, contrato entre vías, carpetas |
 | [docs/04-DATOS-Y-APIS.md](docs/04-DATOS-Y-APIS.md) | Productos, identificadores, filtros de calidad, estado de verificación |
 | [docs/05-MODELOS.md](docs/05-MODELOS.md) | Modelos A a J, fórmulas, potencia estadística, variantes |
 | [docs/06-PLAN-AGENTES.md](docs/06-PLAN-AGENTES.md) | Auditoría, plan de tres agentes (Codex, Antigravity, Claude) y tablero de tareas. Reglas en [AGENTS.md](AGENTS.md) |
-| [docs/07-PLAN-DE-CIERRE.md](docs/07-PLAN-DE-CIERRE.md) | Plan para terminar la versión 1.0: sistema de diseño, normas ISO y tablero para tres personas (A, B, C) |
+| [docs/07-PLAN-DE-CIERRE.md](docs/07-PLAN-DE-CIERRE.md) | Plan de cierre: qué significa "terminado", sistema de diseño, normas ISO y tablero para tres personas (A, B, C) |
 | [docs/METODO.md](docs/METODO.md) | Método para el público: datos, cálculo, cómo leer un resultado, glosario, límites y fuentes. La página `/metodo/` lo muestra tal cual |
 | [docs/DECISIONES.md](docs/DECISIONES.md) | Registro de decisiones. **Se llena antes de calcular la primera tendencia** |
-| [docs/SunCity-Documentacion.pdf](docs/SunCity-Documentacion.pdf) | Todo lo anterior en un solo PDF |
+| [docs/SunCity-Documentacion.pdf](docs/SunCity-Documentacion.pdf) | Los documentos del 14 de noviembre de 2026 en un solo PDF. Es anterior a la 2.0.0: para lo vigente, usa los de esta tabla |
 
 ## Estructura del repositorio
 
@@ -54,6 +55,7 @@ SunCity/
 ├── index.html             Portada
 ├── 404.html               Página no encontrada
 ├── manifest.webmanifest
+├── CHANGELOG.md           Qué cambia en cada versión
 ├── servir.py              Servidor local (muestra 404.html en rutas que no existen)
 ├── requirements.txt
 ├── metodo/                Método, glosario y fuentes: muestra docs/METODO.md

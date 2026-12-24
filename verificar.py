@@ -77,7 +77,7 @@ FALLAS_CONOCIDAS_REALES = {
 PROHIBIDO = re.compile(r'oasis|salud|temperatura del aire|calidad de vida', re.I)
 EXCLAMACION = re.compile(r'[!¡]')
 # Lo que el plan prohíbe afirmar (docs/01-PLAN.md, 7) y no se reconoce por una palabra suelta. Se busca por frase en lo que se
-# publica: páginas, cadenas de JavaScript, README y Método. Es una ayuda: no sustituye la revisión de una persona.
+# publica: páginas, cadenas de JavaScript, README, registro de cambios y Método. Es una ayuda: no sustituye a una persona.
 PROYECTO = r'(?:suncity|(?:el|este)\s+proyecto|(?:la|esta)\s+(?:herramienta|plataforma))'
 AFIRMACIONES = re.compile('|'.join((
     r'hermosillo\s+(?:es|sea|resulta)\s+(?:un\s+)?oasis',
@@ -89,7 +89,7 @@ AFIRMACIONES = re.compile('|'.join((
     r'yale\s+(?:es|sea)\s+(?:otro\s+sensor|(?:un\s+)?sensor\s+independiente)',
 )), re.I)
 NEGACION = re.compile(r'\b(?:(?:no|nunca|tampoco)\s+(?:se\s+)?(?:afirma|dice|demuestra|prueba)|sin\s+afirmar)\s+que\s*$', re.I)
-PUBLICADOS_MD = {'README.md', 'docs/METODO.md'}
+PUBLICADOS_MD = {'README.md', 'CHANGELOG.md', 'docs/METODO.md'}
 HEX = re.compile(r'(?<![\w&#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])')
 FUNCION_COLOR = re.compile(r'\b(?:rgba?|hsla?)\(', re.I)
 RESPALDO = re.compile(r'var\(\s*--[\w-]+\s*,\s*$')

@@ -29,7 +29,7 @@
 
   var SC = raiz.SC = raiz.SC || {};
   // Versión del software que muestra <sc-pie>. Se cambia en cada entrega (ver CHANGELOG).
-  SC.VERSION = "0.9.0";
+  SC.VERSION = "2.0.0";
   var doc = raiz.document;
 
   function porId(x) { return typeof x === "string" ? doc.getElementById(x) : x; }
